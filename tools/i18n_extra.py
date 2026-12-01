@@ -18,6 +18,26 @@ EXTRA_AR.update({
  "hint.nono_plain": "طابق كل صف وعمود مع أرقامه، فثمة صورة مخبأة هنا.",
 })
 EXTRA_EN.update({
+ "item.golden_seed.name": "Golden sprout", "item.golden_plank.name": "Golden planks", "item.golden_sheet.name": "Golden paper",
+ "keepsake.market": "Market ribbon spool", "keepsake.greenhouse": "Greenhouse glass shard", "keepsake.nook": "Reading nook button",
+ "outfit.pip_raincoat": "Pip's raincoat", "outfit.wren_apron": "Wren's apron", "outfit.bramble_vest": "Bramble's vest",
+ "outfit.quill_scarf": "Quill's scarf", "outfit.marmalade_ribbon": "Marmalade's ribbon",
+ "deco.reading_bench": "Reading bench", "deco.floor_lamp": "Floor lamp", "deco.tea_stool": "Tea stool", "deco.wall_frame": "Wall frame",
+ "deco.market_sign": "Market sign", "deco.crate_box": "Crate box", "deco.brass_can": "Brass watering can", "deco.herb_tub": "Herb tub",
+ "zone.reading_corner": "Reading corner", "zone.market_front": "Market front",
+ "collection.golden": "Golden rares", "collection.decorations": "Decorations and furniture", "collection.outfits": "Outfits",
+})
+EXTRA_AR.update({
+ "item.golden_seed.name": "برعم ذهبي", "item.golden_plank.name": "ألواح ذهبية", "item.golden_sheet.name": "ورق ذهبي",
+ "keepsake.market": "بكرة شريط من السوق", "keepsake.greenhouse": "شظية زجاج الدفيئة", "keepsake.nook": "زر من ركن القراءة",
+ "outfit.pip_raincoat": "معطف مطر بيب", "outfit.wren_apron": "مريلة رين", "outfit.bramble_vest": "سترة برامبل",
+ "outfit.quill_scarf": "وشاح كويل", "outfit.marmalade_ribbon": "شريطة مارماليد",
+ "deco.reading_bench": "مقعد القراءة", "deco.floor_lamp": "مصباح أرضي", "deco.tea_stool": "مقعد الشاي", "deco.wall_frame": "إطار حائط",
+ "deco.market_sign": "لافتة السوق", "deco.crate_box": "صندوق خشبي", "deco.brass_can": "مرشاة نحاسية", "deco.herb_tub": "حوض أعشاب",
+ "zone.reading_corner": "ركن القراءة", "zone.market_front": "واجهة السوق",
+ "collection.golden": "قطع ذهبية نادرة", "collection.decorations": "زينة وأثاث", "collection.outfits": "أزياء",
+})
+EXTRA_EN.update({
  "job.merge_board.title": "Merge basket {n}", "job.merge_board.btn": "Merge basket {done}/{total}",
  "job.merge.status": "Made {n} of {total}", "job.merge.new": "New discovery: {name}!",
  "job.merge.hint_pair": "The two glowing pieces can merge.", "job.merge.hint_deal": "The basket still has pieces to place.",

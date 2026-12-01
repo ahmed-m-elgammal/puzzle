@@ -13,6 +13,8 @@ var visitor_order: Array = []
 var talk: Array = []
 var zones: Dictionary = {}
 var decorations: Dictionary = {}
+var keepsakes: Dictionary = {}    # id -> def (data/keepsakes.json)
+var outfits: Dictionary = {}      # id -> def (data/outfits.json)
 var pages: Dictionary = {}
 var page_order: Array = []
 var levels: Dictionary = {}     # id -> def
@@ -47,6 +49,10 @@ func load_all(root: String = "res://data") -> void:
 		zones[z.id] = z
 	for d in dd.get("decorations", []):
 		decorations[d.id] = d
+	for k in read_json(root + "/keepsakes.json").get("keepsakes", []):
+		keepsakes[k.id] = k
+	for o in read_json(root + "/outfits.json").get("outfits", []):
+		outfits[o.id] = o
 	var sj = read_json(root + "/story.json")
 	if sj is Dictionary:
 		letters = sj.get("letters", [])
@@ -93,6 +99,16 @@ func color(token: String) -> Color:
 	return Color.html(theme.colors.get(token, "#ff00ff"))
 
 ## Returns an Array of error strings; empty means content is valid.
+func _reward_ref_err(owner: String, rw: Dictionary) -> String:
+	match rw.get("type", ""):
+		"keepsake":
+			if not keepsakes.has(rw.get("id", "")): return "%s rewards missing keepsake %s" % [owner, rw.get("id", "")]
+		"outfit":
+			if not outfits.has(rw.get("id", "")): return "%s rewards missing outfit %s" % [owner, rw.get("id", "")]
+		"decoration":
+			if not decorations.has(rw.get("id", "")): return "%s rewards missing decoration %s" % [owner, rw.get("id", "")]
+	return ""
+
 func validate() -> Array:
 	var errs: Array = []
 	for id in chains:
@@ -114,6 +130,22 @@ func validate() -> Array:
 		for rw in p.rewards:
 			if rw.type == "decoration" and not decorations.has(rw.id):
 				errs.append("project %s rewards missing decoration %s" % [pid, rw.id])
+	for id in items:
+		var it: Dictionary = items[id]
+		if it.get("tags", []).has("category:golden"):
+			if not chains.has(it.get("merge_chain_id", "")):
+				errs.append("golden item %s has missing chain" % id)
+	for oid in outfits:
+		if not residents.has(outfits[oid].get("resident_id", "")):
+			errs.append("outfit %s has missing resident" % oid)
+	for pid2 in projects:
+		for rw2 in projects[pid2].get("rewards", []):
+			var e := _reward_ref_err("project " + pid2, rw2)
+			if e != "": errs.append(e)
+	for jid2 in jobs:
+		for rw3 in jobs[jid2].get("rewards", []):
+			var e2 := _reward_ref_err("job " + jid2, rw3)
+			if e2 != "": errs.append(e2)
 	for lid in levels:
 		var lv: Dictionary = levels[lid]
 		var obj_ids := {}

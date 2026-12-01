@@ -353,6 +353,25 @@ func _initialize() -> void:
 		await shot("c5_done", 70)
 		quit()
 		return
+	if which == "collection":
+		Game.merge.discover("seed_packet")
+		Game.merge.discover("sprout_pot")
+		Game.merge.discover("golden_seed")
+		Game.world.keepsakes["garden_keepsake"] = true
+		Game.world.keepsakes["bookshop_keepsake"] = true
+		for did in ["pinwheel", "lantern", "reading_bench", "floor_lamp"]: Game.world.owned_decorations[did] = true
+		Game.world.owned_outfits["outfit_pip_raincoat"] = true
+		main.go("collection")
+		await shot("c1_collection", 25)
+		var sc = _find_sc(main.current)
+		if sc != null:
+			var mx := int(sc.get_v_scroll_bar().max_value)
+			sc.scroll_vertical = int(mx * 0.55)
+			await shot("c2_mid", 6)
+			sc.scroll_vertical = mx
+			await shot("c3_end", 6)
+		quit()
+		return
 	if which == "store":
 		Game.settings["time_of_day"] = "day"
 		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project"]: Game.world.completed[pid] = true
@@ -594,6 +613,15 @@ func _find_text_button(n: Node, text: String):
 		return n
 	for c in n.get_children():
 		var r = _find_text_button(c, text)
+		if r != null:
+			return r
+	return null
+
+func _find_sc(n: Node):
+	if n is ScrollContainer:
+		return n
+	for c in n.get_children():
+		var r = _find_sc(c)
 		if r != null:
 			return r
 	return null

@@ -407,6 +407,45 @@
     "theme:bookshop"
    ],
    "kind": "sortable"
+  },
+  {
+   "id": "golden_seed",
+   "name_key": "item.golden_seed.name",
+   "shape": "sprout",
+   "color": "sun",
+   "tags": [
+    "category:golden",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "seeds",
+   "merge_tier": 5
+  },
+  {
+   "id": "golden_plank",
+   "name_key": "item.golden_plank.name",
+   "shape": "planks",
+   "color": "sun",
+   "tags": [
+    "category:golden",
+    "theme:workshop"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "wood",
+   "merge_tier": 5
+  },
+  {
+   "id": "golden_sheet",
+   "name_key": "item.golden_sheet.name",
+   "shape": "scraps",
+   "color": "sun",
+   "tags": [
+    "category:golden",
+    "theme:paper"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "paper",
+   "merge_tier": 5
   }
  ]
 }

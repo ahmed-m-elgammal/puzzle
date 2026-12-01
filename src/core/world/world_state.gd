@@ -7,6 +7,7 @@ var completed: Dictionary = {}       # project_id -> true
 var owned_decorations: Dictionary = {}   # deco_id -> true
 var placed: Dictionary = {}          # slot_id -> deco_id
 var keepsakes: Dictionary = {}       # keepsake id -> true
+var owned_outfits: Dictionary = {}   # outfit id -> true
 var resident_flags: Dictionary = {}  # flag -> true (seen dialogs)
 var current_place := "quiet_garden"
 var letters_read: Dictionary = {}      # letter id -> true
@@ -156,7 +157,7 @@ func remove_decoration(slot_id: String) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"completed": completed.keys(), "owned_decorations": owned_decorations.keys(), "placed": placed.duplicate(),
-		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "current_place": current_place, "letters_read": letters_read.keys(), "visitors_done": visitors_done.keys(), "talk_count": talk_count.duplicate(), "names": names.duplicate(),
+		"keepsakes": keepsakes.keys(), "owned_outfits": owned_outfits.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "current_place": current_place, "letters_read": letters_read.keys(), "visitors_done": visitors_done.keys(), "talk_count": talk_count.duplicate(), "names": names.duplicate(),
 		"free_placed": _free_to_dict()}
 
 func _free_to_dict() -> Dictionary:
@@ -178,6 +179,9 @@ func from_dict(d: Dictionary) -> void:
 	keepsakes = {}
 	for k in d.get("keepsakes", []):
 		keepsakes[str(k)] = true
+	owned_outfits = {}
+	for k in d.get("owned_outfits", []):
+		owned_outfits[str(k)] = true
 	resident_flags = {}
 	for k in d.get("resident_flags", []):
 		resident_flags[str(k)] = true

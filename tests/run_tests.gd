@@ -22,6 +22,7 @@ func _init() -> void:
 		preload("res://tests/test_dealer.gd"),
 		preload("res://tests/test_lighting.gd"),
 		preload("res://tests/test_jobs2.gd"),
+		preload("res://tests/test_items_batch.gd"),
 		preload("res://tests/test_story.gd"),
 		preload("res://tests/test_places.gd"),
 		preload("res://tests/test_audio.gd"),

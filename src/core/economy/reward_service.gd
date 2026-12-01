@@ -4,10 +4,14 @@ extends RefCounted
 
 var inventory: Inventory
 var world: WorldState
+var merge: MergeRuntime   # optional: granting a merge-kind item also marks it discovered
+var content: Content      # optional: item kind lookup for the discovery hook
 
-func setup(inv: Inventory, w: WorldState) -> RewardService:
+func setup(inv: Inventory, w: WorldState, m: MergeRuntime = null, c: Content = null) -> RewardService:
 	inventory = inv
 	world = w
+	merge = m
+	content = c
 	return self
 
 ## Each reward: {type: item|ink|stickers|decoration|keepsake, id?, amount?}. Returns the list actually granted.
@@ -17,6 +21,8 @@ func grant(rewards: Array) -> Array:
 		match r.type:
 			"item":
 				inventory.add(r.id, int(r.get("amount", 1)))
+				if merge != null and content != null and content.item(r.id).get("kind", "") == "merge":
+					merge.discover(r.id)
 				granted.append(r)
 			"ink":
 				inventory.ink += int(r.amount)
@@ -31,5 +37,9 @@ func grant(rewards: Array) -> Array:
 			"keepsake":
 				if not world.keepsakes.has(r.id):
 					world.keepsakes[r.id] = true
+					granted.append(r)
+			"outfit":
+				if not world.owned_outfits.has(r.id):
+					world.owned_outfits[r.id] = true
 					granted.append(r)
 	return granted

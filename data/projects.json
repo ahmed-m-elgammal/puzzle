@@ -57,6 +57,10 @@
     {
      "type": "decoration",
      "id": "flower_tub"
+    },
+    {
+     "type": "keepsake",
+     "id": "greenhouse_keepsake"
     }
    ],
    "resident": "bramble",
@@ -305,6 +309,10 @@
     {
      "type": "keepsake",
      "id": "bookshop_keepsake"
+    },
+    {
+     "type": "keepsake",
+     "id": "nook_keepsake"
     }
    ],
    "resident": "marmalade",

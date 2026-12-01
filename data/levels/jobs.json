@@ -662,6 +662,10 @@
     {
      "type": "ink",
      "amount": 12
+    },
+    {
+     "type": "decoration",
+     "id": "reading_bench"
     }
    ],
    "hint_key": "hint.water_plain"
@@ -1129,6 +1133,10 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "decoration",
+     "id": "floor_lamp"
     }
    ],
    "hint_key": "hint.tool_plain"
@@ -1171,6 +1179,10 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_pip_raincoat"
     }
    ],
    "hint_key": "hint.tool_plain"
@@ -1477,6 +1489,10 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "decoration",
+     "id": "tea_stool"
     }
    ],
    "hint_key": "hint.plant_mirror"
@@ -1523,6 +1539,10 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_wren_apron"
     }
    ],
    "hint_key": "hint.plant_rotate"
@@ -2387,6 +2407,10 @@
     {
      "type": "ink",
      "amount": 14
+    },
+    {
+     "type": "decoration",
+     "id": "wall_frame"
     }
    ],
    "hint_key": "hint.route_plain"
@@ -2653,6 +2677,10 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_bramble_vest"
     }
    ],
    "hint_key": "hint.route_plain"
@@ -5501,6 +5529,10 @@
     {
      "type": "ink",
      "amount": 14
+    },
+    {
+     "type": "decoration",
+     "id": "market_sign"
     }
    ],
    "hint_key": "hint.spot_plain"
@@ -6387,6 +6419,10 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_quill_scarf"
     }
    ],
    "hint_key": "hint.spot_plain"
@@ -6523,6 +6559,10 @@
     {
      "type": "ink",
      "amount": 14
+    },
+    {
+     "type": "decoration",
+     "id": "crate_box"
     }
    ],
    "hint_key": "hint.chime_plain"
@@ -6556,6 +6596,14 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "keepsake",
+     "id": "market_keepsake"
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_marmalade_ribbon"
     }
    ],
    "hint_key": "hint.chime_plain"
@@ -6698,6 +6746,10 @@
     {
      "type": "ink",
      "amount": 14
+    },
+    {
+     "type": "decoration",
+     "id": "brass_can"
     }
    ],
    "hint_key": "hint.nono_plain"
@@ -6732,6 +6784,11 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "item",
+     "id": "golden_sheet",
+     "amount": 1
     }
    ],
    "hint_key": "hint.nono_plain"
@@ -6759,13 +6816,13 @@
     },
     "ar": {
      "letters": [
-      "\u0628",
-      "\u062d",
-      "\u0631"
+      "ب",
+      "ح",
+      "ر"
      ],
      "targets": [
-      "\u0628\u062d\u0631",
-      "\u062d\u0628\u0631"
+      "بحر",
+      "حبر"
      ],
      "extras": []
     }
@@ -6807,15 +6864,15 @@
     },
     "ar": {
      "letters": [
-      "\u0632",
-      "\u0647",
-      "\u0631",
-      "\u0629"
+      "ز",
+      "ه",
+      "ر",
+      "ة"
      ],
      "targets": [
-      "\u0632\u0647\u0631\u0629",
-      "\u0632\u0647\u0631",
-      "\u0647\u0631\u0629"
+      "زهرة",
+      "زهر",
+      "هرة"
      ],
      "extras": []
     }
@@ -6855,14 +6912,14 @@
     },
     "ar": {
      "letters": [
-      "\u0648",
-      "\u0631",
-      "\u0642",
-      "\u0629"
+      "و",
+      "ر",
+      "ق",
+      "ة"
      ],
      "targets": [
-      "\u0648\u0631\u0642\u0629",
-      "\u0648\u0631\u0642"
+      "ورقة",
+      "ورق"
      ],
      "extras": []
     }
@@ -6903,15 +6960,15 @@
     },
     "ar": {
      "letters": [
-      "\u0634",
-      "\u062c",
-      "\u0631",
-      "\u0629"
+      "ش",
+      "ج",
+      "ر",
+      "ة"
      ],
      "targets": [
-      "\u0634\u062c\u0631\u0629",
-      "\u0634\u062c\u0631",
-      "\u062c\u0631\u0629"
+      "شجرة",
+      "شجر",
+      "جرة"
      ],
      "extras": []
     }
@@ -6959,17 +7016,17 @@
     },
     "ar": {
      "letters": [
-      "\u0643",
-      "\u062a",
-      "\u0627",
-      "\u0628"
+      "ك",
+      "ت",
+      "ا",
+      "ب"
      ],
      "targets": [
-      "\u0643\u062a\u0627\u0628",
-      "\u0643\u062a\u0628"
+      "كتاب",
+      "كتب"
      ],
      "extras": [
-      "\u062a\u0627\u0628"
+      "تاب"
      ]
     }
    },
@@ -7027,18 +7084,18 @@
     },
     "ar": {
      "letters": [
-      "\u062d",
-      "\u062f",
-      "\u064a",
-      "\u0642",
-      "\u0629"
+      "ح",
+      "د",
+      "ي",
+      "ق",
+      "ة"
      ],
      "targets": [
-      "\u062d\u062f\u064a\u0642\u0629",
-      "\u0642\u062f\u062d"
+      "حديقة",
+      "قدح"
      ],
      "extras": [
-      "\u062d\u062f\u0629"
+      "حدة"
      ]
     }
    },
@@ -7094,16 +7151,16 @@
     },
     "ar": {
      "letters": [
-      "\u0645",
-      "\u062f",
-      "\u064a",
-      "\u0646",
-      "\u0629"
+      "م",
+      "د",
+      "ي",
+      "ن",
+      "ة"
      ],
      "targets": [
-      "\u0645\u062f\u064a\u0646\u0629",
-      "\u0645\u062f\u064a\u0646",
-      "\u062f\u064a\u0646"
+      "مدينة",
+      "مدين",
+      "دين"
      ],
      "extras": []
     }
@@ -7158,16 +7215,16 @@
     },
     "ar": {
      "letters": [
-      "\u0645",
-      "\u0643",
-      "\u062a",
-      "\u0628",
-      "\u0629"
+      "م",
+      "ك",
+      "ت",
+      "ب",
+      "ة"
      ],
      "targets": [
-      "\u0645\u0643\u062a\u0628\u0629",
-      "\u0645\u0643\u062a\u0628",
-      "\u0643\u062a\u0628"
+      "مكتبة",
+      "مكتب",
+      "كتب"
      ],
      "extras": []
     }
@@ -7213,15 +7270,15 @@
     },
     "ar": {
      "letters": [
-      "\u0634",
-      "\u0645",
-      "\u0633",
-      "\u064a",
-      "\u0629"
+      "ش",
+      "م",
+      "س",
+      "ي",
+      "ة"
      ],
      "targets": [
-      "\u0634\u0645\u0633\u064a\u0629",
-      "\u0634\u0645\u0633"
+      "شمسية",
+      "شمس"
      ],
      "extras": []
     }
@@ -7273,15 +7330,15 @@
     },
     "ar": {
      "letters": [
-      "\u062a",
-      "\u0641",
-      "\u0627",
-      "\u062d",
-      "\u0629"
+      "ت",
+      "ف",
+      "ا",
+      "ح",
+      "ة"
      ],
      "targets": [
-      "\u062a\u0641\u0627\u062d\u0629",
-      "\u062a\u0641\u0627\u062d"
+      "تفاحة",
+      "تفاح"
      ],
      "extras": []
     }
@@ -7327,15 +7384,15 @@
     },
     "ar": {
      "letters": [
-      "\u0641",
-      "\u0631",
-      "\u0627",
-      "\u0634",
-      "\u0629"
+      "ف",
+      "ر",
+      "ا",
+      "ش",
+      "ة"
      ],
      "targets": [
-      "\u0641\u0631\u0627\u0634\u0629",
-      "\u0641\u0631\u0627\u0634"
+      "فراشة",
+      "فراش"
      ],
      "extras": []
     }
@@ -7350,6 +7407,10 @@
     {
      "type": "ink",
      "amount": 14
+    },
+    {
+     "type": "decoration",
+     "id": "herb_tub"
     }
    ],
    "hint_key": "hint.word_plain"
@@ -7390,14 +7451,14 @@
     },
     "ar": {
      "letters": [
-      "\u0648",
-      "\u0631",
-      "\u062f",
-      "\u0629"
+      "و",
+      "ر",
+      "د",
+      "ة"
      ],
      "targets": [
-      "\u0648\u0631\u062f\u0629",
-      "\u0648\u0631\u062f"
+      "وردة",
+      "ورد"
      ],
      "extras": []
     }
@@ -7412,6 +7473,11 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "item",
+     "id": "golden_plank",
+     "amount": 1
     }
    ],
    "hint_key": "hint.word_plain"
@@ -7681,6 +7747,11 @@
     {
      "type": "ink",
      "amount": 15
+    },
+    {
+     "type": "item",
+     "id": "golden_seed",
+     "amount": 1
     }
    ],
    "hint_key": "hint.merge_plain"

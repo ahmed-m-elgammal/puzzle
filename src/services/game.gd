@@ -40,7 +40,7 @@ func _build_services() -> void:
 	merge = MergeRuntime.new().setup(content, inventory)
 	world = WorldState.new().setup(content)
 	progression = Progression.new().setup(content)
-	rewards = RewardService.new().setup(inventory, world)
+	rewards = RewardService.new().setup(inventory, world, merge, content)
 	dealer = PuzzleDealer.new().setup(content, progression, world)
 
 func new_game() -> void:

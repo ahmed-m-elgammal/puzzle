@@ -41,17 +41,88 @@ func _ready() -> void:
 		b.add_child(UI.label(("%s   %d من %d" if Loc.is_rtl() else "%s   %d / %d") % [Loc.t(chain.name_key), tiers_found, chain.tiers.size()], "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
 		b.add_child(row)
 		v.add_child(p)
+	# golden rares: merge-kind items tagged category:golden, discovered via merge play or golden rewards
+	var gp := DPanel.new("card", 16)
+	gp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var gb := gp.body()
+	gb.add_child(UI.label(Loc.t("collection.golden"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var grow2 := HFlowContainer.new()
+	grow2.add_theme_constant_override("separation", 24)
+	for iid in Game.content.items:
+		var it: Dictionary = Game.content.items[iid]
+		if not it.get("tags", []).has("category:golden"):
+			continue
+		var gknown := Game.merge.discovered.has(iid)
+		var gcol := VBoxContainer.new()
+		var gic := ItemIcon.new().setup(iid)
+		gic.silhouette = not gknown
+		gic.custom_minimum_size = Vector2(110, 110)
+		gcol.add_child(gic)
+		gcol.add_child(_cap(UI.label(UI.item_name(iid) if gknown else Loc.t("collection.unknown"), "small", "ink" if gknown else "pencil")))
+		grow2.add_child(gcol)
+	gb.add_child(grow2)
+	v.add_child(gp)
+	# keepsakes, data-driven from data/keepsakes.json
 	var kp := DPanel.new("card", 16)
+	kp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var kb := kp.body()
 	kb.add_child(UI.label(Loc.t("collection.keepsakes"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	var any_keep := false
-	for kid in ["garden_keepsake", "traveler_keepsake", "bookshop_keepsake"]:
-		if Game.world.keepsakes.has(kid):
-			any_keep = true
-			kb.add_child(UI.label(Loc.t("keepsake." + kid.trim_suffix("_keepsake")) if kid == "garden_keepsake" else Loc.t("keepsake." + kid), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT))
-	if not any_keep:
-		kb.add_child(UI.label(Loc.t("collection.none_yet"), "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	var krow := HFlowContainer.new()
+	krow.add_theme_constant_override("separation", 24)
+	for kid in Game.content.keepsakes:
+		var kdef: Dictionary = Game.content.keepsakes[kid]
+		var kowned := Game.world.keepsakes.has(kid)
+		var kcol := VBoxContainer.new()
+		var kic := ItemIcon.new()
+		kic.shape = kdef.get("shape", "heart")
+		kic.color_token = kdef.get("color", "rose")
+		kic.silhouette = not kowned
+		kic.custom_minimum_size = Vector2(110, 110)
+		kcol.add_child(kic)
+		kcol.add_child(_cap(UI.label(Loc.t(kdef.name_key) if kowned else Loc.t("collection.unknown"), "small", "ink" if kowned else "pencil")))
+		krow.add_child(kcol)
+	kb.add_child(krow)
 	v.add_child(kp)
+	# decorations and furniture, owned via world.owned_decorations
+	var dp := DPanel.new("card", 16)
+	dp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var db := dp.body()
+	db.add_child(UI.label(Loc.t("collection.decorations"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var drow := HFlowContainer.new()
+	drow.add_theme_constant_override("separation", 24)
+	for did in Game.content.decorations:
+		var ddef: Dictionary = Game.content.decorations[did]
+		var downed := Game.world.owned_decorations.has(did)
+		var dcol := VBoxContainer.new()
+		var dic := ItemIcon.new().setup(did, true)
+		dic.silhouette = not downed
+		dic.custom_minimum_size = Vector2(110, 110)
+		dcol.add_child(dic)
+		dcol.add_child(_cap(UI.label(Loc.t(ddef.name_key) if downed else Loc.t("collection.unknown"), "small", "ink" if downed else "pencil")))
+		drow.add_child(dcol)
+	db.add_child(drow)
+	v.add_child(dp)
+	# outfits, owned via world.owned_outfits
+	var op := DPanel.new("card", 16)
+	op.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ob := op.body()
+	ob.add_child(UI.label(Loc.t("collection.outfits"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var orow := HFlowContainer.new()
+	orow.add_theme_constant_override("separation", 24)
+	for oid in Game.content.outfits:
+		var odef: Dictionary = Game.content.outfits[oid]
+		var oowned := Game.world.owned_outfits.has(oid)
+		var ocol := VBoxContainer.new()
+		var oic := ItemIcon.new()
+		oic.shape = odef.get("shape", "folded")
+		oic.color_token = odef.get("color", "sky")
+		oic.silhouette = not oowned
+		oic.custom_minimum_size = Vector2(110, 110)
+		ocol.add_child(oic)
+		ocol.add_child(_cap(UI.label(Loc.t(odef.name_key) if oowned else Loc.t("collection.unknown"), "small", "ink" if oowned else "pencil")))
+		orow.add_child(ocol)
+	ob.add_child(orow)
+	v.add_child(op)
 	# letters and memories
 	var lp := DPanel.new("card", 16)
 	lp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -67,3 +138,9 @@ func _ready() -> void:
 	if more > 0:
 		lb.add_child(UI.label(Loc.t("collection.letters_more", {"n": more}), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
 	v.add_child(lp)
+
+func _cap(l: Label) -> Label:
+	l.custom_minimum_size.x = 120
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l

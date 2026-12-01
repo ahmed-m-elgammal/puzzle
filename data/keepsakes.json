@@ -1,0 +1,46 @@
+{
+ "keepsakes": [
+  {
+   "id": "garden_keepsake",
+   "name_key": "keepsake.garden",
+   "place_id": "quiet_garden",
+   "shape": "flower",
+   "color": "rose"
+  },
+  {
+   "id": "traveler_keepsake",
+   "name_key": "keepsake.traveler_keepsake",
+   "place_id": "quiet_garden",
+   "shape": "key",
+   "color": "sun"
+  },
+  {
+   "id": "bookshop_keepsake",
+   "name_key": "keepsake.bookshop_keepsake",
+   "place_id": "lantern_books",
+   "shape": "book",
+   "color": "leaf"
+  },
+  {
+   "id": "market_keepsake",
+   "name_key": "keepsake.market",
+   "place_id": "buttonbrook_market",
+   "shape": "basket",
+   "color": "clay"
+  },
+  {
+   "id": "greenhouse_keepsake",
+   "name_key": "keepsake.greenhouse",
+   "place_id": "quiet_garden",
+   "shape": "frame",
+   "color": "leaf"
+  },
+  {
+   "id": "nook_keepsake",
+   "name_key": "keepsake.nook",
+   "place_id": "lantern_books",
+   "shape": "card",
+   "color": "rose"
+  }
+ ]
+}

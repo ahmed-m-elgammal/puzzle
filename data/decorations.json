@@ -34,6 +34,62 @@
      ]
     }
    ]
+  },
+  {
+   "id": "reading_corner",
+   "page_id": "lantern_books",
+   "label_key": "zone.reading_corner",
+   "slots": [
+    {
+     "id": "s1",
+     "pos": [
+      0.2,
+      0.8
+     ]
+    },
+    {
+     "id": "s2",
+     "pos": [
+      0.4,
+      0.86
+     ]
+    },
+    {
+     "id": "s3",
+     "pos": [
+      0.6,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "market_front",
+   "page_id": "buttonbrook_market",
+   "label_key": "zone.market_front",
+   "slots": [
+    {
+     "id": "s1",
+     "pos": [
+      0.2,
+      0.8
+     ]
+    },
+    {
+     "id": "s2",
+     "pos": [
+      0.4,
+      0.86
+     ]
+    },
+    {
+     "id": "s3",
+     "pos": [
+      0.6,
+      0.8
+     ]
+    }
+   ]
   }
  ],
  "decorations": [
@@ -41,49 +97,113 @@
    "id": "pinwheel",
    "name_key": "deco.pinwheel",
    "shape": "pinwheel",
-   "color": "rose"
+   "color": "rose",
+   "category": "garden"
   },
   {
    "id": "flower_tub",
    "name_key": "deco.flower_tub",
    "shape": "tub",
-   "color": "sun"
+   "color": "sun",
+   "category": "garden"
   },
   {
    "id": "lantern",
    "name_key": "deco.lantern",
    "shape": "lantern",
-   "color": "sky"
+   "color": "sky",
+   "category": "garden"
   },
   {
    "id": "mossy_sign",
    "name_key": "deco.mossy_sign",
    "shape": "sign",
-   "color": "clay"
+   "color": "clay",
+   "category": "garden"
   },
   {
    "id": "clay_bird_deco",
    "name_key": "deco.clay_bird_deco",
    "shape": "bird",
-   "color": "clay"
+   "color": "clay",
+   "category": "garden"
   },
   {
    "id": "picture_frame",
    "name_key": "deco.picture_frame",
    "shape": "frame",
-   "color": "wood"
+   "color": "wood",
+   "category": "garden"
   },
   {
    "id": "book_stack",
    "name_key": "deco.book_stack",
    "shape": "book",
-   "color": "sky"
+   "color": "sky",
+   "category": "garden"
   },
   {
    "id": "paper_lantern",
    "name_key": "deco.paper_lantern",
    "shape": "lantern",
-   "color": "rose"
+   "color": "rose",
+   "category": "garden"
+  },
+  {
+   "id": "reading_bench",
+   "name_key": "deco.reading_bench",
+   "shape": "bench",
+   "color": "leaf",
+   "category": "furniture"
+  },
+  {
+   "id": "floor_lamp",
+   "name_key": "deco.floor_lamp",
+   "shape": "lantern",
+   "color": "sun",
+   "category": "furniture"
+  },
+  {
+   "id": "tea_stool",
+   "name_key": "deco.tea_stool",
+   "shape": "stool",
+   "color": "clay",
+   "category": "furniture"
+  },
+  {
+   "id": "wall_frame",
+   "name_key": "deco.wall_frame",
+   "shape": "frame",
+   "color": "rose",
+   "category": "furniture"
+  },
+  {
+   "id": "market_sign",
+   "name_key": "deco.market_sign",
+   "shape": "sign",
+   "color": "clay",
+   "category": "garden"
+  },
+  {
+   "id": "crate_box",
+   "name_key": "deco.crate_box",
+   "shape": "box",
+   "color": "wood",
+   "category": "garden"
+  },
+  {
+   "id": "brass_can",
+   "name_key": "deco.brass_can",
+   "shape": "can",
+   "color": "sun",
+   "category": "garden"
+  },
+  {
+   "id": "herb_tub",
+   "name_key": "deco.herb_tub",
+   "shape": "tub",
+   "color": "leaf",
+   "category": "garden"
   }
  ]
 }
