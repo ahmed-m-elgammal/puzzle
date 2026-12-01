@@ -22,7 +22,12 @@ func _build_theme() -> void:
 	ui_theme = Theme.new()
 	var f: Font = font_ar if locale == "ar" else font_main
 	if locale == "ar":
-		font_ar.fallbacks = [font_main]
+		# separate copies so the two fonts never fall back to each other (cyclic fallback)
+		var latin: FontFile = load("res://assets/fonts/PatrickHand-Regular.ttf").duplicate()
+		latin.fallbacks = []
+		var ar_ui: FontFile = font_ar.duplicate()
+		ar_ui.fallbacks = [latin]
+		f = ar_ui
 	ui_theme.default_font = f
 	ui_theme.default_font_size = 32
 

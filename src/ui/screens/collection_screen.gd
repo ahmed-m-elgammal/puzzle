@@ -38,7 +38,7 @@ func _ready() -> void:
 			col.add_child(ic)
 			col.add_child(UI.label(UI.item_name(t.item_id) if known else Loc.t("collection.unknown"), "small", "ink" if known else "pencil"))
 			row.add_child(col)
-		b.add_child(UI.label("%s   %d / %d" % [Loc.t(chain.name_key), tiers_found, chain.tiers.size()], "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+		b.add_child(UI.label(("%s   %d من %d" if Loc.is_rtl() else "%s   %d / %d") % [Loc.t(chain.name_key), tiers_found, chain.tiers.size()], "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
 		b.add_child(row)
 		v.add_child(p)
 	var kp := DPanel.new("card", 16)

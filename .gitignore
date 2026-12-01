@@ -3,3 +3,4 @@ build/
 *.idsig
 *.import
 build/
+tools/__pycache__/

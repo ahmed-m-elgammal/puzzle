@@ -115,6 +115,13 @@ AR = {
 "item.tulip.name":"توليب","item.fern.name":"سرخس","item.sunflower.name":"عباد الشمس","item.mushroom.name":"فطر","item.watering_can.name":"إبريق ري","item.trowel.name":"مجرفة صغيرة","item.rake.name":"مشعاب","item.garden_gloves.name":"قفازات الحديقة","item.music_box.name":"صندوق موسيقى","item.pebble_heart.name":"قلب من حصى","item.old_key.name":"مفتاح قديم","item.photo_frame.name":"إطار صورة","item.clay_bird.name":"عصفور طيني","item.postcard.name":"بطاقة بريدية","item.notebook.name":"دفتر","item.stamp_sheet.name":"ورقة طوابع","item.pencil.name":"قلم رصاص","item.clay_pot.name":"إناء طيني",
 "item.seed_packet.name":"كيس بذور","item.sprout_pot.name":"أصيص برعم","item.flower_pot.name":"أصيص زهور","item.garden_basket.name":"سلة الحديقة","item.twig_bundle.name":"حزمة أغصان","item.plank_stack.name":"كومة ألواح","item.small_stool.name":"كرسي صغير","item.garden_bench.name":"مقعد الحديقة","item.paper_scraps.name":"قصاصات ورق","item.folded_note.name":"ملاحظة مطوية","item.sketch_map.name":"خريطة مرسومة","item.illustrated_sign.name":"لافتة مرسومة",
 }
+import re, sys
+sys.path.insert(0, 'tools')
+from ar_polish import OVERRIDES
+for _k, _v in OVERRIDES.items():
+    assert _k in AR, 'override for unknown key ' + _k
+    assert sorted(re.findall(r'\{\w+\}', _v)) == sorted(re.findall(r'\{\w+\}', EN[_k])), 'placeholder mismatch ' + _k
+    AR[_k] = _v
 assert set(EN)==set(AR), (set(EN)^set(AR))
 json.dump(EN,open('data/i18n/en.json','w'),indent=1,ensure_ascii=False)
 json.dump(AR,open('data/i18n/ar.json','w'),indent=1,ensure_ascii=False)

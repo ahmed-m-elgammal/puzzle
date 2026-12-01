@@ -21,6 +21,7 @@ func _initialize() -> void:
 	for ov in main.overlay.get_children():
 		if ov is Control and ov != main.toast_label: ov.queue_free()
 	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
+	if OS.get_environment("AR") == "1": Game.set_setting("locale", "ar")
 	main.go("page")
 	await shot("j0_levels", 10)
 	if which == "garden":
