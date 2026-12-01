@@ -218,8 +218,12 @@ func _welcome() -> void:
 	var art := Control.new()
 	art.custom_minimum_size = Vector2(0, 160)
 	art.draw.connect(func():
-		PipBubble.draw_pip(art, Vector2(art.size.x / 2, 90), 120.0, Time.get_ticks_msec() / 1000.0)
-		art.queue_redraw())
+		PipBubble.draw_pip(art, Vector2(art.size.x / 2, 90), 120.0, Time.get_ticks_msec() / 1000.0))
+	var tm := Timer.new()
+	tm.wait_time = 0.05
+	tm.autostart = true
+	tm.timeout.connect(art.queue_redraw)
+	art.add_child(tm)
 	b.add_child(art)
 	var row := HBoxContainer.new()
 	var skip := DButton.make(Loc.t("ui.skip"), "secondary", Vector2(240, 88))

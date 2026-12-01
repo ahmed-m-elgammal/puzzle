@@ -2,7 +2,9 @@ extends SceneTree
 ## Scripted playthrough that saves screenshots to /tmp/shots: xvfb-run godot --rendering-driver opengl3 --script tests/shoot.gd
 var main
 func shot(n: String, frames: int = 8) -> void:
+	print("shot ", n)
 	for i in frames:
+		print("f", i)
 		await process_frame
 	root.get_texture().get_image().save_png("/tmp/shots/%s.png" % n)
 func _initialize() -> void:
