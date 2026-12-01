@@ -128,8 +128,44 @@ def make_tools():
                 break
     return out
 
+# ---------------------------------------------------------------- pattern planting
+# rule: copy | mirror | rotate. palette indexes 1..k (see PLANT_TYPES in src/core/jobs/plant_logic.gd).
+PATTERNS = [  # cols, rows, rule, k types, filled cells, memory
+    (3, 3, "copy", 2, 4, False), (3, 3, "copy", 3, 5, False), (4, 3, "mirror", 3, 6, False),
+    (3, 3, "rotate", 3, 5, False), (4, 4, "mirror", 4, 8, True), (4, 4, "rotate", 4, 8, True)]
+PREW = [
+    [{"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "ink", "amount": 15}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 15}],
+]
+def make_patterns():
+    out = []
+    for i, (cols, rows, rule, k, filled, mem) in enumerate(PATTERNS):
+        rng = random.Random(4242 + i)
+        while True:
+            cells = [0] * (cols * rows)
+            for c in rng.sample(range(cols * rows), filled): cells[c] = rng.randint(1, k)
+            if len(set(v for v in cells if v)) == k and (rule == "copy" or cells != mirror_or_rot(cells, cols, rows, rule)): break
+        out.append({"id": "plant_%02d" % (i + 1), "type": "pattern_plant", "difficulty": 1 + i // 2, "cols": cols, "rows": rows,
+                    "rule": rule, "types": k, "sketch": cells, "memory": mem, "min_moves": filled, "rewards": PREW[i],
+                    "hint_key": "hint.plant_" + rule})
+    return out
+def mirror_or_rot(cells, cols, rows, rule):
+    out = [0] * (cols * rows)
+    if rule == "mirror":
+        for y in range(rows):
+            for x in range(cols): out[y * cols + x] = cells[y * cols + (cols - 1 - x)]
+    else:  # clockwise quarter turn on a square grid
+        n = cols
+        for y in range(n):
+            for x in range(n): out[y * n + x] = cells[(n - 1 - x) * n + y]
+    return out
+
 if __name__ == "__main__":
-    doc = {"water_path": make_water(), "tool_repair": make_tools()}
+    doc = {"water_path": make_water(), "tool_repair": make_tools(), "pattern_plant": make_patterns()}
     try:
         old = json.load(open("data/levels/jobs.json"))
         for k, v in old.items():

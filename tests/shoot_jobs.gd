@@ -23,6 +23,29 @@ func _initialize() -> void:
 	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
 	main.go("levels")
 	await shot("j0_levels", 10)
+	if which.begins_with("plant"):
+		main.start_level(which)
+		await shot("j1_start", 14)
+		var pb = main.current.board
+		var lv: Dictionary = Game.content.jobs[which]
+		var tg := PlantLogic.target(lv)
+		var placed := 0
+		for ci in tg.size():
+			if tg[ci] != 0 and placed < int(lv.min_moves) / 2:
+				pb.selected = tg[ci]
+				pb._apply(ci, true)
+				placed += 1
+		await shot("j2_mid", 10)
+		main.current._hint()
+		await shot("j3_hint", 6)
+		for k in 20:
+			var hh := PlantLogic.hint(lv, pb.bed)
+			if hh.is_empty(): break
+			pb.selected = hh.kind
+			pb._apply(hh.cell, true)
+		await shot("j4_done", 70)
+		quit()
+		return
 	if which.begins_with("tool"):
 		main.start_level(which)
 		await shot("j1_start", 14)

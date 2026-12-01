@@ -68,3 +68,25 @@ func run() -> void:
 	t.check(ToolLogic.apply(tiny, tiny.state, 1).is_empty(), "a piece not next to the gap cannot slide")
 	t.check(ToolLogic.solve(tiny, tiny.state) == [3], "one slide finishes the tiny tool")
 	t.check(ToolLogic.stamps_for(tiny, 1) == 3 and ToolLogic.stamps_for(tiny, 12) == 1, "tool stamps scale with slides")
+	# --- pattern planting ---
+	t.check(c.job_order.get("pattern_plant", []).size() >= 6, "at least 6 pattern levels")
+	for id in c.job_order.pattern_plant:
+		var pl: Dictionary = c.jobs[id]
+		var tg := PlantLogic.target(pl)
+		t.check(not PlantLogic.is_solved(pl, PlantLogic.blank_bed(pl)), "%s is not solved when empty" % id)
+		if pl.rule != "copy":
+			t.check(tg != PlantLogic.sketch(pl), "%s transformed target differs from the sketch" % id)
+		# plant the target cell by cell using hints only: every hint must move toward the target
+		var bed := PlantLogic.blank_bed(pl)
+		var n := 0
+		while not PlantLogic.is_solved(pl, bed) and n < 40:
+			var hh := PlantLogic.hint(pl, bed)
+			bed = PlantLogic.plant(bed, hh.cell, hh.kind) if not hh.clear else PlantLogic.plant(bed, hh.cell, bed[hh.cell])
+			n += 1
+		t.check(PlantLogic.is_solved(pl, bed) and n == int(pl.min_moves), "%s hints alone finish in exactly min_moves (%d vs %d)" % [id, n, int(pl.min_moves)])
+	var sq := {"id": "s", "cols": 2, "rows": 2, "types": 2, "rule": "rotate", "sketch": [1, 2, 0, 0], "min_moves": 2}
+	t.check(PlantLogic.target(sq) == [0, 1, 0, 2], "rotate turns the sketch a quarter turn clockwise")
+	var mr := {"id": "m", "cols": 3, "rows": 1, "types": 2, "rule": "mirror", "sketch": [1, 0, 2], "min_moves": 2}
+	t.check(PlantLogic.target(mr) == [2, 0, 1], "mirror flips left to right")
+	t.check(PlantLogic.plant([1, 0], 0, 1) == [0, 0], "planting the same flower again clears the square")
+	t.check(PlantLogic.hint(mr, [2, 1, 1]).clear == true or PlantLogic.hint(mr, [2, 1, 1]).cell == 1, "hint finds the stray flower")

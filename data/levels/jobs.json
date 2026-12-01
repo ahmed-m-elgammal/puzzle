@@ -1150,5 +1150,243 @@
    ],
    "hint_key": "hint.tool_plain"
   }
+ ],
+ "pattern_plant": [
+  {
+   "id": "plant_01",
+   "type": "pattern_plant",
+   "difficulty": 1,
+   "cols": 3,
+   "rows": 3,
+   "rule": "copy",
+   "types": 2,
+   "sketch": [
+    2,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "memory": false,
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.plant_copy"
+  },
+  {
+   "id": "plant_02",
+   "type": "pattern_plant",
+   "difficulty": 1,
+   "cols": 3,
+   "rows": 3,
+   "rule": "copy",
+   "types": 3,
+   "sketch": [
+    1,
+    0,
+    2,
+    0,
+    0,
+    0,
+    3,
+    1,
+    2
+   ],
+   "memory": false,
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.plant_copy"
+  },
+  {
+   "id": "plant_03",
+   "type": "pattern_plant",
+   "difficulty": 2,
+   "cols": 4,
+   "rows": 3,
+   "rule": "mirror",
+   "types": 3,
+   "sketch": [
+    0,
+    3,
+    2,
+    0,
+    0,
+    1,
+    0,
+    2,
+    1,
+    1,
+    0,
+    0
+   ],
+   "memory": false,
+   "min_moves": 6,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.plant_mirror"
+  },
+  {
+   "id": "plant_04",
+   "type": "pattern_plant",
+   "difficulty": 2,
+   "cols": 3,
+   "rows": 3,
+   "rule": "rotate",
+   "types": 3,
+   "sketch": [
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    1
+   ],
+   "memory": false,
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.plant_rotate"
+  },
+  {
+   "id": "plant_05",
+   "type": "pattern_plant",
+   "difficulty": 3,
+   "cols": 4,
+   "rows": 4,
+   "rule": "mirror",
+   "types": 4,
+   "sketch": [
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    3,
+    3,
+    0,
+    3,
+    1,
+    2,
+    2,
+    0,
+    1
+   ],
+   "memory": true,
+   "min_moves": 8,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.plant_mirror"
+  },
+  {
+   "id": "plant_06",
+   "type": "pattern_plant",
+   "difficulty": 3,
+   "cols": 4,
+   "rows": 4,
+   "rule": "rotate",
+   "types": 4,
+   "sketch": [
+    0,
+    4,
+    0,
+    1,
+    2,
+    0,
+    2,
+    0,
+    0,
+    0,
+    1,
+    4,
+    0,
+    3,
+    1,
+    0
+   ],
+   "memory": true,
+   "min_moves": 8,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.plant_rotate"
+  }
  ]
 }

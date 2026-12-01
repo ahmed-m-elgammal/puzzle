@@ -29,6 +29,8 @@ static func make_board(type: String) -> Control:
 			return WaterBoard.new()
 		"tool_repair":
 			return ToolBoard.new()
+		"pattern_plant":
+			return PlantBoard.new()
 	return null
 
 func _ready() -> void:

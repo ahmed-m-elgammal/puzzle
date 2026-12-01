@@ -140,6 +140,8 @@ func validate() -> Array:
 				errs.append("job %s rewards missing item %s" % [jid, rw.id])
 		if jv.type == "water_path":
 			errs.append_array(WaterLogic.validate(jv))
+		elif jv.type == "pattern_plant":
+			errs.append_array(PlantLogic.validate(jv))
 		elif jv.type == "tool_repair":
 			errs.append_array(ToolLogic.validate(jv))
 			if not items.has(jv.tool):
