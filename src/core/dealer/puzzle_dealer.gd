@@ -19,6 +19,9 @@ const TYPES := [
 	{"id": "water_path", "kind": "job"},
 	{"id": "tool_repair", "kind": "job"},
 	{"id": "pattern_plant", "kind": "job"},
+	{"id": "route_connect", "kind": "job"},
+	{"id": "spot_find", "kind": "job"},
+	{"id": "memory_sequence", "kind": "job"},
 ]
 const PAGE := "quiet_garden"
 const EARLY_SORT := 2

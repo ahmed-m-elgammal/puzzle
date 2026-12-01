@@ -142,6 +142,12 @@ func validate() -> Array:
 			errs.append_array(WaterLogic.validate(jv))
 		elif jv.type == "pattern_plant":
 			errs.append_array(PlantLogic.validate(jv))
+		elif jv.type == "route_connect":
+			errs.append_array(RouteLogic.validate(jv))
+		elif jv.type == "spot_find":
+			errs.append_array(SpotLogic.validate(jv))
+		elif jv.type == "memory_sequence":
+			errs.append_array(ChimeLogic.validate(jv))
 		elif jv.type == "tool_repair":
 			errs.append_array(ToolLogic.validate(jv))
 			if not items.has(jv.tool):

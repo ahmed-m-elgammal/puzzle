@@ -164,8 +164,139 @@ def mirror_or_rot(cells, cols, rows, rule):
             for x in range(n): out[y * n + x] = cells[(n - 1 - x) * n + y]
     return out
 
+# ---------------------------------------------------------------- route and connect
+# Connect each pair of matching flowers with a path of stepping stones. Paths may not touch or cross.
+ROUTES = [  # cols, rows, pairs, min path length
+    (5, 5, 3, 4), (5, 5, 4, 3), (6, 5, 4, 4), (6, 6, 5, 4), (7, 6, 5, 5), (7, 7, 6, 5)]
+RROUTE = [
+    [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "twig_bundle", "amount": 2}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "twig_bundle", "amount": 2}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "plank_stack", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "plank_stack", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "plank_stack", "amount": 2}, {"type": "ink", "amount": 15}],
+]
+
+def verify_route(cols, rows, pairs, sol):
+    """Independent check: every solution path is a connected, non-touching-itself walk between its endpoints, no cell reused."""
+    used = set()
+    for pr in pairs:
+        path = [tuple(c) for c in sol[str(pr["color"])]]
+        if path[0] != tuple(pr["a"]) or path[-1] != tuple(pr["b"]): return False
+        for i, c in enumerate(path):
+            if c in used or not (0 <= c[0] < cols and 0 <= c[1] < rows): return False
+            used.add(c)
+            if i and abs(c[0]-path[i-1][0]) + abs(c[1]-path[i-1][1]) != 1: return False
+    return True
+
+def make_routes():
+    out = []
+    for i, (cols, rows, k, minlen) in enumerate(ROUTES):
+        for attempt in range(2000):
+            rng = random.Random(9100 + i * 1000 + attempt)
+            used = set(); paths = []
+            ok = True
+            for c in range(k):
+                for _ in range(60):
+                    st = (rng.randrange(cols), rng.randrange(rows))
+                    if st in used: continue
+                    path = [st]; seen = {st}
+                    want = rng.randint(minlen, minlen + 4)
+                    while len(path) < want:
+                        cx, cy = path[-1]
+                        nb = [(cx+dx, cy+dy) for dx, dy in ((1,0),(0,1),(-1,0),(0,-1))
+                              if 0 <= cx+dx < cols and 0 <= cy+dy < rows and (cx+dx, cy+dy) not in used and (cx+dx, cy+dy) not in seen]
+                        # keep a path from touching itself sideways (no shortcuts)
+                        nb = [n for n in nb if sum(1 for q in path[:-1] if abs(q[0]-n[0]) + abs(q[1]-n[1]) == 1) == 0]
+                        if not nb: break
+                        n = rng.choice(nb); path.append(n); seen.add(n)
+                    if len(path) >= minlen:
+                        break
+                else:
+                    ok = False; break
+                paths.append(path); used |= set(path)
+            if not ok: continue
+            # reject trivial boards: every pair must be at least 3 apart (manhattan) so they need a real route
+            if any(abs(p[0][0]-p[-1][0]) + abs(p[0][1]-p[-1][1]) < 3 for p in paths): continue
+            pairs = [{"color": c + 1, "a": list(p[0]), "b": list(p[-1])} for c, p in enumerate(paths)]
+            sol = {str(c + 1): [list(q) for q in p] for c, p in enumerate(paths)}
+            assert verify_route(cols, rows, pairs, sol)
+            out.append({"id": "route_%02d" % (i + 1), "type": "route_connect", "difficulty": 1 + i // 2, "cols": cols, "rows": rows,
+                        "pairs": pairs, "solution": sol, "min_moves": k, "rewards": RROUTE[i],
+                        "hint_key": "hint.route_first" if i == 0 else "hint.route_plain"})
+            break
+        else:
+            raise SystemExit("no route board for %d" % i)
+    return out
+
+# ---------------------------------------------------------------- spot and find
+# A cluttered garden scene (normalised 0..1 coordinates). Find the listed things. Targets use shapes the clutter never uses.
+SPOT_TARGETS = [("key", "sun"), ("bird", "clay"), ("heart", "rose"), ("pencil", "sun"), ("can", "sky"), ("blade", "pencil"),
+                ("stamp", "rose"), ("book", "leaf"), ("frame", "wood"), ("lantern", "sun"), ("card", "sky"), ("gloves", "rose")]
+SPOT_CLUTTER = [("leaf", "leaf"), ("flower", "rose"), ("flower", "sun"), ("flower", "sky"), ("mushroom", "clay"), ("twigs", "wood"), ("scraps", "pencil")]
+SPOTS = [  # n targets, clutter count
+    (3, 34), (3, 48), (4, 56), (4, 70), (5, 78), (6, 90)]
+RSPOT = [
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "item", "id": "paper_scraps", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "sketch_map", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "sketch_map", "amount": 1}, {"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 15}],
+]
+SPOT_ASPECT = 2.2   # scene width / height; the board draws it letterboxed
+
+def make_spots():
+    out = []
+    for i, (n, nc) in enumerate(SPOTS):
+        rng = random.Random(7300 + i)
+        tg = rng.sample(SPOT_TARGETS, n)
+        pos = []
+        while len(pos) < n:
+            p = (rng.uniform(0.07, 0.93), rng.uniform(0.12, 0.88))
+            if all(((p[0]-q[0]) * SPOT_ASPECT) ** 2 + (p[1]-q[1]) ** 2 > 0.28 ** 2 for q in pos): pos.append(p)
+        clutter = []
+        tries = 0
+        while len(clutter) < nc and tries < 5000:
+            tries += 1
+            p = (rng.uniform(0.03, 0.97), rng.uniform(0.06, 0.94))
+            # clutter may crowd a target but never sit on its centre: partial cover only
+            if any(((p[0]-q[0]) * SPOT_ASPECT) ** 2 + (p[1]-q[1]) ** 2 < 0.07 ** 2 for q in pos): continue
+            sh, co = rng.choice(SPOT_CLUTTER)
+            clutter.append({"shape": sh, "color": co, "pos": [round(p[0], 3), round(p[1], 3)], "z": rng.choice([0, 1, 1])})
+        tgs = [{"shape": t[0], "color": t[1], "pos": [round(p[0], 3), round(p[1], 3)]} for t, p in zip(tg, pos)]
+        clutter_shapes = {c[0] for c in SPOT_CLUTTER}
+        assert not any(t["shape"] in clutter_shapes for t in tgs) and len({t["shape"] for t in tgs}) == n
+        out.append({"id": "spot_%02d" % (i + 1), "type": "spot_find", "difficulty": 1 + i // 2, "targets": tgs, "clutter": clutter,
+                    "aspect": SPOT_ASPECT, "min_moves": n, "rewards": RSPOT[i],
+                    "hint_key": "hint.spot_first" if i == 0 else "hint.spot_plain"})
+    return out
+
+# ---------------------------------------------------------------- memory sequence
+# Wind chimes: watch the chimes ring, then ring them back in the same order. A wrong chime just replays it. Nothing is lost.
+MEMS = [(3, 3), (3, 4), (4, 5), (4, 6), (5, 6), (5, 7)]  # pads, length
+RMEM = [
+    [{"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "seed_packet", "amount": 2}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 15}],
+]
+def make_memory():
+    out = []
+    for i, (k, n) in enumerate(MEMS):
+        rng = random.Random(5500 + i)
+        while True:
+            seq = [rng.randrange(k) for _ in range(n)]
+            if len(set(seq)) == k and all(not (seq[j] == seq[j-1] == seq[j-2]) for j in range(2, n)): break
+        out.append({"id": "chime_%02d" % (i + 1), "type": "memory_sequence", "difficulty": 1 + i // 2, "pads": k, "sequence": seq,
+                    "min_moves": n, "rewards": RMEM[i], "hint_key": "hint.chime_first" if i == 0 else "hint.chime_plain"})
+    return out
+
 if __name__ == "__main__":
-    doc = {"water_path": make_water(), "tool_repair": make_tools(), "pattern_plant": make_patterns()}
+    doc = {"water_path": make_water(), "tool_repair": make_tools(), "pattern_plant": make_patterns(),
+           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory()}
     try:
         old = json.load(open("data/levels/jobs.json"))
         for k, v in old.items():

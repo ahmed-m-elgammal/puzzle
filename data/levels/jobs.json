@@ -1413,5 +1413,5038 @@
    ],
    "hint_key": "hint.plant_rotate"
   }
+ ],
+ "route_connect": [
+  {
+   "id": "route_01",
+   "type": "route_connect",
+   "difficulty": 1,
+   "cols": 5,
+   "rows": 5,
+   "pairs": [
+    {
+     "color": 1,
+     "a": [
+      0,
+      2
+     ],
+     "b": [
+      2,
+      4
+     ]
+    },
+    {
+     "color": 2,
+     "a": [
+      4,
+      4
+     ],
+     "b": [
+      2,
+      2
+     ]
+    },
+    {
+     "color": 3,
+     "a": [
+      3,
+      2
+     ],
+     "b": [
+      4,
+      0
+     ]
+    }
+   ],
+   "solution": {
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "2": [
+     [
+      4,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "3": [
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      0
+     ]
+    ]
+   },
+   "min_moves": 3,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.route_first"
+  },
+  {
+   "id": "route_02",
+   "type": "route_connect",
+   "difficulty": 1,
+   "cols": 5,
+   "rows": 5,
+   "pairs": [
+    {
+     "color": 1,
+     "a": [
+      2,
+      1
+     ],
+     "b": [
+      4,
+      4
+     ]
+    },
+    {
+     "color": 2,
+     "a": [
+      3,
+      4
+     ],
+     "b": [
+      0,
+      1
+     ]
+    },
+    {
+     "color": 3,
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      4,
+      1
+     ]
+    },
+    {
+     "color": 4,
+     "a": [
+      2,
+      4
+     ],
+     "b": [
+      0,
+      3
+     ]
+    }
+   ],
+   "solution": {
+    "1": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "2": [
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "3": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "4": [
+     [
+      2,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.route_plain"
+  },
+  {
+   "id": "route_03",
+   "type": "route_connect",
+   "difficulty": 2,
+   "cols": 6,
+   "rows": 5,
+   "pairs": [
+    {
+     "color": 1,
+     "a": [
+      4,
+      4
+     ],
+     "b": [
+      5,
+      2
+     ]
+    },
+    {
+     "color": 2,
+     "a": [
+      2,
+      0
+     ],
+     "b": [
+      1,
+      2
+     ]
+    },
+    {
+     "color": 3,
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      3,
+      4
+     ]
+    },
+    {
+     "color": 4,
+     "a": [
+      5,
+      1
+     ],
+     "b": [
+      2,
+      2
+     ]
+    }
+   ],
+   "solution": {
+    "1": [
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "2": [
+     [
+      2,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "3": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "4": [
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.route_plain"
+  },
+  {
+   "id": "route_04",
+   "type": "route_connect",
+   "difficulty": 2,
+   "cols": 6,
+   "rows": 6,
+   "pairs": [
+    {
+     "color": 1,
+     "a": [
+      2,
+      3
+     ],
+     "b": [
+      4,
+      2
+     ]
+    },
+    {
+     "color": 2,
+     "a": [
+      0,
+      4
+     ],
+     "b": [
+      2,
+      5
+     ]
+    },
+    {
+     "color": 3,
+     "a": [
+      3,
+      1
+     ],
+     "b": [
+      5,
+      5
+     ]
+    },
+    {
+     "color": 4,
+     "a": [
+      2,
+      4
+     ],
+     "b": [
+      4,
+      3
+     ]
+    },
+    {
+     "color": 5,
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      1,
+      3
+     ]
+    }
+   ],
+   "solution": {
+    "1": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "2": [
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "3": [
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "4": [
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "5": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.route_plain"
+  },
+  {
+   "id": "route_05",
+   "type": "route_connect",
+   "difficulty": 3,
+   "cols": 7,
+   "rows": 6,
+   "pairs": [
+    {
+     "color": 1,
+     "a": [
+      4,
+      3
+     ],
+     "b": [
+      0,
+      5
+     ]
+    },
+    {
+     "color": 2,
+     "a": [
+      5,
+      3
+     ],
+     "b": [
+      4,
+      0
+     ]
+    },
+    {
+     "color": 3,
+     "a": [
+      2,
+      5
+     ],
+     "b": [
+      6,
+      4
+     ]
+    },
+    {
+     "color": 4,
+     "a": [
+      2,
+      2
+     ],
+     "b": [
+      5,
+      2
+     ]
+    },
+    {
+     "color": 5,
+     "a": [
+      3,
+      0
+     ],
+     "b": [
+      0,
+      2
+     ]
+    }
+   ],
+   "solution": {
+    "1": [
+     [
+      4,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "2": [
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "3": [
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "4": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "5": [
+     [
+      3,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 14
+    }
+   ],
+   "hint_key": "hint.route_plain"
+  },
+  {
+   "id": "route_06",
+   "type": "route_connect",
+   "difficulty": 3,
+   "cols": 7,
+   "rows": 7,
+   "pairs": [
+    {
+     "color": 1,
+     "a": [
+      2,
+      2
+     ],
+     "b": [
+      6,
+      0
+     ]
+    },
+    {
+     "color": 2,
+     "a": [
+      2,
+      5
+     ],
+     "b": [
+      5,
+      3
+     ]
+    },
+    {
+     "color": 3,
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      2,
+      3
+     ]
+    },
+    {
+     "color": 4,
+     "a": [
+      3,
+      3
+     ],
+     "b": [
+      6,
+      1
+     ]
+    },
+    {
+     "color": 5,
+     "a": [
+      6,
+      3
+     ],
+     "b": [
+      3,
+      5
+     ]
+    },
+    {
+     "color": 6,
+     "a": [
+      0,
+      6
+     ],
+     "b": [
+      0,
+      1
+     ]
+    }
+   ],
+   "solution": {
+    "1": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "2": [
+     [
+      2,
+      5
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "3": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "4": [
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "5": [
+     [
+      6,
+      3
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "6": [
+     [
+      0,
+      6
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "min_moves": 6,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.route_plain"
+  }
+ ],
+ "spot_find": [
+  {
+   "id": "spot_01",
+   "type": "spot_find",
+   "difficulty": 1,
+   "targets": [
+    {
+     "shape": "lantern",
+     "color": "sun",
+     "pos": [
+      0.498,
+      0.527
+     ]
+    },
+    {
+     "shape": "heart",
+     "color": "rose",
+     "pos": [
+      0.851,
+      0.274
+     ]
+    },
+    {
+     "shape": "book",
+     "color": "leaf",
+     "pos": [
+      0.88,
+      0.576
+     ]
+    }
+   ],
+   "clutter": [
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.275,
+      0.213
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.292,
+      0.671
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.39,
+      0.902
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.797,
+      0.559
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.123,
+      0.419
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.439,
+      0.309
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.136,
+      0.898
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.764,
+      0.2
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.433,
+      0.408
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.679,
+      0.468
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.776,
+      0.318
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.05,
+      0.715
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.214,
+      0.269
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.539,
+      0.246
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.44,
+      0.908
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.951,
+      0.71
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.243,
+      0.573
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.647,
+      0.648
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.657,
+      0.779
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.497,
+      0.108
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.481,
+      0.591
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.057,
+      0.399
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.383,
+      0.184
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.259,
+      0.745
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.341,
+      0.644
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.411,
+      0.7
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.659,
+      0.759
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.609,
+      0.377
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.429,
+      0.882
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.774,
+      0.067
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.562,
+      0.656
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.535,
+      0.078
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.561,
+      0.854
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.682,
+      0.285
+     ],
+     "z": 1
+    }
+   ],
+   "aspect": 2.2,
+   "min_moves": 3,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.spot_first"
+  },
+  {
+   "id": "spot_02",
+   "type": "spot_find",
+   "difficulty": 1,
+   "targets": [
+    {
+     "shape": "blade",
+     "color": "pencil",
+     "pos": [
+      0.497,
+      0.871
+     ]
+    },
+    {
+     "shape": "lantern",
+     "color": "sun",
+     "pos": [
+      0.29,
+      0.672
+     ]
+    },
+    {
+     "shape": "pencil",
+     "color": "sun",
+     "pos": [
+      0.871,
+      0.757
+     ]
+    }
+   ],
+   "clutter": [
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.85,
+      0.812
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.332,
+      0.43
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.084,
+      0.118
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.812,
+      0.29
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.698,
+      0.218
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.164,
+      0.543
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.688,
+      0.537
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.117,
+      0.067
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.379,
+      0.912
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.059,
+      0.123
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.369,
+      0.921
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.052,
+      0.1
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.53,
+      0.765
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.646,
+      0.881
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.199,
+      0.816
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.914,
+      0.081
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.954,
+      0.936
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.28,
+      0.353
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.593,
+      0.705
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.356,
+      0.416
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.73,
+      0.733
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.538,
+      0.207
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.966,
+      0.236
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.902,
+      0.299
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.623,
+      0.604
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.476,
+      0.189
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.133,
+      0.206
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.134,
+      0.479
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.236,
+      0.687
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.576,
+      0.143
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.443,
+      0.538
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.55,
+      0.555
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.435,
+      0.632
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.222,
+      0.443
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.947,
+      0.927
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.832,
+      0.455
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.646,
+      0.583
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.502,
+      0.456
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.951,
+      0.09
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.033,
+      0.356
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.545,
+      0.435
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.246,
+      0.479
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.151,
+      0.577
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.739,
+      0.707
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.259,
+      0.908
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.316,
+      0.805
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.905,
+      0.166
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.815,
+      0.417
+     ],
+     "z": 0
+    }
+   ],
+   "aspect": 2.2,
+   "min_moves": 3,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.spot_plain"
+  },
+  {
+   "id": "spot_03",
+   "type": "spot_find",
+   "difficulty": 2,
+   "targets": [
+    {
+     "shape": "gloves",
+     "color": "rose",
+     "pos": [
+      0.887,
+      0.408
+     ]
+    },
+    {
+     "shape": "card",
+     "color": "sky",
+     "pos": [
+      0.507,
+      0.266
+     ]
+    },
+    {
+     "shape": "key",
+     "color": "sun",
+     "pos": [
+      0.634,
+      0.756
+     ]
+    },
+    {
+     "shape": "lantern",
+     "color": "sun",
+     "pos": [
+      0.65,
+      0.257
+     ]
+    }
+   ],
+   "clutter": [
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.823,
+      0.771
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.271,
+      0.3
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.374,
+      0.798
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.804,
+      0.462
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.101,
+      0.556
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.459,
+      0.298
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.778,
+      0.602
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.066,
+      0.298
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.359,
+      0.904
+     ],
+     "z": 0
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.753,
+      0.651
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.826,
+      0.535
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.126,
+      0.484
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.322,
+      0.938
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.053,
+      0.544
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.889,
+      0.208
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.378,
+      0.264
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.33,
+      0.809
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.087,
+      0.805
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.722,
+      0.16
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.618,
+      0.662
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.743,
+      0.456
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.919,
+      0.816
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.757,
+      0.571
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.595,
+      0.217
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.16,
+      0.667
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.318,
+      0.367
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.244,
+      0.359
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.84,
+      0.648
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.755,
+      0.412
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.183,
+      0.905
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.66,
+      0.59
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.452,
+      0.319
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.872,
+      0.208
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.538,
+      0.342
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.034,
+      0.079
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.372,
+      0.623
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.85,
+      0.25
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.295,
+      0.617
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.789,
+      0.844
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.712,
+      0.653
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.31,
+      0.181
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.775,
+      0.818
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.373,
+      0.549
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.305,
+      0.927
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.319,
+      0.865
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.564,
+      0.193
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.365,
+      0.142
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.549,
+      0.515
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.066,
+      0.298
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.042,
+      0.639
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.117,
+      0.652
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.296,
+      0.093
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.875,
+      0.75
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.493,
+      0.764
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.968,
+      0.82
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.34,
+      0.148
+     ],
+     "z": 1
+    }
+   ],
+   "aspect": 2.2,
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.spot_plain"
+  },
+  {
+   "id": "spot_04",
+   "type": "spot_find",
+   "difficulty": 2,
+   "targets": [
+    {
+     "shape": "can",
+     "color": "sky",
+     "pos": [
+      0.123,
+      0.136
+     ]
+    },
+    {
+     "shape": "stamp",
+     "color": "rose",
+     "pos": [
+      0.606,
+      0.537
+     ]
+    },
+    {
+     "shape": "pencil",
+     "color": "sun",
+     "pos": [
+      0.483,
+      0.653
+     ]
+    },
+    {
+     "shape": "blade",
+     "color": "pencil",
+     "pos": [
+      0.87,
+      0.685
+     ]
+    }
+   ],
+   "clutter": [
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.592,
+      0.413
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.097,
+      0.302
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.551,
+      0.066
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.478,
+      0.382
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.543,
+      0.44
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.953,
+      0.851
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.707,
+      0.467
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.368,
+      0.088
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.745,
+      0.824
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.361,
+      0.071
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.034,
+      0.275
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.669,
+      0.66
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.118,
+      0.866
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.781,
+      0.881
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.861,
+      0.364
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.513,
+      0.917
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.686,
+      0.735
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.513,
+      0.108
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.501,
+      0.138
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.47,
+      0.558
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.914,
+      0.22
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.358,
+      0.152
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.312,
+      0.826
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.897,
+      0.886
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.255,
+      0.804
+     ],
+     "z": 0
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.863,
+      0.403
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.362,
+      0.698
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.581,
+      0.428
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.207,
+      0.508
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.331,
+      0.728
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.539,
+      0.168
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.226,
+      0.724
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.413,
+      0.355
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.325,
+      0.39
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.331,
+      0.381
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.199,
+      0.68
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.386,
+      0.812
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.198,
+      0.389
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.134,
+      0.69
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.364,
+      0.38
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.67,
+      0.41
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.469,
+      0.3
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.671,
+      0.454
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.167,
+      0.889
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.379,
+      0.597
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.347,
+      0.667
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.735,
+      0.48
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.734,
+      0.158
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.2,
+      0.183
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.861,
+      0.818
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.74,
+      0.81
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.387,
+      0.354
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.645,
+      0.775
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.39,
+      0.284
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.956,
+      0.923
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.824,
+      0.598
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.838,
+      0.666
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.806,
+      0.631
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.529,
+      0.146
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.2,
+      0.533
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.587,
+      0.238
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.236,
+      0.437
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.421,
+      0.248
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.796,
+      0.726
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.946,
+      0.847
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.719,
+      0.68
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.276,
+      0.323
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.426,
+      0.633
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.207,
+      0.665
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.149,
+      0.198
+     ],
+     "z": 1
+    }
+   ],
+   "aspect": 2.2,
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.spot_plain"
+  },
+  {
+   "id": "spot_05",
+   "type": "spot_find",
+   "difficulty": 3,
+   "targets": [
+    {
+     "shape": "card",
+     "color": "sky",
+     "pos": [
+      0.825,
+      0.254
+     ]
+    },
+    {
+     "shape": "can",
+     "color": "sky",
+     "pos": [
+      0.439,
+      0.45
+     ]
+    },
+    {
+     "shape": "lantern",
+     "color": "sun",
+     "pos": [
+      0.59,
+      0.586
+     ]
+    },
+    {
+     "shape": "frame",
+     "color": "wood",
+     "pos": [
+      0.72,
+      0.607
+     ]
+    },
+    {
+     "shape": "heart",
+     "color": "rose",
+     "pos": [
+      0.267,
+      0.152
+     ]
+    }
+   ],
+   "clutter": [
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.868,
+      0.857
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.448,
+      0.342
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.681,
+      0.437
+     ],
+     "z": 0
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.773,
+      0.642
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.208,
+      0.683
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.406,
+      0.934
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.221,
+      0.254
+     ],
+     "z": 0
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.358,
+      0.77
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.428,
+      0.597
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.086,
+      0.718
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.129,
+      0.49
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.478,
+      0.349
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.57,
+      0.74
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.911,
+      0.859
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.231,
+      0.459
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.496,
+      0.109
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.252,
+      0.896
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.848,
+      0.471
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.069,
+      0.421
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.735,
+      0.213
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.555,
+      0.447
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.888,
+      0.422
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.934,
+      0.626
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.333,
+      0.875
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.928,
+      0.487
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.396,
+      0.145
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.262,
+      0.832
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.075,
+      0.322
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.498,
+      0.664
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.677,
+      0.809
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.549,
+      0.654
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.609,
+      0.4
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.573,
+      0.214
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.692,
+      0.282
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.552,
+      0.268
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.469,
+      0.718
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.914,
+      0.176
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.274,
+      0.842
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.232,
+      0.792
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.511,
+      0.403
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.711,
+      0.793
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.782,
+      0.285
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.372,
+      0.47
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.046,
+      0.361
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.967,
+      0.774
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.368,
+      0.53
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.915,
+      0.316
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.395,
+      0.361
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.778,
+      0.679
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.653,
+      0.45
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.385,
+      0.899
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.736,
+      0.342
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.047,
+      0.45
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.527,
+      0.145
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.154,
+      0.712
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.427,
+      0.721
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.032,
+      0.647
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.727,
+      0.311
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.504,
+      0.799
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.156,
+      0.754
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.954,
+      0.49
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.74,
+      0.274
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.235,
+      0.099
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.81,
+      0.333
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.842,
+      0.874
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.851,
+      0.18
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.883,
+      0.16
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.143,
+      0.901
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.168,
+      0.253
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.203,
+      0.302
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.162,
+      0.527
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.074,
+      0.2
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.5,
+      0.276
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.935,
+      0.146
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.185,
+      0.126
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.713,
+      0.16
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.385,
+      0.49
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.16,
+      0.626
+     ],
+     "z": 1
+    }
+   ],
+   "aspect": 2.2,
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sketch_map",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 14
+    }
+   ],
+   "hint_key": "hint.spot_plain"
+  },
+  {
+   "id": "spot_06",
+   "type": "spot_find",
+   "difficulty": 3,
+   "targets": [
+    {
+     "shape": "bird",
+     "color": "clay",
+     "pos": [
+      0.321,
+      0.331
+     ]
+    },
+    {
+     "shape": "lantern",
+     "color": "sun",
+     "pos": [
+      0.808,
+      0.513
+     ]
+    },
+    {
+     "shape": "gloves",
+     "color": "rose",
+     "pos": [
+      0.723,
+      0.13
+     ]
+    },
+    {
+     "shape": "key",
+     "color": "sun",
+     "pos": [
+      0.324,
+      0.791
+     ]
+    },
+    {
+     "shape": "stamp",
+     "color": "rose",
+     "pos": [
+      0.156,
+      0.712
+     ]
+    },
+    {
+     "shape": "blade",
+     "color": "pencil",
+     "pos": [
+      0.58,
+      0.843
+     ]
+    }
+   ],
+   "clutter": [
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.942,
+      0.656
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.491,
+      0.42
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.456,
+      0.747
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.473,
+      0.444
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.457,
+      0.483
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.776,
+      0.313
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.542,
+      0.08
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.196,
+      0.074
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.706,
+      0.347
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.536,
+      0.728
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.061,
+      0.061
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.602,
+      0.899
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.295,
+      0.077
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.512,
+      0.137
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.461,
+      0.792
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.826,
+      0.208
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.66,
+      0.135
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.713,
+      0.921
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.935,
+      0.875
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.689,
+      0.515
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.538,
+      0.675
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.364,
+      0.701
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.402,
+      0.242
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.659,
+      0.548
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.303,
+      0.423
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.682,
+      0.27
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.932,
+      0.875
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.646,
+      0.615
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.894,
+      0.935
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.308,
+      0.402
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.253,
+      0.143
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.529,
+      0.603
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.955,
+      0.321
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.42,
+      0.354
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.956,
+      0.075
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.305,
+      0.92
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.777,
+      0.071
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.496,
+      0.637
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.043,
+      0.111
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.119,
+      0.713
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.491,
+      0.424
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.605,
+      0.34
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.164,
+      0.104
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.285,
+      0.434
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.684,
+      0.75
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.547,
+      0.924
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.156,
+      0.532
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.379,
+      0.569
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.337,
+      0.621
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.855,
+      0.301
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.092,
+      0.242
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.482,
+      0.821
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.42,
+      0.23
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.032,
+      0.381
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.722,
+      0.24
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.854,
+      0.242
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.366,
+      0.506
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.732,
+      0.435
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.665,
+      0.839
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.739,
+      0.658
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.478,
+      0.082
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.857,
+      0.136
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.154,
+      0.492
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.658,
+      0.363
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.943,
+      0.825
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.715,
+      0.724
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.154,
+      0.631
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.58,
+      0.415
+     ],
+     "z": 0
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.703,
+      0.354
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.459,
+      0.493
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.556,
+      0.18
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.18,
+      0.905
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.478,
+      0.367
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.164,
+      0.25
+     ],
+     "z": 1
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.164,
+      0.066
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.384,
+      0.542
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "rose",
+     "pos": [
+      0.724,
+      0.618
+     ],
+     "z": 0
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.07,
+      0.419
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.826,
+      0.131
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.245,
+      0.318
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.495,
+      0.061
+     ],
+     "z": 0
+    },
+    {
+     "shape": "scraps",
+     "color": "pencil",
+     "pos": [
+      0.604,
+      0.544
+     ],
+     "z": 1
+    },
+    {
+     "shape": "mushroom",
+     "color": "clay",
+     "pos": [
+      0.902,
+      0.297
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sun",
+     "pos": [
+      0.387,
+      0.187
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.508,
+      0.292
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.627,
+      0.293
+     ],
+     "z": 1
+    },
+    {
+     "shape": "leaf",
+     "color": "leaf",
+     "pos": [
+      0.203,
+      0.156
+     ],
+     "z": 1
+    },
+    {
+     "shape": "flower",
+     "color": "sky",
+     "pos": [
+      0.835,
+      0.859
+     ],
+     "z": 1
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.402,
+      0.34
+     ],
+     "z": 0
+    },
+    {
+     "shape": "twigs",
+     "color": "wood",
+     "pos": [
+      0.619,
+      0.842
+     ],
+     "z": 0
+    }
+   ],
+   "aspect": 2.2,
+   "min_moves": 6,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sketch_map",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.spot_plain"
+  }
+ ],
+ "memory_sequence": [
+  {
+   "id": "chime_01",
+   "type": "memory_sequence",
+   "difficulty": 1,
+   "pads": 3,
+   "sequence": [
+    0,
+    1,
+    2
+   ],
+   "min_moves": 3,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.chime_first"
+  },
+  {
+   "id": "chime_02",
+   "type": "memory_sequence",
+   "difficulty": 1,
+   "pads": 3,
+   "sequence": [
+    1,
+    0,
+    1,
+    2
+   ],
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.chime_plain"
+  },
+  {
+   "id": "chime_03",
+   "type": "memory_sequence",
+   "difficulty": 2,
+   "pads": 4,
+   "sequence": [
+    1,
+    1,
+    2,
+    0,
+    3
+   ],
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.chime_plain"
+  },
+  {
+   "id": "chime_04",
+   "type": "memory_sequence",
+   "difficulty": 2,
+   "pads": 4,
+   "sequence": [
+    2,
+    3,
+    0,
+    2,
+    2,
+    1
+   ],
+   "min_moves": 6,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.chime_plain"
+  },
+  {
+   "id": "chime_05",
+   "type": "memory_sequence",
+   "difficulty": 3,
+   "pads": 5,
+   "sequence": [
+    3,
+    4,
+    1,
+    4,
+    0,
+    2
+   ],
+   "min_moves": 6,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 14
+    }
+   ],
+   "hint_key": "hint.chime_plain"
+  },
+  {
+   "id": "chime_06",
+   "type": "memory_sequence",
+   "difficulty": 3,
+   "pads": 5,
+   "sequence": [
+    4,
+    4,
+    1,
+    2,
+    4,
+    3,
+    0
+   ],
+   "min_moves": 7,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.chime_plain"
+  }
  ]
 }

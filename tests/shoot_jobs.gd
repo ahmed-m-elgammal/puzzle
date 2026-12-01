@@ -32,6 +32,68 @@ func _initialize() -> void:
 		await shot("g2_full", 60)
 		quit()
 		return
+	if which.begins_with("route"):
+		main.start_level(which)
+		await shot("r1_start", 14)
+		var rb = main.current.board
+		var lv: Dictionary = Game.content.jobs[which]
+		var cnt := 0
+		for p in lv.pairs:
+			if cnt >= lv.pairs.size() / 2:
+				break
+			var sol: Array = lv.solution[str(int(p.color))]
+			rb.paths = RouteLogic.begin(lv, rb.paths, RouteLogic.idx(lv, int(sol[0][0]), int(sol[0][1]))).paths
+			for k in range(1, sol.size()):
+				rb.paths = RouteLogic.extend(lv, rb.paths, int(p.color), RouteLogic.idx(lv, int(sol[k][0]), int(sol[k][1]))).paths
+			cnt += 1
+		await shot("r2_mid", 10)
+		main.current._hint()
+		await shot("r3_hint", 6)
+		for p in lv.pairs:
+			var sol: Array = lv.solution[str(int(p.color))]
+			rb.paths = RouteLogic.begin(lv, rb.paths, RouteLogic.idx(lv, int(sol[0][0]), int(sol[0][1]))).paths
+			for k in range(1, sol.size()):
+				rb.paths = RouteLogic.extend(lv, rb.paths, int(p.color), RouteLogic.idx(lv, int(sol[k][0]), int(sol[k][1]))).paths
+		rb.strokes = lv.pairs.size()
+		rb._end_stroke_for_test()
+		await shot("r4_done", 70)
+		quit()
+		return
+	if which.begins_with("spot"):
+		main.start_level(which)
+		await shot("s1_start", 14)
+		var sb = main.current.board
+		var lv2: Dictionary = Game.content.jobs[which]
+		sb.found.append(0)
+		sb.misses = 1
+		sb.marks.append({"pos": sb._scene.position + sb._scene.size * 0.3, "age": 0.1})
+		main.current._hint()
+		await shot("s2_hint", 6)
+		for i in lv2.targets.size():
+			if not sb.found.has(i): sb.found.append(i)
+		sb.finished = true
+		sb.completed.emit(lv2.targets.size() + 1, 3)
+		await shot("s3_done", 70)
+		quit()
+		return
+	if which.begins_with("chime"):
+		main.start_level(which)
+		await shot("c1_watch", 70)
+		var cb = main.current.board
+		await shot("c2_ringing", 14)
+		for i in 400:
+			if cb.phase == "input": break
+			await process_frame
+		await shot("c3_input", 6)
+		var lv3: Dictionary = Game.content.jobs[which]
+		for k in 2:
+			cb._tap(int(lv3.sequence[k]))
+		await shot("c4_two_rung", 10)
+		for k in range(2, lv3.sequence.size()):
+			cb._tap(int(lv3.sequence[k]))
+		await shot("c5_done", 70)
+		quit()
+		return
 	if which == "light":
 		for pid in Game.content.projects: Game.world.completed[pid] = true
 		for m in ["dawn", "day", "dusk", "night"]:

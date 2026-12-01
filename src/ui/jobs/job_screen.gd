@@ -31,6 +31,12 @@ static func make_board(type: String) -> Control:
 			return ToolBoard.new()
 		"pattern_plant":
 			return PlantBoard.new()
+		"route_connect":
+			return RouteBoard.new()
+		"spot_find":
+			return SpotBoard.new()
+		"memory_sequence":
+			return ChimeBoard.new()
 	return null
 
 func _ready() -> void:

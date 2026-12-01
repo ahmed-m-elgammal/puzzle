@@ -39,11 +39,12 @@ func _tone(d: Dictionary) -> AudioStreamWAV:
 	w.data = data
 	return w
 
-func play(event: String) -> void:
+func play(event: String, pitch: float = 1.0) -> void:
 	if not sfx_on or not streams.has(event):
 		return
 	for p in players:
 		if not p.playing:
 			p.stream = streams[event]
+			p.pitch_scale = pitch
 			p.play()
 			return
