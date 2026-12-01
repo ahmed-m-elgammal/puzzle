@@ -23,6 +23,7 @@ const TYPES := [
 	{"id": "spot_find", "kind": "job"},
 	{"id": "memory_sequence", "kind": "job"},
 	{"id": "nonogram", "kind": "job"},
+	{"id": "word_garden", "kind": "job"},
 ]
 const PAGE := "quiet_garden"
 const EARLY_SORT := 2

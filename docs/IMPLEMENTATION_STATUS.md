@@ -15,7 +15,7 @@ Done and run (headless, 1675 tests passing; screenshots at 800x360, 2400x1080 an
 Not verified: touch targets are about 37 to 41 dp at 800x360 (under 48 dp), 2778x1284 was not reviewed, real phone touch, fullscreen and orientation lock on a phone (iOS Safari has no fullscreen API), Arabic/RTL visuals, audio on device, the share download in a real browser, need-aware drops over a full playthrough, lighting over a real day.
 
 Known gaps: deal history and the last frustration score are in memory only (reset on reload). Endless generated puzzles pay rewards on every play. Dawn and dusk look alike. The herb patch name card overlaps its art at 800x360. Watering paths 3-stamp threshold is strict (exact shortest).
-Skipped by decision: Elo rating, Bayesian tracing, bandit, resident utility AI, layered music. The Music toggle exists but there is no music.
+Not started, awaiting Ali's pick (candidates listed in docs/FUTURE_UPDATES.md): Elo rating, Bayesian knowledge tracing, bandit, resident utility AI, layered adaptive music.
 Parked: gentle seasonal decoration shelf (no countdowns).
 
 ## Audio (added)
@@ -24,3 +24,6 @@ Not verified: how it sounds (no ears here), real phone and mobile browser playba
 
 ## Picture by numbers (nonogram), new puzzle type
 Built and run: 6 levels (5x5 up to 7x8) of resident doodles (Pip, Marmalade, Bramble, Wren, Quill, Pip's flower), every one solvable by line logic alone (proved by the validator and by tests). Tap or drag to fill, Cross mode, finished clues dim, hint (mistake first, then a missing cell), undo, restart, reveal with the resident's name. Wrong fills only cost a stamp (3 stamps up to 2 wrong). Dealer plug-in row, JobScreen board, content validator hook, rewards, en and ar strings. Tests: tests/test_nono.gd. Not verified: real finger dragging on a phone (headless input events only), clue legibility on very small phones.
+
+## Word garden, new puzzle type
+Built and run: 6 levels (4 letters up to 7) in English and Arabic, each with its own letter set and word list (English: RAIN, BUDS, LEAF, ROSE, PLANT, GARDEN sets; Arabic sets flagged for Ali to confirm in docs/ARABIC_WORDS.md). Tap or drag across the letter ring to spell, Check / Clear / Shuffle, found words fill their slots, bonus words accepted, hints reveal a letter (gentle) or glow the next word (specific), undo, restart. Arabic: right-to-left slot order, isolated-letter tiles, the bottom bar keeps button order (Hint and Undo on the right) and right-aligns the message so the ring never covers the buttons. Dealer plug-in row, JobScreen board, content validator hook (every target must be spellable from the letters, both locales), rewards, en and ar strings. Tests: tests/test_word.gd (166 checks). Not verified: real finger dragging on a phone (headless input events only), whether the Arabic word choices feel right to a native speaker.

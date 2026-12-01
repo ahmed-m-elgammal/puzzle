@@ -375,5 +375,21 @@
  "job.nono.hint_row": "The glowing row still has a square to fill. Check its numbers.",
  "job.nono.hint_cell": "Fill the glowing square.",
  "hint.nono_first": "The numbers tell how many squares in a row to fill. Tap or drag to fill, and use Cross for squares you are sure are empty.",
- "hint.nono_plain": "Match each row and column to its numbers. A picture hides inside."
+ "hint.nono_plain": "Match each row and column to its numbers. A picture hides inside.",
+ "job.word_garden.title": "Word garden {n}",
+ "job.word_garden.btn": "Word garden {done}/{total}",
+ "job.word.status": "Found {n} of {total}",
+ "job.word.check": "Check",
+ "job.word.clear": "Clear",
+ "job.word.shuffle": "Shuffle",
+ "job.word.found": "Lovely!",
+ "job.word.bonus": "A bonus word!",
+ "job.word.again": "Already found",
+ "job.word.short": "Words need three letters",
+ "job.word.bonus_count": "Bonus words: {n}",
+ "job.word.hint_slot": "The glowing word is still hiding. Its boxes show how many letters.",
+ "job.word.hint_letter": "The first letter is shown, and its tile glows.",
+ "reject.word_miss": "Not one of this garden's words. Try another.",
+ "hint.word_first": "Tap the letters in order to spell the garden words, then press Check. You can also drag across the letters.",
+ "hint.word_plain": "Spell each garden word from the letters. Bonus words are welcome too."
 }

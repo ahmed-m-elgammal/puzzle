@@ -17,3 +17,23 @@ EXTRA_AR.update({
  "hint.nono_first": "الأرقام تخبرك كم مربعاً متتالياً تملأ. المس أو اسحب لتملأ، واستعمل العلامة للمربعات التي تتأكد أنها فارغة.",
  "hint.nono_plain": "طابق كل صف وعمود مع أرقامه، فثمة صورة مخبأة هنا.",
 })
+EXTRA_EN.update({
+ "job.word_garden.title": "Word garden {n}", "job.word_garden.btn": "Word garden {done}/{total}",
+ "job.word.status": "Found {n} of {total}", "job.word.check": "Check", "job.word.clear": "Clear", "job.word.shuffle": "Shuffle",
+ "job.word.found": "Lovely!", "job.word.bonus": "A bonus word!", "job.word.again": "Already found", "job.word.short": "Words need three letters",
+ "job.word.bonus_count": "Bonus words: {n}",
+ "job.word.hint_slot": "The glowing word is still hiding. Its boxes show how many letters.", "job.word.hint_letter": "The first letter is shown, and its tile glows.",
+ "reject.word_miss": "Not one of this garden's words. Try another.",
+ "hint.word_first": "Tap the letters in order to spell the garden words, then press Check. You can also drag across the letters.",
+ "hint.word_plain": "Spell each garden word from the letters. Bonus words are welcome too.",
+})
+EXTRA_AR.update({
+ "job.word_garden.title": "حديقة الكلمات {n}", "job.word_garden.btn": "حديقة الكلمات {done}/{total}",
+ "job.word.status": "وجدت {n} من {total}", "job.word.check": "تحقق", "job.word.clear": "امسح", "job.word.shuffle": "بدّل",
+ "job.word.found": "رائع!", "job.word.bonus": "كلمة إضافية!", "job.word.again": "وجدتها من قبل", "job.word.short": "الكلمة تحتاج ثلاثة أحرف",
+ "job.word.bonus_count": "كلمات إضافية: {n}",
+ "job.word.hint_slot": "الكلمة المتوهجة ما زالت مخبأة. عدد خاناتها هو عدد حروفها.", "job.word.hint_letter": "ظهر الحرف الأول، ويتوهج حرفه بين الحروف.",
+ "reject.word_miss": "ليست من كلمات هذه الحديقة. جرّب كلمة أخرى.",
+ "hint.word_first": "المس الحروف بالترتيب لتكوّن كلمات الحديقة ثم اضغط تحقق. ويمكنك أيضاً أن تسحب فوق الحروف.",
+ "hint.word_plain": "كوّن كل كلمة من الحروف. والكلمات الإضافية مرحّب بها أيضاً.",
+})

@@ -1,0 +1,46 @@
+extends RefCounted
+var t
+func run() -> void:
+	var c := Content.new()
+	c.load_all()
+	t.check(c.validate().is_empty(), "content validates with word garden: " + str(c.validate().slice(0, 3)))
+	var ids: Array = c.job_order.get("word_garden", [])
+	t.check(ids.size() >= 6, "6+ word levels")
+	var prev_len := 0
+	for id in ids:
+		var lv: Dictionary = c.jobs[id]
+		for loc in ["en", "ar"]:
+			var s: Dictionary = WordLogic.set_for(lv, loc)
+			t.check(s.targets.size() >= 2, "%s %s has words" % [id, loc])
+			var found := []
+			var bonus := []
+			for w in s.targets:
+				var r := WordLogic.try_word(s, found, bonus, w)
+				t.check(r.kind == "target", "%s %s accepts %s" % [id, loc, w])
+				found.append(r.index)
+				t.check(WordLogic.try_word(s, found, bonus, w).kind == "again", "%s %s repeat is not a miss" % [id, loc])
+			t.check(WordLogic.is_solved(s, found), "%s %s solved when every word found" % [id, loc])
+			t.check(WordLogic.next_target(s, found) == -1, "%s %s no hint target once solved" % [id, loc])
+			for w in s.extras:
+				t.check(WordLogic.try_word(s, [], [], w).kind == "extra", "%s %s extra %s accepted" % [id, loc, w])
+			t.check(WordLogic.try_word(s, [], [], "ZZZ").kind == "miss" and WordLogic.try_word(s, [], [], "").kind == "short", "%s %s miss and short" % [id, loc])
+		prev_len = max(prev_len, lv.sets.en.letters.size())
+	t.check(c.jobs[ids[0]].sets.en.letters.size() < c.jobs[ids[ids.size() - 1]].sets.en.letters.size(), "levels grow")
+	t.check(WordLogic.can_spell(["R", "A", "I", "N"], "RAIN") and not WordLogic.can_spell(["R", "A", "I", "N"], "RAINN"), "letters are used once")
+	t.check(WordLogic.stamps_for(0) == 3 and WordLogic.stamps_for(3) == 3 and WordLogic.stamps_for(6) == 2 and WordLogic.stamps_for(20) == 1, "stamps")
+	var bad: Dictionary = c.jobs["word_01"].duplicate(true)
+	bad.sets.en.targets = ["RAIN", "ZEBRA"]
+	t.check(not WordLogic.validate(bad).is_empty(), "word that cannot be spelled is rejected")
+	var bad2: Dictionary = c.jobs["word_01"].duplicate(true)
+	bad2.sets.erase("ar")
+	t.check(not WordLogic.validate(bad2).is_empty(), "missing Arabic set is rejected")
+	var doc := FileAccess.get_file_as_string("res://docs/ARABIC_WORDS.md")
+	for id in ids:
+		for w in c.jobs[id].sets.ar.targets:
+			t.check(doc.contains(w), "ARABIC_WORDS.md lists " + w)
+	var found_type := false
+	for ty in PuzzleDealer.TYPES:
+		if ty.id == "word_garden":
+			found_type = true
+	t.check(found_type, "dealer has the word garden type")
+	t.check(FileAccess.get_file_as_string("res://src/ui/jobs/job_screen.gd").contains("WordBoard.new()"), "JobScreen makes a WordBoard")

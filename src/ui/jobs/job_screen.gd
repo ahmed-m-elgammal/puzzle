@@ -39,6 +39,8 @@ static func make_board(type: String) -> Control:
 			return ChimeBoard.new()
 		"nonogram":
 			return NonoBoard.new()
+		"word_garden":
+			return WordBoard.new()
 	return null
 
 func _ready() -> void:
@@ -74,6 +76,7 @@ func _ready() -> void:
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_child(board)
 	var bottom := HBoxContainer.new()
+	bottom.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	bottom.custom_minimum_size = Vector2(0, 104)
 	bottom.add_theme_constant_override("separation", 20)
 	var bm := MarginContainer.new()
@@ -82,7 +85,7 @@ func _ready() -> void:
 	bm.add_theme_constant_override("margin_bottom", 10)
 	bm.add_child(bottom)
 	root.add_child(bm)
-	msg_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
+	msg_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_RIGHT if Loc.locale == "ar" else HORIZONTAL_ALIGNMENT_LEFT)
 	msg_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(msg_label)

@@ -27,6 +27,7 @@ func _init() -> void:
 		preload("res://tests/test_audio.gd"),
 		preload("res://tests/test_nono.gd"),
 		preload("res://tests/test_modals.gd"),
+		preload("res://tests/test_word.gd"),
 	]
 	for s in suites:
 		var inst = s.new()

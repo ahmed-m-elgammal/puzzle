@@ -135,6 +135,45 @@ func _initialize() -> void:
 		await shot("m5_visitor", 30)
 		quit()
 		return
+	if which.begins_with("word"):
+		main.start_level(which)
+		await shot("w1_start", 14)
+		var wb = main.current.board
+		wb._layout()
+		var ws: Dictionary = wb.wset
+		var step := 0
+		for wd in ws.targets:
+			# spell the word by tapping tiles (find a tile slot per letter)
+			var used := []
+			for ch in String(wd):
+				for slot in wb.order.size():
+					if not used.has(slot) and String(ws.letters[wb.order[slot]]) == ch:
+						used.append(slot)
+						break
+			for slot in used:
+				var pos: Vector2 = wb._tiles[slot]
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = true
+				ev.position = pos
+				wb._gui_input(ev)
+				ev = InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = false
+				ev.position = pos
+				wb._gui_input(ev)
+			if step == 0:
+				await shot("w2_spelling", 4)
+			wb._button("check")
+			step += 1
+			if step == 1:
+				await shot("w3_first_found", 4)
+				wb.hint(1)
+				await shot("w4_hint", 4)
+		await shot("w5_done", 30)
+		print("WORD finished=", wb.finished, " found=", wb.found.size(), " misses=", wb.misses)
+		quit()
+		return
 	if which.begins_with("nono"):
 		main.start_level(which)
 		await shot("n1_start", 14)
