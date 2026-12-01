@@ -52,6 +52,54 @@ func _initialize() -> void:
 		await shot("au_settings", 30)
 		quit()
 		return
+	if which == "modals":
+		Game.settings["music"] = true
+		main.open_settings()
+		await shot("m1_settings_top", 30)
+		var sc: DragScroll = _find_scroll(main.overlay)
+		print("MODAL scroll found=", sc != null, " max=", sc.get_v_scroll_bar().max_value, " page=", sc.get_v_scroll_bar().page, " rect=", sc.get_global_rect())
+		# touch-drag starting on the first "On" button (a button, not empty space)
+		var fsc := Vector2(root.size) / root.get_visible_rect().size
+		var start := (sc.get_global_rect().position + Vector2(sc.size.x * 0.82, 120)) * fsc
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		ev.position = start
+		Input.parse_input_event(ev)
+		await process_frame
+		for i in 12:
+			var mv := InputEventMouseMotion.new()
+			mv.position = start + Vector2(0, -10 * (i + 1))
+			mv.relative = Vector2(0, -10)
+			Input.parse_input_event(mv)
+			await process_frame
+		var up := InputEventMouseButton.new()
+		up.button_index = MOUSE_BUTTON_LEFT
+		up.pressed = false
+		up.position = start + Vector2(0, -120)
+		Input.parse_input_event(up)
+		await process_frame
+		await shot("m2_settings_scrolled", 20)
+		print("MODAL after drag scroll=", sc.scroll_vertical, " music still on=", Game.settings.music, " overlay settings open=", main.overlay.get_child_count())
+		# is the Close button on screen?
+		var close_btn = _find_text_button(main.overlay, root.get_node("Loc").t("ui.close"))
+		print("MODAL close button rect=", close_btn.get_global_rect() if close_btn else "none", " viewport=", root.get_visible_rect().size)
+		quit()
+		return
+	if which == "modals2":
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project"]: Game.world.completed[pid] = true
+		main.open_project("shop_shelves_project")
+		await shot("m3_project", 30)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.open_letter(Game.content.letters[1])
+		await shot("m4_letter", 30)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.open_visitor("juniper")
+		await shot("m5_visitor", 30)
+		quit()
+		return
 	if which.begins_with("nono"):
 		main.start_level(which)
 		await shot("n1_start", 14)
@@ -349,3 +397,21 @@ func _initialize() -> void:
 	for i in range(sol.size() / 2, sol.size()):
 		b._try(sol[i])
 	await shot("j4_done", 70)
+
+func _find_scroll(n: Node) -> DragScroll:
+	if n is DragScroll:
+		return n
+	for c in n.get_children():
+		var r := _find_scroll(c)
+		if r != null:
+			return r
+	return null
+
+func _find_text_button(n: Node, text: String):
+	if n is DButton and n.text == text:
+		return n
+	for c in n.get_children():
+		var r = _find_text_button(c, text)
+		if r != null:
+			return r
+	return null

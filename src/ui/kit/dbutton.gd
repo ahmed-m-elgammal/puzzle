@@ -64,13 +64,14 @@ func _gui_input(e: InputEvent) -> void:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
+			DragScroll.dragged = false
 			_down = true
 			queue_redraw()
 		else:
 			var was := _down
 			_down = false
 			queue_redraw()
-			if was and Rect2(Vector2.ZERO, size).has_point(e.position):
+			if was and not DragScroll.dragged and Rect2(Vector2.ZERO, size).has_point(e.position):
 				Sfx.play("button")
 				Game.buzz(10)
 				pressed.emit()

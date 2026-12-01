@@ -208,13 +208,24 @@ func _modal(child: Control) -> Control:
 	m.add_child(dim)
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cc.add_child(child)
+	var sc := DragScroll.new()
+	sc.add_child(child)
+	cc.add_child(sc)
 	m.add_child(cc)
 	overlay.add_child(m)
+	_fit_modal.call_deferred(sc, child, m)
 	child.scale = Vector2(0.9, 0.9) if not UI.reduced_motion() else Vector2.ONE
 	child.pivot_offset = child.size / 2
 	create_tween().tween_property(child, "scale", Vector2.ONE, UI.dur("snap")).set_trans(Tween.TRANS_BACK)
 	return m
+
+## Keeps a modal inside the visible screen: the card scrolls (finger drag, wheel) when it is taller than the window.
+func _fit_modal(sc: DragScroll, child: Control, m: Control) -> void:
+	if not is_instance_valid(sc) or not is_instance_valid(child) or not is_instance_valid(m):
+		return
+	var vis: float = get_viewport_rect().size.y
+	sc.custom_minimum_size.x = child.get_combined_minimum_size().x + 6.0
+	sc.fit(child, vis - 24.0)
 
 func _close(m: Control) -> void:
 	if is_instance_valid(m):

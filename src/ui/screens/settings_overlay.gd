@@ -13,10 +13,12 @@ func _ready() -> void:
 	add_child(dim)
 	_build()
 
-func _fit_scroll(sc: ScrollContainer, p: Control) -> void:
-	if not is_instance_valid(sc) or not is_instance_valid(p):
+func _fit_scroll(sc: DragScroll, rows: Control, footer: Control) -> void:
+	if not is_instance_valid(sc) or not is_instance_valid(rows) or not is_instance_valid(footer):
 		return
-	sc.custom_minimum_size.y = minf(p.get_combined_minimum_size().y + 8.0, size.y - 24.0)
+	# card padding (30 x 2) + gap + shadow, then the footer stays pinned below the scroll area
+	var room := get_viewport_rect().size.y - footer.get_combined_minimum_size().y - 60.0 - 12.0 - 16.0
+	sc.fit(rows, room)
 
 func _build() -> void:
 	for c in get_children():
@@ -28,20 +30,21 @@ func _build() -> void:
 	var p := DPanel.new("card", 30)
 	p.custom_minimum_size = Vector2(900, 0)
 	# scrolls when the screen is short (small landscape phones), so every row stays reachable
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.add_child(p)
-	sc.custom_minimum_size = Vector2(940, 0)
-	cc.add_child(sc)
-	_fit_scroll.call_deferred(sc, p)
-	var b := p.body()
+	var sc := DragScroll.new()
+	var outer := p.body()
+	outer.add_child(sc)
+	cc.add_child(p)
+	var b := VBoxContainer.new()
+	b.add_theme_constant_override("separation", 10)
+	b.custom_minimum_size = Vector2(840, 0)
+	sc.add_child(b)
 	b.add_child(UI.label(Loc.t("settings.title"), "title"))
 	for key in ["music", "sfx", "haptics", "reduced_motion"]:
 		var row := HBoxContainer.new()
 		var l := UI.label(Loc.t("settings." + key), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
-		var tb := DButton.make(Loc.t("settings.on") if Game.settings[key] else Loc.t("settings.off"), "primary" if Game.settings[key] else "secondary", Vector2(180, 76))
+		var tb := DButton.make(Loc.t("settings.on") if Game.settings[key] else Loc.t("settings.off"), "primary" if Game.settings[key] else "secondary", Vector2(180, 68))
 		tb.pressed.connect(func(): Game.set_setting(key, not Game.settings[key]); _build())
 		row.add_child(tb)
 		b.add_child(row)
@@ -70,7 +73,7 @@ func _build() -> void:
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tr.add_child(tl)
 	var cur := Lighting.mode_setting()
-	var tb2 := DButton.make(Loc.t("tod." + cur), "primary" if cur != "auto" else "secondary", Vector2(260, 76))
+	var tb2 := DButton.make(Loc.t("tod." + cur), "primary" if cur != "auto" else "secondary", Vector2(260, 68))
 	tb2.pressed.connect(func():
 		var nxt: String = Lighting.MODES[(Lighting.MODES.find(cur) + 1) % Lighting.MODES.size()]
 		Game.set_setting("time_of_day", nxt)
@@ -82,7 +85,7 @@ func _build() -> void:
 	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lr.add_child(ll)
 	for loc in ["en", "ar"]:
-		var lb := DButton.make("English" if loc == "en" else "العربية", "primary" if Game.settings.locale == loc else "secondary", Vector2(180, 76))
+		var lb := DButton.make("English" if loc == "en" else "العربية", "primary" if Game.settings.locale == loc else "secondary", Vector2(180, 68))
 		lb.pressed.connect(func(): Game.set_setting("locale", loc); language_changed.emit())
 		lr.add_child(lb)
 	b.add_child(lr)
@@ -97,7 +100,8 @@ func _build() -> void:
 	var close := DButton.make(Loc.t("ui.close"), "primary", Vector2(240, 76))
 	close.pressed.connect(func(): closed.emit())
 	rr.add_child(close)
-	b.add_child(rr)
+	outer.add_child(rr)
+	_fit_scroll.call_deferred(sc, b, rr)
 
 func _confirm_reset() -> void:
 	for c in get_children():
