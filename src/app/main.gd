@@ -94,6 +94,10 @@ func _update_counters() -> void:
 	if ink_label:
 		ink_label.text = Loc.t("hud.ink", {"n": Game.inventory.ink})
 		sticker_label.text = Loc.t("hud.stickers", {"n": Game.inventory.stickers})
+		var unread := Story.unread_letters(Game.content, Game.world).size()
+		if tab_buttons.has("collection"):
+			tab_buttons["collection"].text = Loc.t("nav.collection") + (" *" if unread > 0 else "")
+			tab_buttons["collection"].queue_redraw()
 
 func show_toast(key: String, args: Dictionary = {}) -> void:
 	toast_label.text = Loc.t(key, args)
@@ -122,6 +126,7 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			var s := PageScreen.new()
 			s.open_project.connect(open_project)
 			s.open_resident.connect(open_resident)
+			s.open_visitor.connect(open_visitor)
 			s.play_requested.connect(_play_next)
 			s.previous_requested.connect(_play_previous)
 			s.workbench_requested.connect(func(): go("workbench"))
@@ -132,7 +137,9 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			s.deliver_requested.connect(deliver)
 			current = s
 		"collection":
-			current = CollectionScreen.new()
+			var cs := CollectionScreen.new()
+			cs.letter_requested.connect(func(lt): await open_letter(lt); go("collection"))
+			current = cs
 		"puzzle":
 			var s := PuzzleScreen.new()
 			s.setup(args.level_id)
@@ -365,14 +372,108 @@ func deliver(pid: String) -> void:
 		_page_complete()
 	elif pid == "garden_path_project":
 		say("tut.next_puzzle")
+	await _show_new_letter()
 
 func open_resident(rid: String) -> void:
-	var r: Dictionary = Game.content.residents[rid]
-	var key: String = r.lines[0]
-	for pid in r.reacts_to:
-		if Game.world.completed.has(pid):
-			key = Game.content.projects[pid].reaction_key
-	_dialog(rid, key)
+	_dialog(rid, Story.talk_key(Game.content, Game.world, rid))
+	Game.save_now()
+
+## A letter or memory on paper. Marks it read.
+func open_letter(lt: Dictionary) -> void:
+	Game.mark_letter_read(lt.id)
+	var from: String = lt.from
+	var who: String = Loc.t(Game.content.visitors[from.substr(8)].name_key) if from.begins_with("visitor:") else Game.resident_name(from)
+	var p := DPanel.new("card", 34)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(860, 0)
+	b.add_child(UI.label(Loc.t(lt.title_key), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var body := UI.label(Loc.t(lt.body_key), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(body)
+	b.add_child(UI.label("- " + Loc.t("letter.from", {"name": who}), "small", "pencil", HORIZONTAL_ALIGNMENT_RIGHT))
+	var ok := DButton.make(Loc.t("letter.close"), "primary", Vector2(280, 84))
+	b.add_child(ok)
+	var m := _modal(p)
+	ok.pressed.connect(func(): _close(m); _update_counters())
+	await ok.pressed
+
+## Shows the oldest unread letter, if any (used after something unlocks one).
+func _show_new_letter() -> void:
+	var unread := Story.unread_letters(Game.content, Game.world)
+	if unread.is_empty():
+		return
+	show_toast("letter.new")
+	await open_letter(unread[0])
+
+## A visitor waiting in the garden. No deadline: close and come back whenever.
+func open_visitor(vid: String) -> void:
+	var v: Dictionary = Game.content.visitors[vid]
+	var p := DPanel.new("card", 32)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(860, 0)
+	b.add_child(UI.label(Loc.t(v.name_key), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var ask := UI.label(Loc.t(v.ask_key), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(ask)
+	var have: int = Game.owned(v.wants.item_id)
+	var need: int = int(v.wants.amount)
+	var row0 := HBoxContainer.new()
+	var ic := ItemIcon.new().setup(v.wants.item_id)
+	ic.custom_minimum_size = Vector2(80, 80)
+	row0.add_child(ic)
+	row0.add_child(UI.label("%s   %s" % [UI.item_name(v.wants.item_id), Loc.t("visitor.have", {"have": have, "need": need})], "body", "ink" if have >= need else "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	b.add_child(row0)
+	if have < need:
+		b.add_child(UI.label(Loc.t("visitor.no_rush"), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	var later := DButton.make(Loc.t("visitor.later"), "secondary", Vector2(260, 84))
+	row.add_child(later)
+	row.add_child(UI.spacer())
+	var m: Control
+	if have >= need:
+		var give := DButton.make(Loc.t("visitor.give"), "primary", Vector2(300, 84))
+		give.pressed.connect(func():
+			_close(m)
+			_give_visitor(vid))
+		row.add_child(give)
+	else:
+		var wb := DButton.make(Loc.t("nav.workbench"), "primary", Vector2(300, 84))
+		wb.pressed.connect(func(): _close(m); go("workbench"))
+		row.add_child(wb)
+	b.add_child(row)
+	m = _modal(p)
+	later.pressed.connect(func(): _close(m))
+
+func _give_visitor(vid: String) -> void:
+	var res := Game.give_visitor(vid)
+	if not res.ok:
+		show_toast("visitor.no_rush")
+		return
+	var v: Dictionary = Game.content.visitors[vid]
+	_update_counters()
+	if current is PageScreen:
+		(current as PageScreen).refresh()
+	Sfx.play("complete")
+	await _dialog_text(Loc.t(v.name_key), Loc.t(v.thanks_key))
+	for g in res.granted:
+		if g.type == "decoration":
+			show_toast("toast.deco_unlocked", {"name": Loc.t(Game.content.decorations[g.id].name_key)})
+	await _show_new_letter()
+
+func _dialog_text(title: String, text: String) -> void:
+	var p := DPanel.new("card", 30)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(840, 0)
+	b.add_child(UI.label(title, "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var l := UI.label(text, "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(l)
+	var ok := DButton.make(Loc.t("ui.continue"), "primary", Vector2(280, 84))
+	b.add_child(ok)
+	var m := _modal(p)
+	ok.pressed.connect(func(): _close(m))
+	await ok.pressed
 
 func _dialog(rid: String, key: String) -> void:
 	var p := DPanel.new("card", 30)

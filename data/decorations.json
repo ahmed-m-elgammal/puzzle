@@ -54,6 +54,24 @@
    "name_key": "deco.lantern",
    "shape": "lantern",
    "color": "sky"
+  },
+  {
+   "id": "mossy_sign",
+   "name_key": "deco.mossy_sign",
+   "shape": "sign",
+   "color": "clay"
+  },
+  {
+   "id": "clay_bird_deco",
+   "name_key": "deco.clay_bird_deco",
+   "shape": "bird",
+   "color": "clay"
+  },
+  {
+   "id": "picture_frame",
+   "name_key": "deco.picture_frame",
+   "shape": "frame",
+   "color": "wood"
   }
  ]
 }

@@ -1,0 +1,221 @@
+{
+ "letters": [
+  {
+   "id": "l_welcome",
+   "from": "pip",
+   "after": "",
+   "title_key": "letter.welcome.title",
+   "body_key": "letter.welcome.body"
+  },
+  {
+   "id": "l_path",
+   "from": "wren",
+   "after": "garden_path_project",
+   "title_key": "letter.path.title",
+   "body_key": "letter.path.body"
+  },
+  {
+   "id": "l_greenhouse",
+   "from": "bramble",
+   "after": "greenhouse_roof_project",
+   "title_key": "letter.greenhouse.title",
+   "body_key": "letter.greenhouse.body"
+  },
+  {
+   "id": "l_bench",
+   "from": "pip",
+   "after": "garden_bench_project",
+   "title_key": "letter.bench.title",
+   "body_key": "letter.bench.body"
+  },
+  {
+   "id": "l_bed",
+   "from": "wren",
+   "after": "flower_bed_project",
+   "title_key": "letter.bed.title",
+   "body_key": "letter.bed.body"
+  },
+  {
+   "id": "l_herbs",
+   "from": "bramble",
+   "after": "herb_patch_project",
+   "title_key": "letter.herbs.title",
+   "body_key": "letter.herbs.body"
+  },
+  {
+   "id": "l_hedge",
+   "from": "pip",
+   "after": "hedge_project",
+   "title_key": "letter.hedge.title",
+   "body_key": "letter.hedge.body"
+  },
+  {
+   "id": "l_juniper",
+   "from": "visitor:juniper",
+   "after_visitor": "juniper",
+   "title_key": "letter.juniper.title",
+   "body_key": "letter.juniper.body"
+  },
+  {
+   "id": "l_marlo",
+   "from": "visitor:marlo",
+   "after_visitor": "marlo",
+   "title_key": "letter.marlo.title",
+   "body_key": "letter.marlo.body"
+  },
+  {
+   "id": "l_sage",
+   "from": "visitor:sage",
+   "after_visitor": "sage",
+   "title_key": "letter.sage.title",
+   "body_key": "letter.sage.body"
+  }
+ ],
+ "visitors": [
+  {
+   "id": "juniper",
+   "name_key": "visitor.juniper.name",
+   "after": "garden_path_project",
+   "wants": {
+    "item_id": "folded_note",
+    "amount": 1
+   },
+   "ask_key": "visitor.juniper.ask",
+   "thanks_key": "visitor.juniper.thanks",
+   "look": {
+    "body": "sky",
+    "hat": "sun"
+   },
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 12
+    },
+    {
+     "type": "stickers",
+     "amount": 2
+    },
+    {
+     "type": "decoration",
+     "id": "mossy_sign"
+    }
+   ]
+  },
+  {
+   "id": "marlo",
+   "name_key": "visitor.marlo.name",
+   "after": "flower_bed_project",
+   "wants": {
+    "item_id": "flower_pot",
+    "amount": 1
+   },
+   "ask_key": "visitor.marlo.ask",
+   "thanks_key": "visitor.marlo.thanks",
+   "look": {
+    "body": "sun",
+    "hat": "clay"
+   },
+   "rewards": [
+    {
+     "type": "stickers",
+     "amount": 3
+    },
+    {
+     "type": "decoration",
+     "id": "clay_bird_deco"
+    }
+   ]
+  },
+  {
+   "id": "sage",
+   "name_key": "visitor.sage.name",
+   "after": "hedge_project",
+   "wants": {
+    "item_id": "small_stool",
+    "amount": 1
+   },
+   "ask_key": "visitor.sage.ask",
+   "thanks_key": "visitor.sage.thanks",
+   "look": {
+    "body": "leaf",
+    "hat": "rose"
+   },
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    },
+    {
+     "type": "keepsake",
+     "id": "traveler_keepsake"
+    },
+    {
+     "type": "decoration",
+     "id": "picture_frame"
+    }
+   ]
+  }
+ ],
+ "talk": [
+  {
+   "resident": "pip",
+   "needs": 0,
+   "key": "talk.pip.1"
+  },
+  {
+   "resident": "pip",
+   "needs": 1,
+   "key": "talk.pip.2"
+  },
+  {
+   "resident": "pip",
+   "needs": 3,
+   "key": "talk.pip.3"
+  },
+  {
+   "resident": "pip",
+   "needs": 5,
+   "key": "talk.pip.4"
+  },
+  {
+   "resident": "wren",
+   "needs": 0,
+   "key": "talk.wren.1"
+  },
+  {
+   "resident": "wren",
+   "needs": 2,
+   "key": "talk.wren.2"
+  },
+  {
+   "resident": "wren",
+   "needs": 4,
+   "key": "talk.wren.3"
+  },
+  {
+   "resident": "wren",
+   "needs": 6,
+   "key": "talk.wren.4"
+  },
+  {
+   "resident": "bramble",
+   "needs": 0,
+   "key": "talk.bramble.1"
+  },
+  {
+   "resident": "bramble",
+   "needs": 2,
+   "key": "talk.bramble.2"
+  },
+  {
+   "resident": "bramble",
+   "needs": 4,
+   "key": "talk.bramble.3"
+  },
+  {
+   "resident": "bramble",
+   "needs": 6,
+   "key": "talk.bramble.4"
+  }
+ ]
+}

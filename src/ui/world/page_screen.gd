@@ -4,6 +4,7 @@ extends Control
 
 signal open_project(pid: String)
 signal open_resident(rid: String)
+signal open_visitor(vid: String)
 signal play_requested
 signal previous_requested
 signal workbench_requested
@@ -187,6 +188,10 @@ func _draw_world(ci: CanvasItem) -> void:
 			if Game.world.completed.has(pid):
 				happy = true
 		PageArt.draw_resident(ci, rid, PageArt.RESIDENT_POS[rid], t, UI.reduced_motion(), happy or rid == "pip")
+	# a visitor waiting for something (no deadline)
+	var vis := Story.active_visitor(Game.content, Game.world)
+	if not vis.is_empty():
+		PageArt.draw_visitor(ci, vis, PageArt.VISITOR_POS, t, UI.reduced_motion())
 	# decoration slots
 	for z in Game.content.zones.values():
 		for s in z.slots:
@@ -358,6 +363,10 @@ func _tap(p: Vector2) -> void:
 		else:
 			Sfx.play("invalid")
 			msg.text = Loc.t("reject.deco_" + res.reason)
+		return
+	var vis := Story.active_visitor(Game.content, Game.world)
+	if not vis.is_empty() and PageArt.VISITOR_POS.distance_to(p) < 100.0:
+		open_visitor.emit(vis.id)
 		return
 	for rid in PageArt.RESIDENT_POS:
 		if PageArt.RESIDENT_POS[rid].distance_to(p) < 80.0:

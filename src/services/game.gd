@@ -228,6 +228,21 @@ func _level_for(d: Dictionary) -> String:
 		return d.level_id
 	return start_generated(int(d.seed), int(d.difficulty))
 
+# --- story ---
+func give_visitor(vid: String) -> Dictionary:
+	var res := Story.give(content, world, vid, owned, consume)
+	if res.ok:
+		res["granted"] = rewards.grant(res.rewards)
+		track("visitor_helped", {"visitor_id": vid})
+		save_now()
+		inventory_changed.emit()
+	return res
+
+func mark_letter_read(id: String) -> void:
+	if not world.letters_read.has(id):
+		world.letters_read[id] = true
+		save_now()
+
 # --- commissions ---
 func deliver(pid: String) -> Dictionary:
 	var res := world.deliver(pid, owned, consume)

@@ -7,6 +7,10 @@ var chains: Dictionary = {}     # id -> def
 var projects: Dictionary = {}   # id -> def
 var project_order: Array = []
 var residents: Dictionary = {}
+var letters: Array = []
+var visitors: Dictionary = {}
+var visitor_order: Array = []
+var talk: Array = []
 var zones: Dictionary = {}
 var decorations: Dictionary = {}
 var pages: Dictionary = {}
@@ -43,6 +47,13 @@ func load_all(root: String = "res://data") -> void:
 		zones[z.id] = z
 	for d in dd.get("decorations", []):
 		decorations[d.id] = d
+	var sj = read_json(root + "/story.json")
+	if sj is Dictionary:
+		letters = sj.get("letters", [])
+		talk = sj.get("talk", [])
+		for v in sj.get("visitors", []):
+			visitors[v.id] = v
+			visitor_order.append(v.id)
 	for pg in read_json(root + "/pages.json").get("pages", []):
 		pages[pg.id] = pg
 		page_order.append(pg.id)
@@ -156,4 +167,5 @@ func validate() -> Array:
 		for pid in pages[pgid].get("projects", []):
 			if not projects.has(pid):
 				errs.append("page %s references missing project %s" % [pgid, pid])
+	errs.append_array(Story.validate(self))
 	return errs

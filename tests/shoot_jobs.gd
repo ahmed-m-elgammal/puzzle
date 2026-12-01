@@ -94,6 +94,36 @@ func _initialize() -> void:
 		await shot("c5_done", 70)
 		quit()
 		return
+	if which == "story":
+		for pid in ["garden_path_project", "garden_bench_project", "flower_bed_project"]: Game.world.completed[pid] = true
+		Game.world.letters_read["l_welcome"] = true
+		Game.settings["time_of_day"] = "day"
+		main.go("page")
+		await shot("st1_visitor", 40)
+		main.open_visitor("juniper")
+		await shot("st2_ask_missing", 14)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		Game.inventory.add("folded_note", 1)
+		main.open_visitor("juniper")
+		await shot("st3_ask_have", 14)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main._give_visitor("juniper")
+		await shot("st4_thanks", 20)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.open_letter(Game.content.letters[1])
+		await shot("st5_letter", 14)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.go("collection")
+		await shot("st6_collection", 14)
+		main.go("page")
+		main.open_resident("wren")
+		await shot("st7_talk", 14)
+		quit()
+		return
 	if which == "light":
 		for pid in Game.content.projects: Game.world.completed[pid] = true
 		for m in ["dawn", "day", "dusk", "night"]:

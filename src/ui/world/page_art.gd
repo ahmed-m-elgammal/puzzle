@@ -13,6 +13,7 @@ const NODES := {
 	"hedge": Rect2(40, 160, 420, 250),
 }
 const LABEL_AT := {"path": Vector2(830, 790), "greenhouse": Vector2(1280, 690), "bench": Vector2(330, 790), "bed": Vector2(750, 480), "herbs": Vector2(1230, 985), "hedge": Vector2(250, 420)}
+const VISITOR_POS := Vector2(1600, 800)
 const RESIDENT_POS := {"wren": Vector2(520, 220), "bramble": Vector2(930, 560), "pip": Vector2(300, 880)}
 
 static func _P(arr: Array) -> PackedVector2Array:
@@ -267,3 +268,26 @@ static func draw_resident(ci: CanvasItem, id: String, c: Vector2, t: float, redu
 			Doodle.line(ci, p + Vector2(60, 0), p + Vector2(62, -30), Doodle.col("ink"), 3.5, 5.0)
 		"pip":
 			PipBubble.draw_pip(ci, p, 90.0, t)
+
+
+## A traveller waiting at the edge of the garden, with a bubble showing what they hope for. Look comes from story.json.
+static func draw_visitor(ci: CanvasItem, v: Dictionary, c: Vector2, t: float, reduced: bool) -> void:
+	var bob := 0.0 if reduced else sin(t * 2.0) * 4.0
+	var p := c + Vector2(0, bob)
+	var look: Dictionary = v.look
+	Doodle.fill(ci, Doodle.ellipse_pts(c + Vector2(0, 70), 60, 14, 12), Doodle.col("ink", 0.15), 3.0)
+	# cloak, head, hat, bag
+	Doodle.shape(ci, _P([[p.x - 46, p.y + 66], [p.x - 30, p.y - 6], [p.x + 30, p.y - 6], [p.x + 46, p.y + 66]]), look.body, 3.0, 4.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(p + Vector2(0, -34), 30, 30, 16), "card", 4.0, 4.0)
+	Doodle.shape(ci, _P([[p.x - 42, p.y - 52], [p.x + 42, p.y - 52], [p.x + 24, p.y - 66], [p.x + 8, p.y - 96], [p.x - 8, p.y - 96], [p.x - 24, p.y - 66]]), look.hat, 5.0, 4.0)
+	Doodle.shape(ci, Doodle.round_rect_pts(Rect2(p + Vector2(28, 20), Vector2(34, 40)), 8), "wood", 6.0, 3.5)
+	ci.draw_circle(p + Vector2(-9, -36), 3.5, Doodle.col("ink"))
+	ci.draw_circle(p + Vector2(9, -36), 3.5, Doodle.col("ink"))
+	# speech bubble with the item they hope for
+	var bp := p + Vector2(-96, -150)
+	Doodle.shape(ci, Doodle.round_rect_pts(Rect2(bp, Vector2(84, 66)), 14), "card", 7.0, 4.0)
+	var it: Dictionary = Game.content.item(v.wants.item_id)
+	if not it.is_empty() and it.has("shape"):
+		ItemArt.draw(ci, it.shape, it.get("color", "wood"), bp + Vector2(42, 33), 52.0, 8.0)
+	else:
+		ci.draw_string(ThemeDB.fallback_font, bp + Vector2(0, 46), "?", HORIZONTAL_ALIGNMENT_CENTER, 84, 44, Doodle.col("ink"))

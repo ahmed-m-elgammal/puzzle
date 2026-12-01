@@ -1,5 +1,7 @@
 class_name CollectionScreen
 extends Control
+
+signal letter_requested(letter: Dictionary)
 ## Collection: discovered merge items (silhouettes for unknown), keepsakes, completed pages.
 
 func _ready() -> void:
@@ -42,8 +44,26 @@ func _ready() -> void:
 	var kp := DPanel.new("card", 16)
 	var kb := kp.body()
 	kb.add_child(UI.label(Loc.t("collection.keepsakes"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	if Game.world.keepsakes.has("garden_keepsake"):
-		kb.add_child(UI.label(Loc.t("keepsake.garden"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT))
-	else:
+	var any_keep := false
+	for kid in ["garden_keepsake", "traveler_keepsake"]:
+		if Game.world.keepsakes.has(kid):
+			any_keep = true
+			kb.add_child(UI.label(Loc.t("keepsake." + kid.trim_suffix("_keepsake")) if kid == "garden_keepsake" else Loc.t("keepsake." + kid), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT))
+	if not any_keep:
 		kb.add_child(UI.label(Loc.t("collection.none_yet"), "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
 	v.add_child(kp)
+	# letters and memories
+	var lp := DPanel.new("card", 16)
+	lp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lb := lp.body()
+	lb.add_child(UI.label(Loc.t("collection.letters"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var got := Story.unlocked_letters(Game.content, Game.world)
+	for lt in got:
+		var is_new := not Game.world.letters_read.has(lt.id)
+		var btn := DButton.make(Loc.t(lt.title_key) + ("  (" + Loc.t("letter.new_tag") + ")" if is_new else ""), "primary" if is_new else "secondary", Vector2(700, 78))
+		btn.pressed.connect(func(): letter_requested.emit(lt))
+		lb.add_child(btn)
+	var more := Game.content.letters.size() - got.size()
+	if more > 0:
+		lb.add_child(UI.label(Loc.t("collection.letters_more", {"n": more}), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	v.add_child(lp)

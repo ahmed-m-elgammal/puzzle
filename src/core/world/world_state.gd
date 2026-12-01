@@ -8,6 +8,9 @@ var owned_decorations: Dictionary = {}   # deco_id -> true
 var placed: Dictionary = {}          # slot_id -> deco_id
 var keepsakes: Dictionary = {}       # keepsake id -> true
 var resident_flags: Dictionary = {}  # flag -> true (seen dialogs)
+var letters_read: Dictionary = {}      # letter id -> true
+var visitors_done: Dictionary = {}     # visitor id -> true
+var talk_count: Dictionary = {}        # resident id -> times talked (rotates chatter)
 var garden_name := ""                # player-chosen; "" means the page default
 var names: Dictionary = {}           # resident id -> player-chosen name
 var free_placed: Dictionary = {}     # deco_id -> Vector2 in 0..1 page space (placed anywhere, not in a slot)
@@ -137,7 +140,7 @@ func remove_decoration(slot_id: String) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"completed": completed.keys(), "owned_decorations": owned_decorations.keys(), "placed": placed.duplicate(),
-		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "names": names.duplicate(),
+		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "letters_read": letters_read.keys(), "visitors_done": visitors_done.keys(), "talk_count": talk_count.duplicate(), "names": names.duplicate(),
 		"free_placed": _free_to_dict()}
 
 func _free_to_dict() -> Dictionary:
@@ -173,3 +176,12 @@ func from_dict(d: Dictionary) -> void:
 		var a: Array = d.free_placed[k]
 		if a.size() == 2 and owned_decorations.has(str(k)):
 			free_placed[str(k)] = Vector2(float(a[0]), float(a[1]))
+	letters_read = {}
+	for k in d.get("letters_read", []):
+		letters_read[str(k)] = true
+	visitors_done = {}
+	for k in d.get("visitors_done", []):
+		visitors_done[str(k)] = true
+	talk_count = {}
+	for k in d.get("talk_count", {}):
+		talk_count[str(k)] = int(d.talk_count[k])
