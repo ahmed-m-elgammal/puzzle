@@ -44,7 +44,16 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # setup-android@v3 now dies on `sdkmanager tools`, a package Google retired.
+      # The runner image already ships an SDK; install only what Godot 4.3 targets.
+      - name: Install Android SDK packages
+        run: |
+          set -eu
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SM" ] || SM="$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n1)"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - uses: chickensoft-games/setup-godot@v2
         with:
