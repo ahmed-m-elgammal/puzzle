@@ -12,6 +12,8 @@ func _initialize() -> void:
 	root.content_scale_size = Vector2i(1440, 810)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	var Game = root.get_node("Game")
+	Game.set_setting("locale", "ar" if OS.get_environment("AR") == "1" else "en")
 	var scene: PackedScene = load("res://src/app/main.tscn")
 	main = scene.instantiate()
 	root.add_child(main)
@@ -23,7 +25,6 @@ func _initialize() -> void:
 		quit()
 		return
 	await shot("j_boot", 12)
-	var Game = root.get_node("Game")
 	Game.set_flag("tut_welcome")
 	for ov in main.overlay.get_children():
 		if ov is Control and ov != main.toast_label: ov.queue_free()
@@ -350,6 +351,39 @@ func _initialize() -> void:
 		for k in range(2, lv3.sequence.size()):
 			cb._tap(int(lv3.sequence[k]))
 		await shot("c5_done", 70)
+		quit()
+		return
+	if which == "store":
+		Game.settings["time_of_day"] = "day"
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project"]: Game.world.completed[pid] = true
+		main.go("page")
+		await shot("01_home", 25)
+		main.start_level("merge_01")
+		var mb = main.current.board
+		for k in 6:
+			mb._deal()
+		for r in 2:
+			var seen := {}
+			var merged := false
+			for ci in mb.board.size():
+				var it: String = mb.board[ci]
+				if it == "":
+					continue
+				if seen.has(it):
+					mb._try_drop(seen[it], ci)
+					merged = true
+					break
+				seen[it] = ci
+			if not merged:
+				break
+		await shot("02_merge", 25)
+		main.start_level("word_01")
+		await shot("03_word", 25)
+		main.start_level("nono_01")
+		# parked: NonoLogic.solution expects level.rows strings; nb.level dict differs. Static shot for now.
+		await shot("04_nono", 25)
+		main.go("collection")
+		await shot("05_collection", 25)
 		quit()
 		return
 	if which == "screens":

@@ -1,0 +1,21 @@
+{
+  "note": "Store screenshot capture plan for Little Lines. Sizes are best-known requirements; every size is marked unverified until cross-checked against the current Google Play / App Store listing specs.",
+  "langs": ["en", "ar"],
+  "shot_order": ["store_home", "store_merge", "store_word", "store_nono", "store_collection"],
+  "shots": {
+    "store_home": {"desc_en": "Atelier room with residents and jobs", "desc_ar": "غرفة المشغل مع السكان والمهام"},
+    "store_merge": {"desc_en": "Merge basket puzzle board", "desc_ar": "لوحة لغز دمج السلة"},
+    "store_word": {"desc_en": "Word garden puzzle board", "desc_ar": "لوحة لغز حديقة الكلمات"},
+    "store_nono": {"desc_en": "Nonogram puzzle board", "desc_ar": "لوحة لغز النونوغرام"},
+    "store_collection": {"desc_en": "Collection of keepsakes and items", "desc_ar": "مجموعة التذكارات والعناصر"}
+  },
+  "sizes": [
+    {"store": "google_play", "device": "phone", "w": 1920, "h": 1080, "unverified": true},
+    {"store": "google_play", "device": "tablet_7", "w": 1920, "h": 1200, "unverified": true},
+    {"store": "google_play", "device": "tablet_10", "w": 2560, "h": 1600, "unverified": true},
+    {"store": "google_play", "device": "feature_graphic", "w": 1024, "h": 500, "unverified": true, "caveat": "feature graphic is promo art, not a screenshot; this captures the home screen at that aspect as a placeholder only"},
+    {"store": "app_store", "device": "iphone_6_9", "w": 2868, "h": 1320, "unverified": true},
+    {"store": "app_store", "device": "iphone_6_5", "w": 2688, "h": 1242, "unverified": true},
+    {"store": "app_store", "device": "ipad_13", "w": 2732, "h": 2048, "unverified": true}
+  ]
+}
