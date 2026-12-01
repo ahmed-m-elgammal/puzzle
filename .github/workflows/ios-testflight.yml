@@ -1,0 +1,156 @@
+name: iOS build and upload to App Store Connect
+
+# Manual only. Nothing here runs on push or pull request.
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "CFBundleVersion (integer, must be higher than the last upload)"
+        required: true
+        type: string
+      version_name:
+        description: "Marketing version (CFBundleShortVersionString), for example 1.0.0"
+        required: true
+        type: string
+      upload:
+        description: "Upload to App Store Connect (TestFlight). Untick to only build and keep the IPA as an artifact."
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.3"
+  PACKAGE_ID: ${{ vars.PACKAGE_ID }}
+  TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - name: Check inputs and configuration
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          P12: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -eu
+          [ -n "$PACKAGE_ID" ] || { echo "Repository variable PACKAGE_ID is not set"; exit 1; }
+          [ -n "$TEAM_ID" ] || { echo "Repository variable APPLE_TEAM_ID is not set"; exit 1; }
+          [ -n "$P12" ] || { echo "Secret IOS_DIST_CERT_P12_BASE64 is not set"; exit 1; }
+          [ -n "$PROFILE" ] || { echo "Secret IOS_PROVISIONING_PROFILE_BASE64 is not set"; exit 1; }
+          case "$BUILD_NUMBER" in ''|*[!0-9]*) echo "build_number must be an integer"; exit 1;; esac
+          case "$VERSION_NAME" in ''|*[!0-9.]*) echo "version_name must look like 1.0.0"; exit 1;; esac
+
+      - uses: actions/checkout@v4
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+
+      - name: Install signing certificate and provisioning profile
+        env:
+          P12: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -eu
+          KC="$RUNNER_TEMP/build.keychain-db"
+          KCPASS="$(uuidgen)"
+          echo "$P12" | base64 -d > "$RUNNER_TEMP/dist.p12"
+          echo "$PROFILE" | base64 -d > "$RUNNER_TEMP/profile.mobileprovision"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPASS" "$KC"
+          security list-keychains -d user -s "$KC" login.keychain-db
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PUUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          PNAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PUUID.mobileprovision"
+          echo "PROFILE_UUID=$PUUID" >> "$GITHUB_ENV"
+          echo "PROFILE_NAME=$PNAME" >> "$GITHUB_ENV"
+          echo "SIGN_ID=$(security find-identity -v -p codesigning "$KC" | sed -n 's/.*"\(.*\)"/\1/p' | head -n1)" >> "$GITHUB_ENV"
+
+      - name: Add iOS preset with the package id
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -eu
+          cat >> export_presets.cfg <<PRESET
+
+          [preset.9]
+
+          name="iOS"
+          platform="iOS"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter="tests/*, docs/*, tools/*"
+          export_path="build/ios/LittleLines.ipa"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.9.options]
+
+          application/app_store_team_id="${TEAM_ID}"
+          application/bundle_identifier="${PACKAGE_ID}"
+          application/short_version="${VERSION_NAME}"
+          application/version="${BUILD_NUMBER}"
+          application/export_method_release=0
+          application/code_sign_identity_release="${SIGN_ID}"
+          application/provisioning_profile_uuid_release="${PROFILE_UUID}"
+          application/provisioning_profile_specifier_release="${PROFILE_NAME}"
+          application/targeted_device_family=0
+          PRESET
+          sed -n '/preset.9/,$p' export_presets.cfg
+
+      - name: Import project
+        run: godot --headless --path . --import || true
+
+      - name: Export signed IPA
+        run: |
+          set -eu
+          mkdir -p build/ios
+          godot --headless --path . --export-release "iOS" build/ios/LittleLines.ipa
+          ls -la build/ios
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: little-lines-ios-${{ inputs.version_name }}-${{ inputs.build_number }}
+          path: build/ios/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload to App Store Connect
+        if: ${{ inputs.upload }}
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          API_KEY_P8: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          set -eu
+          [ -n "$API_KEY_ID" ] && [ -n "$API_ISSUER_ID" ] && [ -n "$API_KEY_P8" ] || { echo "App Store Connect API secrets are not set"; exit 1; }
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$API_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios --file build/ios/LittleLines.ipa --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
+          rm -f "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true
+          rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/profile.mobileprovision"
