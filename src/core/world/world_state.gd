@@ -8,6 +8,46 @@ var owned_decorations: Dictionary = {}   # deco_id -> true
 var placed: Dictionary = {}          # slot_id -> deco_id
 var keepsakes: Dictionary = {}       # keepsake id -> true
 var resident_flags: Dictionary = {}  # flag -> true (seen dialogs)
+var garden_name := ""                # player-chosen; "" means the page default
+var names: Dictionary = {}           # resident id -> player-chosen name
+var free_placed: Dictionary = {}     # deco_id -> Vector2 in 0..1 page space (placed anywhere, not in a slot)
+
+const NAME_MAX := 20
+const FREE_Y_MIN := 0.44             # decorations go on the ground, not the sky
+
+## Cleans a player-typed name: trims, collapses whitespace, drops control characters, caps the length.
+static func clean_name(raw: String) -> String:
+	var out := ""
+	for ch in raw.strip_edges():
+		if ch.unicode_at(0) >= 32 and ch.unicode_at(0) != 127:
+			out += ch
+	while out.contains("  "):
+		out = out.replace("  ", " ")
+	return out.substr(0, NAME_MAX).strip_edges()
+
+func set_garden_name(raw: String) -> String:
+	garden_name = clean_name(raw)
+	return garden_name
+
+func set_resident_name(rid: String, raw: String) -> String:
+	var n := clean_name(raw)
+	if n == "":
+		names.erase(rid)
+	else:
+		names[rid] = n
+	return n
+
+## Places an owned decoration anywhere on the ground. Moving never duplicates. {ok, reason}
+func place_free(deco_id: String, pos: Vector2) -> Dictionary:
+	if not owned_decorations.has(deco_id):
+		return {"ok": false, "reason": "not_owned"}
+	if pos.x < 0.03 or pos.x > 0.97 or pos.y < FREE_Y_MIN or pos.y > 0.97:
+		return {"ok": false, "reason": "bad_slot"}
+	var old := deco_slot(deco_id)
+	if old != "":
+		placed.erase(old)
+	free_placed[deco_id] = pos
+	return {"ok": true, "reason": ""}
 
 func setup(c: Content) -> WorldState:
 	content = c
@@ -88,6 +128,7 @@ func place_decoration(deco_id: String, slot_id: String) -> Dictionary:
 	var old := deco_slot(deco_id)
 	if old != "":
 		placed.erase(old)   # moving, never duplicating
+	free_placed.erase(deco_id)
 	placed[slot_id] = deco_id
 	return chk
 
@@ -96,7 +137,14 @@ func remove_decoration(slot_id: String) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"completed": completed.keys(), "owned_decorations": owned_decorations.keys(), "placed": placed.duplicate(),
-		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys()}
+		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "names": names.duplicate(),
+		"free_placed": _free_to_dict()}
+
+func _free_to_dict() -> Dictionary:
+	var o := {}
+	for k in free_placed:
+		o[k] = [free_placed[k].x, free_placed[k].y]
+	return o
 
 func from_dict(d: Dictionary) -> void:
 	completed = {}
@@ -114,3 +162,14 @@ func from_dict(d: Dictionary) -> void:
 	resident_flags = {}
 	for k in d.get("resident_flags", []):
 		resident_flags[str(k)] = true
+	garden_name = clean_name(str(d.get("garden_name", "")))
+	names = {}
+	for k in d.get("names", {}):
+		var nn := clean_name(str(d.names[k]))
+		if nn != "":
+			names[str(k)] = nn
+	free_placed = {}
+	for k in d.get("free_placed", {}):
+		var a: Array = d.free_placed[k]
+		if a.size() == 2 and owned_decorations.has(str(k)):
+			free_placed[str(k)] = Vector2(float(a[0]), float(a[1]))

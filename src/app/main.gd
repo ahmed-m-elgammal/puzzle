@@ -124,6 +124,7 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			s.open_resident.connect(open_resident)
 			s.play_requested.connect(_play_next)
 			s.workbench_requested.connect(func(): go("workbench"))
+			s.rename_requested.connect(func(kind, id): _rename(kind, id))
 			current = s
 		"levels":
 			var s := LevelsScreen.new()
@@ -380,15 +381,59 @@ func _dialog(rid: String, key: String) -> void:
 	var p := DPanel.new("card", 30)
 	var b := p.body()
 	b.custom_minimum_size = Vector2(840, 0)
-	b.add_child(UI.label(Loc.t("resident." + rid + ".name"), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	b.add_child(UI.label(Game.resident_name(rid), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
 	var l := UI.label(Loc.t(key), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_child(l)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	var ren := DButton.make(Loc.t("rename.button"), "secondary", Vector2(280, 84))
 	var ok := DButton.make(Loc.t("ui.continue"), "primary", Vector2(280, 84))
-	b.add_child(ok)
+	row.add_child(ren)
+	row.add_child(ok)
+	b.add_child(row)
 	var m := _modal(p)
 	ok.pressed.connect(func(): _close(m))
+	ren.pressed.connect(func():
+		_close(m)
+		_rename("resident", rid))
 	await ok.pressed
+
+## Name the garden or a resident. Empty text goes back to the default name. Nothing else changes.
+func _rename(kind: String, id: String) -> void:
+	var p := DPanel.new("card", 30)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(840, 0)
+	b.add_child(UI.label(Loc.t("rename.title_garden") if kind == "garden" else Loc.t("rename.title_resident"), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var le := LineEdit.new()
+	le.max_length = WorldState.NAME_MAX
+	le.text = Game.garden_title() if kind == "garden" and Game.world.garden_name != "" else (Game.resident_name(id) if kind == "resident" else "")
+	le.placeholder_text = Loc.t("rename.hint")
+	le.custom_minimum_size = Vector2(0, 90)
+	le.add_theme_font_size_override("font_size", 40)
+	b.add_child(le)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	var cancel := DButton.make(Loc.t("ui.cancel"), "secondary", Vector2(280, 84))
+	var save := DButton.make(Loc.t("rename.save"), "primary", Vector2(280, 84))
+	row.add_child(cancel)
+	row.add_child(save)
+	b.add_child(row)
+	var m := _modal(p)
+	cancel.pressed.connect(func(): _close(m))
+	var commit := func():
+		if kind == "garden":
+			Game.world.set_garden_name(le.text)
+		else:
+			Game.world.set_resident_name(id, le.text)
+		Game.save_now()
+		Sfx.play("place")
+		_close(m)
+		if current is PageScreen:
+			current.refresh()
+	save.pressed.connect(commit)
+	le.text_submitted.connect(func(_t): commit.call())
+	le.grab_focus()
 
 func _page_complete() -> void:
 	var p := DPanel.new("card", 36)

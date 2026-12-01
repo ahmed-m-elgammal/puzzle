@@ -6,6 +6,7 @@ signal open_project(pid: String)
 signal open_resident(rid: String)
 signal play_requested
 signal workbench_requested
+signal rename_requested(kind: String, id: String)
 
 const PAGE := "quiet_garden"
 var reveal: Dictionary = {}
@@ -21,6 +22,10 @@ var play_btn: DButton
 var deco_btn: DButton
 var msg: Label
 var label_rects: Dictionary = {}
+var capture := false
+var hover_free := Vector2.ZERO
+var title_label: Label
+var share_btn: DButton
 
 class Scene extends Control:
 	var screen: PageScreen
@@ -62,10 +67,23 @@ func _ready() -> void:
 	var card := DPanel.new("card", 18)
 	card.position = Vector2(24, 20)
 	var b := card.body()
-	b.add_child(UI.label(Loc.t("page.quiet_garden"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
+	title_label = UI.label(Game.garden_title(), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	title_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	title_label.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			rename_requested.emit("garden", ""))
+	b.add_child(title_label)
 	progress_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
 	b.add_child(progress_label)
 	hud.add_child(card)
+	share_btn = DButton.make(Loc.t("page.share"), "secondary", Vector2(220, 84))
+	share_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	share_btn.offset_left = -250
+	share_btn.offset_right = -24
+	share_btn.offset_top = 20
+	share_btn.offset_bottom = 104
+	share_btn.pressed.connect(share_garden)
+	hud.add_child(share_btn)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 20)
 	bottom.alignment = BoxContainer.ALIGNMENT_END
@@ -80,9 +98,6 @@ func _ready() -> void:
 	deco_btn = DButton.make(Loc.t("page.decorate"), "secondary", Vector2(250, 92))
 	deco_btn.pressed.connect(_toggle_deco)
 	bottom.add_child(deco_btn)
-	var wb := DButton.make(Loc.t("nav.workbench"), "secondary", Vector2(250, 92))
-	wb.pressed.connect(func(): workbench_requested.emit())
-	bottom.add_child(wb)
 	play_btn = DButton.make("", "primary", Vector2(340, 92))
 	play_btn.pressed.connect(func(): play_requested.emit())
 	bottom.add_child(play_btn)
@@ -109,6 +124,8 @@ func refresh() -> void:
 		play_btn.text = Loc.t("page.replay")
 	else:
 		play_btn.text = Loc.t("page.play_level", {"n": Game.content.level_order[PAGE].find(nxt) + 1})
+	title_label.text = Game.garden_title()
+	share_btn.visible = not deco_mode
 	deco_btn.visible = not Game.world.owned_decorations.is_empty()
 	deco_btn.text = Loc.t("page.done") if deco_mode else Loc.t("page.decorate")
 	_rebuild_deco_bar()
@@ -185,6 +202,19 @@ func _draw_world(ci: CanvasItem) -> void:
 				ItemArt.draw(ci, d.shape, d.color, p, 130, 3.0)
 				if deco_mode and sel_deco == did:
 					Doodle.stroke(ci, Doodle.ellipse_pts(p, 80, 80, 18), true, Doodle.col("rose"), 6.0, 3.0)
+	# decorations placed anywhere on the ground, back to front
+	var order := Game.world.free_placed.keys()
+	order.sort_custom(func(a, b): return Game.world.free_placed[a].y < Game.world.free_placed[b].y)
+	for did in order:
+		var fp: Vector2 = Game.world.free_placed[did] * PageArt.BASE
+		var fd: Dictionary = Game.content.decorations[did]
+		Doodle.fill(ci, Doodle.ellipse_pts(fp + Vector2(0, 52), 60, 16, 14), Doodle.col("ink", 0.16), 2.0)
+		ItemArt.draw(ci, fd.shape, fd.color, fp, 130, 3.0)
+		if deco_mode and sel_deco == did:
+			Doodle.stroke(ci, Doodle.ellipse_pts(fp, 80, 80, 18), true, Doodle.col("rose"), 6.0, 3.0)
+	if deco_mode and sel_deco != "" and hover_free.y > 0.0:
+		var hd: Dictionary = Game.content.decorations[sel_deco]
+		ItemArt.draw(ci, hd.shape, hd.color, hover_free * PageArt.BASE, 130, 3.0, 0.5)
 	# node badges
 	if not deco_mode:
 		for pid in Game.content.project_order:
@@ -210,6 +240,13 @@ func _draw_world(ci: CanvasItem) -> void:
 ## Readable name cards drawn in screen space so text stays legible on small phones.
 func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 	label_rects.clear()
+	if capture:
+		var cf := get_theme_default_font()
+		var cap := "%s  -  %s" % [Game.garden_title(), Loc.t("game.title")]
+		var cr := Rect2(Vector2(size.x / 2.0 - 360.0, size.y - 120.0), Vector2(720, 84))
+		Doodle.shape(ci, Doodle.round_rect_pts(cr, 18), "card", 4.0, 4.0)
+		ci.draw_string(cf, cr.position + Vector2(0, 56), cap, HORIZONTAL_ALIGNMENT_CENTER, cr.size.x, 42, Doodle.col("ink"))
+		return
 	if deco_mode:
 		return
 	var f := get_theme_default_font()
@@ -251,6 +288,11 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 func _hover(p: Vector2) -> void:
 	if not deco_mode:
 		return
+	hover_free = Vector2.ZERO
+	if sel_deco != "" and _slot_at(p) == "":
+		var np := p / PageArt.BASE
+		if np.y >= WorldState.FREE_Y_MIN:
+			hover_free = np
 	var best := ""
 	for z in Game.content.zones.values():
 		for s in z.slots:
@@ -271,6 +313,25 @@ func _tap(p: Vector2) -> void:
 	if deco_mode:
 		var sid := _slot_at(p)
 		if sid == "":
+			if sel_deco != "":
+				var res0 := Game.world.place_free(sel_deco, p / PageArt.BASE)
+				if res0.ok:
+					Sfx.play("place")
+					Game.track("decoration_placed", {"decoration_id": sel_deco, "page_id": PAGE, "free": true})
+					Game.save_now()
+					sel_deco = ""
+					msg.text = Loc.t("page.placed")
+				else:
+					Sfx.play("invalid")
+					msg.text = Loc.t("page.free_tip")
+				_rebuild_deco_bar()
+				return
+			for did in Game.world.free_placed:
+				if (Game.world.free_placed[did] * PageArt.BASE).distance_to(p) < 80.0:
+					sel_deco = did
+					msg.text = Loc.t("page.free_tip")
+					_rebuild_deco_bar()
+					return
 			sel_deco = ""
 			_rebuild_deco_bar()
 			return
@@ -302,3 +363,33 @@ func _tap(p: Vector2) -> void:
 		if (PageArt.NODES[node] as Rect2).has_point(p):
 			open_project.emit(pid)
 			return
+
+## Renders just the garden (no buttons or cards) with a caption, and returns it as an Image. Used by the Share button.
+func capture_garden() -> Image:
+	capture = true
+	hud.visible = false
+	scene.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var full := get_viewport().get_texture().get_image()
+	var vr := scene.get_global_rect()
+	var out: Image = full
+	if full != null and not full.is_empty():
+		var rx := float(full.get_width()) / get_viewport_rect().size.x
+		var ry := float(full.get_height()) / get_viewport_rect().size.y
+		var rect := Rect2i(int(vr.position.x * rx), int(vr.position.y * ry), int(vr.size.x * rx), int(vr.size.y * ry))
+		rect = rect.intersection(Rect2i(0, 0, full.get_width(), full.get_height()))
+		out = full.get_region(rect)
+	capture = false
+	hud.visible = true
+	scene.queue_redraw()
+	return out
+
+signal shared(error: String)
+func share_garden() -> void:
+	var img: Image = await capture_garden()
+	var err := Game.save_garden_image(img)
+	Game.track("garden_shared", {"ok": err == ""})
+	shared.emit(err)
+	msg.text = Loc.t("share.done") if err == "" else Loc.t(err)

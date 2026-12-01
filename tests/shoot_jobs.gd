@@ -32,6 +32,23 @@ func _initialize() -> void:
 		await shot("g2_full", 60)
 		quit()
 		return
+	if which == "endow":
+		for pid in Game.content.projects: Game.world.completed[pid] = true
+		for d in Game.content.decorations.keys().slice(0, 3): Game.world.owned_decorations[d] = true
+		var ds: Array = Game.world.owned_decorations.keys()
+		Game.world.place_free(ds[0], Vector2(0.30, 0.80))
+		Game.world.place_free(ds[1], Vector2(0.62, 0.86))
+		Game.world.set_garden_name("Mossy Corner")
+		Game.world.set_resident_name("pip", "Biscuit")
+		main.go("page")
+		await shot("e1_page", 40)
+		var img: Image = await main.current.capture_garden()
+		print("CAPTURE ", img.get_width(), "x", img.get_height(), " empty=", img.is_empty())
+		img.save_png("/tmp/shots" + OS.get_environment("SHOT_DIR") + "/e2_share.png")
+		main._rename("garden", "")
+		await shot("e3_rename", 10)
+		quit()
+		return
 	if which.begins_with("plant"):
 		main.start_level(which)
 		await shot("j1_start", 14)

@@ -157,6 +157,24 @@ func finish_puzzle(level_id: String, rt: PuzzleRuntime) -> Dictionary:
 	inventory_changed.emit()
 	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
 
+# --- player-chosen names (endowment) ---
+func garden_title() -> String:
+	return world.garden_name if world.garden_name != "" else Loc.t("page.quiet_garden")
+
+func resident_name(rid: String) -> String:
+	return world.names.get(rid, Loc.t("resident." + rid + ".name"))
+
+## Saves the garden picture. Web: starts a browser download. Elsewhere: writes user://my_garden.png. Returns "" or an error key.
+func save_garden_image(img: Image) -> String:
+	if img == null or img.is_empty():
+		return "share.failed"
+	var png := img.save_png_to_buffer()
+	if OS.has_feature("web"):
+		var b64 := Marshalls.raw_to_base64(png)
+		JavaScriptBridge.eval("(function(){var a=document.createElement('a');a.href='data:image/png;base64,%s';a.download='my-garden.png';document.body.appendChild(a);a.click();a.remove();})()" % b64)
+		return ""
+	return "" if img.save_png("user://my_garden.png") == OK else "share.failed"
+
 # --- garden jobs (water paths, tool repair, pattern planting) ---
 func is_job(id: String) -> bool:
 	return content.jobs.has(id)
