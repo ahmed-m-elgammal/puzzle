@@ -37,3 +37,32 @@ Nothing here is built. Each item says what it needs and what to watch for. The g
 
 ## 8. Collection book
 - A book of every item, decoration, keepsake, letter and resident met. Entries fill in as the player finds things, with a short note each. Builds on the Collection screen, which already shows keepsakes and letters.
+
+## Achievements and leaderboards (Google Play Games, Apple Game Center) - at release, not now
+
+Status: design only. Nothing built. Requested by Ali for release time. Store work (signing, accounts) stays parked until then.
+
+### Design
+1. In-game layer first, platform-independent. A small event/stat service (`Achievements`) listens to existing game signals (level completed, project restored, letter read, visitor helped, item merged, place visited) and keeps counters in the save file. An in-game Achievements list (in the Collection screen) works fully offline and is the source of truth.
+2. Thin adapters at store-build time: one for Google Play Games Services, one for Apple Game Center. Each only mirrors unlocks and stat values from the in-game layer. If the platform is missing, signed out, or offline, the game works the same and syncs later. On web builds the adapters are absent.
+3. Opt-in. Nothing is sent to a platform until the player turns it on in Settings. Update the privacy text when that ships.
+4. Gentle only: no timers, no streak-based achievements, nothing can be lost or missed forever, no pop-up spam (one soft toast, honoring Reduced motion).
+5. The Godot 4 plugin/SDK choice for Play Games and Game Center must be checked when we get there (maintained plugin versus a small custom native plugin). Not decided.
+
+### Suggested achievements (about 20)
+- First steps: First puzzle solved. First letter read. First tool made at the workbench. First thing placed in the garden.
+- Places: Restore the garden path. Restore every spot in the Quiet Garden. Visit Lantern Lane Books. Restore every spot in the bookshop.
+- Puzzle types (one each): sorting, water, tool repair, pattern planting, route connecting, spot finding, wind chimes.
+- Story: Read 5 letters. Read every letter. Help each visitor (juniper, marlo, sage).
+- Cozy: Rename the garden. Place 10 decorations. Meet every resident. See the garden at night.
+- Collection: Complete one merge chain. Find every keepsake in a place.
+Later with the new batch: one for each new puzzle type, and a golden variant.
+
+### Suggested cozy leaderboards (opt-in, no rivalry)
+- Spots restored (total).
+- Stars gathered (total).
+- Daily puzzle stars, only once a daily puzzle exists. Never framed as a streak.
+Friends-only view preferred where the platform allows it.
+
+### Work estimate and tests
+Event layer plus in-game list with headless tests (counters, unlock rules, save round trip) can be done in one milestone. Adapters need a real device and store console setup, so they cannot be verified in the sandbox.
