@@ -1,0 +1,73 @@
+{
+ "chains": [
+  {
+   "id": "seeds",
+   "name_key": "chain.seeds.name",
+   "merge_rule": "two_identical_to_next_tier",
+   "tiers": [
+    {
+     "tier": 1,
+     "item_id": "seed_packet"
+    },
+    {
+     "tier": 2,
+     "item_id": "sprout_pot"
+    },
+    {
+     "tier": 3,
+     "item_id": "flower_pot"
+    },
+    {
+     "tier": 4,
+     "item_id": "garden_basket"
+    }
+   ]
+  },
+  {
+   "id": "wood",
+   "name_key": "chain.wood.name",
+   "merge_rule": "two_identical_to_next_tier",
+   "tiers": [
+    {
+     "tier": 1,
+     "item_id": "twig_bundle"
+    },
+    {
+     "tier": 2,
+     "item_id": "plank_stack"
+    },
+    {
+     "tier": 3,
+     "item_id": "small_stool"
+    },
+    {
+     "tier": 4,
+     "item_id": "garden_bench"
+    }
+   ]
+  },
+  {
+   "id": "paper",
+   "name_key": "chain.paper.name",
+   "merge_rule": "two_identical_to_next_tier",
+   "tiers": [
+    {
+     "tier": 1,
+     "item_id": "paper_scraps"
+    },
+    {
+     "tier": 2,
+     "item_id": "folded_note"
+    },
+    {
+     "tier": 3,
+     "item_id": "sketch_map"
+    },
+    {
+     "tier": 4,
+     "item_id": "illustrated_sign"
+    }
+   ]
+  }
+ ]
+}

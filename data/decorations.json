@@ -1,0 +1,59 @@
+{
+ "zones": [
+  {
+   "id": "garden_bed",
+   "page_id": "quiet_garden",
+   "label_key": "zone.garden_bed",
+   "slots": [
+    {
+     "id": "s1",
+     "pos": [
+      0.18,
+      0.8
+     ]
+    },
+    {
+     "id": "s2",
+     "pos": [
+      0.32,
+      0.86
+     ]
+    },
+    {
+     "id": "s3",
+     "pos": [
+      0.46,
+      0.8
+     ]
+    },
+    {
+     "id": "s4",
+     "pos": [
+      0.6,
+      0.86
+     ]
+    }
+   ]
+  }
+ ],
+ "decorations": [
+  {
+   "id": "pinwheel",
+   "name_key": "deco.pinwheel",
+   "shape": "pinwheel",
+   "color": "rose"
+  },
+  {
+   "id": "flower_tub",
+   "name_key": "deco.flower_tub",
+   "shape": "tub",
+   "color": "sun"
+  },
+  {
+   "id": "lantern",
+   "name_key": "deco.lantern",
+   "shape": "lantern",
+   "color": "sky"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "colors": {
+  "paper": "#f6efdf",
+  "paper_dark": "#e8dcc2",
+  "card": "#fffaf0",
+  "ink": "#2b2a33",
+  "pencil": "#8a8578",
+  "leaf": "#7fb069",
+  "leaf_dark": "#4f8a4b",
+  "clay": "#d98e6c",
+  "wood": "#b98a5a",
+  "sky": "#a9d4e8",
+  "sun": "#f2c14e",
+  "rose": "#e58c9a",
+  "success": "#5aa469",
+  "warn": "#e0a030",
+  "invalid": "#d46a6a",
+  "disabled": "#b9b3a3",
+  "highlight": "#ffe08a",
+  "shadow": "#2b2a331f"
+ },
+ "line_width": 4.0,
+ "wobble": 1.6,
+ "radius": 18,
+ "spacing": [
+  8,
+  16,
+  24,
+  40
+ ],
+ "font_sizes": {
+  "small": 26,
+  "body": 32,
+  "title": 48,
+  "huge": 72
+ },
+ "anim": {
+  "snap": 0.18,
+  "merge": 0.28,
+  "restore": 0.9,
+  "fade": 0.2
+ }
+}

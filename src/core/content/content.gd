@@ -1,0 +1,131 @@
+class_name Content
+extends RefCounted
+## Loads and validates all static game data (JSON under res://data). Never mutates player progress.
+
+var items: Dictionary = {}      # id -> def
+var chains: Dictionary = {}     # id -> def
+var projects: Dictionary = {}   # id -> def
+var project_order: Array = []
+var residents: Dictionary = {}
+var zones: Dictionary = {}
+var decorations: Dictionary = {}
+var pages: Dictionary = {}
+var page_order: Array = []
+var levels: Dictionary = {}     # id -> def
+var level_order: Dictionary = {}  # page_id -> [ids]
+var theme: Dictionary = {}
+var audio_events: Dictionary = {}
+
+static func read_json(path: String) -> Variant:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Content: cannot open %s" % path)
+		return null
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed == null:
+		push_error("Content: invalid JSON in %s" % path)
+	return parsed
+
+func load_all(root: String = "res://data") -> void:
+	for it in read_json(root + "/items.json").get("items", []):
+		items[it.id] = it
+	for c in read_json(root + "/chains.json").get("chains", []):
+		chains[c.id] = c
+	for p in read_json(root + "/projects.json").get("projects", []):
+		projects[p.id] = p
+		project_order.append(p.id)
+	for r in read_json(root + "/residents.json").get("residents", []):
+		residents[r.id] = r
+	var dd: Dictionary = read_json(root + "/decorations.json")
+	for z in dd.get("zones", []):
+		zones[z.id] = z
+	for d in dd.get("decorations", []):
+		decorations[d.id] = d
+	for pg in read_json(root + "/pages.json").get("pages", []):
+		pages[pg.id] = pg
+		page_order.append(pg.id)
+		if pg.has("level_file"):
+			var ld: Dictionary = read_json(root + "/" + pg.level_file)
+			level_order[pg.id] = []
+			for lv in ld.get("levels", []):
+				levels[lv.id] = lv
+				level_order[pg.id].append(lv.id)
+	theme = read_json(root + "/theme.json")
+	audio_events = read_json(root + "/audio_events.json").get("events", {})
+
+func item(id: String) -> Dictionary:
+	return items.get(id, {})
+
+func next_tier_item(item_id: String) -> String:
+	var it := item(item_id)
+	if it.get("kind", "") != "merge":
+		return ""
+	var chain: Dictionary = chains.get(it.merge_chain_id, {})
+	for t in chain.get("tiers", []):
+		if int(t.tier) == int(it.merge_tier) + 1:
+			return t.item_id
+	return ""
+
+func tags_of(item_id: String) -> Array:
+	return item(item_id).get("tags", [])
+
+func color(token: String) -> Color:
+	return Color.html(theme.colors.get(token, "#ff00ff"))
+
+## Returns an Array of error strings; empty means content is valid.
+func validate() -> Array:
+	var errs: Array = []
+	for id in chains:
+		var seen := []
+		for t in chains[id].tiers:
+			if not items.has(t.item_id):
+				errs.append("chain %s references missing item %s" % [id, t.item_id])
+			seen.append(int(t.tier))
+		if chains[id].tiers.size() < 3:
+			errs.append("chain %s has fewer than 3 tiers" % id)
+	for pid in projects:
+		var p: Dictionary = projects[pid]
+		for r in p.requirements:
+			if not items.has(r.item_id):
+				errs.append("project %s needs missing item %s" % [pid, r.item_id])
+		for pre in p.prerequisites:
+			if not projects.has(pre):
+				errs.append("project %s has missing prerequisite %s" % [pid, pre])
+		for rw in p.rewards:
+			if rw.type == "decoration" and not decorations.has(rw.id):
+				errs.append("project %s rewards missing decoration %s" % [pid, rw.id])
+	for lid in levels:
+		var lv: Dictionary = levels[lid]
+		var obj_ids := {}
+		for o in lv.objects:
+			if not items.has(o.item_id):
+				errs.append("level %s uses missing item %s" % [lid, o.item_id])
+			obj_ids[o.instance_id] = true
+		var cap := 0
+		var cids := {}
+		for c in lv.containers:
+			if c.capacity <= 0:
+				errs.append("level %s container %s has invalid capacity" % [lid, c.id])
+			cap += int(c.capacity)
+			cids[c.id] = true
+		for c in lv.containers:
+			if c.has("locked_by") and not cids.has(c.locked_by):
+				errs.append("level %s container %s locked by missing container" % [lid, c.id])
+		if cap < lv.objects.size():
+			errs.append("level %s capacity %d is below object count %d" % [lid, cap, lv.objects.size()])
+		var in_piles := 0
+		for pile in lv.piles:
+			for oid in pile:
+				in_piles += 1
+				if not obj_ids.has(oid):
+					errs.append("level %s pile references missing object %s" % [lid, oid])
+		if in_piles != lv.objects.size():
+			errs.append("level %s piles hold %d objects but %d are defined" % [lid, in_piles, lv.objects.size()])
+		for rw in lv.rewards:
+			if rw.type == "item" and not items.has(rw.id):
+				errs.append("level %s rewards missing item %s" % [lid, rw.id])
+	for pgid in pages:
+		for pid in pages[pgid].get("projects", []):
+			if not projects.has(pid):
+				errs.append("page %s references missing project %s" % [pgid, pid])
+	return errs

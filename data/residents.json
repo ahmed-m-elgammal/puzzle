@@ -1,0 +1,37 @@
+{
+ "residents": [
+  {
+   "id": "pip",
+   "name_key": "resident.pip.name",
+   "color": "ink",
+   "lines": [
+    "dialog.pip.welcome"
+   ],
+   "reacts_to": [
+    "garden_bench_project"
+   ]
+  },
+  {
+   "id": "wren",
+   "name_key": "resident.wren.name",
+   "color": "sky",
+   "lines": [
+    "dialog.wren.intro"
+   ],
+   "reacts_to": [
+    "garden_path_project"
+   ]
+  },
+  {
+   "id": "bramble",
+   "name_key": "resident.bramble.name",
+   "color": "clay",
+   "lines": [
+    "dialog.bramble.intro"
+   ],
+   "reacts_to": [
+    "greenhouse_roof_project"
+   ]
+  }
+ ]
+}

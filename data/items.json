@@ -1,0 +1,376 @@
+{
+ "items": [
+  {
+   "id": "tulip",
+   "name_key": "item.tulip.name",
+   "shape": "flower",
+   "color": "rose",
+   "tags": [
+    "category:plant",
+    "material:none",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "fern",
+   "name_key": "item.fern.name",
+   "shape": "leaf",
+   "color": "leaf",
+   "tags": [
+    "category:plant",
+    "material:none",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "sunflower",
+   "name_key": "item.sunflower.name",
+   "shape": "flower",
+   "color": "sun",
+   "tags": [
+    "category:plant",
+    "material:none",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "mushroom",
+   "name_key": "item.mushroom.name",
+   "shape": "mushroom",
+   "color": "clay",
+   "tags": [
+    "category:plant",
+    "material:none",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "watering_can",
+   "name_key": "item.watering_can.name",
+   "shape": "can",
+   "color": "sky",
+   "tags": [
+    "category:tool",
+    "material:metal",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "trowel",
+   "name_key": "item.trowel.name",
+   "shape": "blade",
+   "color": "pencil",
+   "tags": [
+    "category:tool",
+    "material:metal",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "rake",
+   "name_key": "item.rake.name",
+   "shape": "rake",
+   "color": "wood",
+   "tags": [
+    "category:tool",
+    "material:wood",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "garden_gloves",
+   "name_key": "item.garden_gloves.name",
+   "shape": "gloves",
+   "color": "rose",
+   "tags": [
+    "category:tool",
+    "material:cloth",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "music_box",
+   "name_key": "item.music_box.name",
+   "shape": "box",
+   "color": "wood",
+   "tags": [
+    "category:keepsake",
+    "material:wood",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "pebble_heart",
+   "name_key": "item.pebble_heart.name",
+   "shape": "heart",
+   "color": "clay",
+   "tags": [
+    "category:keepsake",
+    "material:clay",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "old_key",
+   "name_key": "item.old_key.name",
+   "shape": "key",
+   "color": "sun",
+   "tags": [
+    "category:keepsake",
+    "material:metal",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "photo_frame",
+   "name_key": "item.photo_frame.name",
+   "shape": "frame",
+   "color": "wood",
+   "tags": [
+    "category:keepsake",
+    "material:wood",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "clay_bird",
+   "name_key": "item.clay_bird.name",
+   "shape": "bird",
+   "color": "clay",
+   "tags": [
+    "category:keepsake",
+    "material:clay",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "postcard",
+   "name_key": "item.postcard.name",
+   "shape": "card",
+   "color": "sky",
+   "tags": [
+    "category:stationery",
+    "material:paper",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "notebook",
+   "name_key": "item.notebook.name",
+   "shape": "book",
+   "color": "leaf",
+   "tags": [
+    "category:stationery",
+    "material:paper",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "stamp_sheet",
+   "name_key": "item.stamp_sheet.name",
+   "shape": "stamp",
+   "color": "rose",
+   "tags": [
+    "category:stationery",
+    "material:paper",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "pencil",
+   "name_key": "item.pencil.name",
+   "shape": "pencil",
+   "color": "sun",
+   "tags": [
+    "category:stationery",
+    "material:wood",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "clay_pot",
+   "name_key": "item.clay_pot.name",
+   "shape": "pot",
+   "color": "clay",
+   "tags": [
+    "category:tool",
+    "material:clay",
+    "theme:garden"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "seed_packet",
+   "name_key": "item.seed_packet.name",
+   "shape": "packet",
+   "color": "leaf",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "seeds",
+   "merge_tier": 1
+  },
+  {
+   "id": "sprout_pot",
+   "name_key": "item.sprout_pot.name",
+   "shape": "sprout",
+   "color": "leaf",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "seeds",
+   "merge_tier": 2
+  },
+  {
+   "id": "flower_pot",
+   "name_key": "item.flower_pot.name",
+   "shape": "flowerpot",
+   "color": "rose",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "seeds",
+   "merge_tier": 3
+  },
+  {
+   "id": "garden_basket",
+   "name_key": "item.garden_basket.name",
+   "shape": "basket",
+   "color": "wood",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "seeds",
+   "merge_tier": 4
+  },
+  {
+   "id": "twig_bundle",
+   "name_key": "item.twig_bundle.name",
+   "shape": "twigs",
+   "color": "wood",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "wood",
+   "merge_tier": 1
+  },
+  {
+   "id": "plank_stack",
+   "name_key": "item.plank_stack.name",
+   "shape": "planks",
+   "color": "wood",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "wood",
+   "merge_tier": 2
+  },
+  {
+   "id": "small_stool",
+   "name_key": "item.small_stool.name",
+   "shape": "stool",
+   "color": "wood",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "wood",
+   "merge_tier": 3
+  },
+  {
+   "id": "garden_bench",
+   "name_key": "item.garden_bench.name",
+   "shape": "bench",
+   "color": "wood",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "wood",
+   "merge_tier": 4
+  },
+  {
+   "id": "paper_scraps",
+   "name_key": "item.paper_scraps.name",
+   "shape": "scraps",
+   "color": "pencil",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "paper",
+   "merge_tier": 1
+  },
+  {
+   "id": "folded_note",
+   "name_key": "item.folded_note.name",
+   "shape": "folded",
+   "color": "sky",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "paper",
+   "merge_tier": 2
+  },
+  {
+   "id": "sketch_map",
+   "name_key": "item.sketch_map.name",
+   "shape": "scroll",
+   "color": "sun",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "paper",
+   "merge_tier": 3
+  },
+  {
+   "id": "illustrated_sign",
+   "name_key": "item.illustrated_sign.name",
+   "shape": "sign",
+   "color": "clay",
+   "tags": [
+    "category:crafted",
+    "theme:garden"
+   ],
+   "kind": "merge",
+   "merge_chain_id": "paper",
+   "merge_tier": 4
+  }
+ ]
+}

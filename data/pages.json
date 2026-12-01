@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "id": "quiet_garden",
+   "name_key": "page.quiet_garden",
+   "available": true,
+   "level_file": "levels/quiet_garden.json",
+   "projects": [
+    "garden_path_project",
+    "greenhouse_roof_project",
+    "garden_bench_project"
+   ],
+   "keepsake": "garden_keepsake"
+  },
+  {
+   "id": "buttonbrook_market",
+   "name_key": "page.buttonbrook_market",
+   "available": false
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+extends SceneTree
+## Headless test runner: godot --headless --script tests/run_tests.gd
+var passed := 0
+var failed := 0
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL: ", msg)
+
+func _init() -> void:
+	var suites := [
+		preload("res://tests/test_content.gd"),
+		preload("res://tests/test_puzzle.gd"),
+		preload("res://tests/test_loop.gd"),
+	]
+	for s in suites:
+		var inst = s.new()
+		inst.t = self
+		inst.run()
+	print("TESTS: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)

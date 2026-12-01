@@ -1,0 +1,102 @@
+{
+ "projects": [
+  {
+   "id": "garden_path_project",
+   "page_id": "quiet_garden",
+   "title_key": "project.garden_path.title",
+   "desc_key": "project.garden_path.desc",
+   "node": "path",
+   "requirements": [
+    {
+     "item_id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "item_id": "plank_stack",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 10
+    },
+    {
+     "type": "decoration",
+     "id": "pinwheel"
+    }
+   ],
+   "resident": "wren",
+   "reaction_key": "dialog.wren.path"
+  },
+  {
+   "id": "greenhouse_roof_project",
+   "page_id": "quiet_garden",
+   "title_key": "project.greenhouse.title",
+   "desc_key": "project.greenhouse.desc",
+   "node": "greenhouse",
+   "requirements": [
+    {
+     "item_id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "item_id": "plank_stack",
+     "amount": 2
+    }
+   ],
+   "prerequisites": [
+    "garden_path_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    },
+    {
+     "type": "decoration",
+     "id": "flower_tub"
+    }
+   ],
+   "resident": "bramble",
+   "reaction_key": "dialog.bramble.greenhouse"
+  },
+  {
+   "id": "garden_bench_project",
+   "page_id": "quiet_garden",
+   "title_key": "project.bench.title",
+   "desc_key": "project.bench.desc",
+   "node": "bench",
+   "requirements": [
+    {
+     "item_id": "small_stool",
+     "amount": 1
+    },
+    {
+     "item_id": "sketch_map",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "greenhouse_roof_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 20
+    },
+    {
+     "type": "decoration",
+     "id": "lantern"
+    },
+    {
+     "type": "keepsake",
+     "id": "garden_keepsake"
+    }
+   ],
+   "resident": "pip",
+   "reaction_key": "dialog.pip.bench"
+  }
+ ]
+}

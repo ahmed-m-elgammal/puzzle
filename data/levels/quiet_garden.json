@@ -1,0 +1,1302 @@
+{
+ "page_id": "quiet_garden",
+ "levels": [
+  {
+   "id": "garden_001",
+   "page_id": "quiet_garden",
+   "type": "basic_sort",
+   "difficulty": 1,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 2,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 2,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 2,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o05",
+     "item_id": "music_box"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "fern"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "watering_can"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 5
+    }
+   ],
+   "hint_key": "hint.basic",
+   "tutorial": "first_sort",
+   "piles": [
+    [
+     "o05"
+    ],
+    [
+     "o01"
+    ],
+    [
+     "o06"
+    ],
+    [
+     "o04"
+    ],
+    [
+     "o02"
+    ],
+    [
+     "o03"
+    ]
+   ],
+   "stamps": {
+    "two": 10,
+    "three": 7
+   }
+  },
+  {
+   "id": "garden_002",
+   "page_id": "quiet_garden",
+   "type": "basic_sort",
+   "difficulty": 1,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o04",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "photo_frame"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "pebble_heart"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "sunflower"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "garden_gloves"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "mushroom"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 5
+    }
+   ],
+   "hint_key": "hint.generic",
+   "piles": [
+    [
+     "o04"
+    ],
+    [
+     "o07"
+    ],
+    [
+     "o06"
+    ],
+    [
+     "o08"
+    ],
+    [
+     "o01"
+    ],
+    [
+     "o05"
+    ],
+    [
+     "o03"
+    ],
+    [
+     "o09"
+    ],
+    [
+     "o02"
+    ]
+   ],
+   "stamps": {
+    "two": 13,
+    "three": 10
+   }
+  },
+  {
+   "id": "garden_003",
+   "page_id": "quiet_garden",
+   "type": "basic_sort",
+   "difficulty": 2,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    },
+    {
+     "id": "stationery",
+     "accepts": [
+      "category:stationery"
+     ],
+     "capacity": 3,
+     "label_key": "container.stationery",
+     "symbol": "line"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o08",
+     "item_id": "clay_bird"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o11",
+     "item_id": "notebook"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "fern"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o10",
+     "item_id": "postcard"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "watering_can"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "sunflower"
+    },
+    {
+     "instance_id": "o12",
+     "item_id": "stamp_sheet"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "music_box"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 6
+    }
+   ],
+   "hint_key": "hint.generic",
+   "piles": [
+    [
+     "o08"
+    ],
+    [
+     "o03"
+    ],
+    [
+     "o06"
+    ],
+    [
+     "o11"
+    ],
+    [
+     "o01"
+    ],
+    [
+     "o09"
+    ],
+    [
+     "o05"
+    ],
+    [
+     "o10"
+    ],
+    [
+     "o04"
+    ],
+    [
+     "o02"
+    ],
+    [
+     "o12"
+    ],
+    [
+     "o07"
+    ]
+   ],
+   "stamps": {
+    "two": 16,
+    "three": 13
+   }
+  },
+  {
+   "id": "garden_004",
+   "page_id": "quiet_garden",
+   "type": "basic_sort",
+   "difficulty": 2,
+   "containers": [
+    {
+     "id": "wood",
+     "accepts": [
+      "material:wood"
+     ],
+     "capacity": 3,
+     "label_key": "container.wood",
+     "symbol": "rings"
+    },
+    {
+     "id": "paper",
+     "accepts": [
+      "material:paper"
+     ],
+     "capacity": 3,
+     "label_key": "container.paper",
+     "symbol": "line"
+    },
+    {
+     "id": "clay",
+     "accepts": [
+      "material:clay"
+     ],
+     "capacity": 3,
+     "label_key": "container.clay",
+     "symbol": "dots"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o06",
+     "item_id": "stamp_sheet"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "pencil"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "postcard"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "clay_bird"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "notebook"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "pebble_heart"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "music_box"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "clay_pot"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 6
+    }
+   ],
+   "hint_key": "hint.material",
+   "piles": [
+    [
+     "o06"
+    ],
+    [
+     "o03"
+    ],
+    [
+     "o04"
+    ],
+    [
+     "o09"
+    ],
+    [
+     "o05"
+    ],
+    [
+     "o08"
+    ],
+    [
+     "o02"
+    ],
+    [
+     "o01"
+    ],
+    [
+     "o07"
+    ]
+   ],
+   "stamps": {
+    "two": 13,
+    "three": 10
+   }
+  },
+  {
+   "id": "garden_005",
+   "page_id": "quiet_garden",
+   "type": "basic_sort",
+   "difficulty": 2,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    },
+    {
+     "id": "stationery",
+     "accepts": [
+      "category:stationery"
+     ],
+     "capacity": 3,
+     "label_key": "container.stationery",
+     "symbol": "line"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o08",
+     "item_id": "pebble_heart"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "photo_frame"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "garden_gloves"
+    },
+    {
+     "instance_id": "o10",
+     "item_id": "pencil"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "watering_can"
+    },
+    {
+     "instance_id": "o11",
+     "item_id": "postcard"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "mushroom"
+    },
+    {
+     "instance_id": "o12",
+     "item_id": "notebook"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "fern"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "music_box"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "sunflower"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 7
+    }
+   ],
+   "hint_key": "hint.generic",
+   "piles": [
+    [
+     "o08"
+    ],
+    [
+     "o07"
+    ],
+    [
+     "o04"
+    ],
+    [
+     "o10"
+    ],
+    [
+     "o06"
+    ],
+    [
+     "o11"
+    ],
+    [
+     "o01"
+    ],
+    [
+     "o12"
+    ],
+    [
+     "o05"
+    ],
+    [
+     "o02"
+    ],
+    [
+     "o09"
+    ],
+    [
+     "o03"
+    ]
+   ],
+   "stamps": {
+    "two": 16,
+    "three": 13
+   }
+  },
+  {
+   "id": "garden_006",
+   "page_id": "quiet_garden",
+   "type": "stack_sort",
+   "difficulty": 3,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o06",
+     "item_id": "watering_can"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "mushroom"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "music_box"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "fern"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "clay_bird"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.stack",
+   "tutorial": "first_stack",
+   "piles": [
+    [
+     "o06",
+     "o08",
+     "o05"
+    ],
+    [
+     "o03",
+     "o07",
+     "o02"
+    ],
+    [
+     "o04",
+     "o01",
+     "o09"
+    ]
+   ],
+   "stamps": {
+    "two": 13,
+    "three": 10
+   }
+  },
+  {
+   "id": "garden_007",
+   "page_id": "quiet_garden",
+   "type": "stack_sort",
+   "difficulty": 3,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    },
+    {
+     "id": "stationery",
+     "accepts": [
+      "category:stationery"
+     ],
+     "capacity": 3,
+     "label_key": "container.stationery",
+     "symbol": "line"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o07",
+     "item_id": "photo_frame"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "garden_gloves"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "sunflower"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "fern"
+    },
+    {
+     "instance_id": "o12",
+     "item_id": "stamp_sheet"
+    },
+    {
+     "instance_id": "o11",
+     "item_id": "notebook"
+    },
+    {
+     "instance_id": "o10",
+     "item_id": "postcard"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "pebble_heart"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "trowel"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.generic",
+   "piles": [
+    [
+     "o07",
+     "o09",
+     "o11"
+    ],
+    [
+     "o04",
+     "o02",
+     "o10"
+    ],
+    [
+     "o01",
+     "o03",
+     "o08"
+    ],
+    [
+     "o05",
+     "o12",
+     "o06"
+    ]
+   ],
+   "stamps": {
+    "two": 16,
+    "three": 13
+   }
+  },
+  {
+   "id": "garden_008",
+   "page_id": "quiet_garden",
+   "type": "stack_sort",
+   "difficulty": 3,
+   "containers": [
+    {
+     "id": "wood",
+     "accepts": [
+      "material:wood"
+     ],
+     "capacity": 3,
+     "label_key": "container.wood",
+     "symbol": "rings"
+    },
+    {
+     "id": "paper",
+     "accepts": [
+      "material:paper"
+     ],
+     "capacity": 3,
+     "label_key": "container.paper",
+     "symbol": "line"
+    },
+    {
+     "id": "clay",
+     "accepts": [
+      "material:clay"
+     ],
+     "capacity": 3,
+     "label_key": "container.clay",
+     "symbol": "dots"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o02",
+     "item_id": "pencil"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "stamp_sheet"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "clay_pot"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "postcard"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "notebook"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "photo_frame"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "pebble_heart"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "clay_bird"
+    }
+   ],
+   "tray": 0,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 9
+    }
+   ],
+   "hint_key": "hint.material",
+   "piles": [
+    [
+     "o02",
+     "o07",
+     "o03"
+    ],
+    [
+     "o01",
+     "o04",
+     "o08"
+    ],
+    [
+     "o05",
+     "o06",
+     "o09"
+    ]
+   ],
+   "stamps": {
+    "two": 13,
+    "three": 10
+   }
+  },
+  {
+   "id": "garden_009",
+   "page_id": "quiet_garden",
+   "type": "limited_tray",
+   "difficulty": 4,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star",
+     "locked_by": "plants"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o06",
+     "item_id": "watering_can"
+    },
+    {
+     "instance_id": "o01",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "music_box"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "mushroom"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "clay_bird"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "fern"
+    }
+   ],
+   "tray": 2,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.tray",
+   "tutorial": "first_tray",
+   "piles": [
+    [
+     "o06",
+     "o04",
+     "o09"
+    ],
+    [
+     "o01",
+     "o08",
+     "o07"
+    ],
+    [
+     "o05",
+     "o03",
+     "o02"
+    ]
+   ],
+   "stamps": {
+    "two": 17,
+    "three": 14
+   }
+  },
+  {
+   "id": "garden_010",
+   "page_id": "quiet_garden",
+   "type": "limited_tray",
+   "difficulty": 4,
+   "containers": [
+    {
+     "id": "plants",
+     "accepts": [
+      "category:plant"
+     ],
+     "capacity": 3,
+     "label_key": "container.plants",
+     "symbol": "leaf"
+    },
+    {
+     "id": "tools",
+     "accepts": [
+      "category:tool"
+     ],
+     "capacity": 3,
+     "label_key": "container.tools",
+     "symbol": "cross",
+     "locked_by": "plants"
+    },
+    {
+     "id": "keepsakes",
+     "accepts": [
+      "category:keepsake"
+     ],
+     "capacity": 3,
+     "label_key": "container.keepsakes",
+     "symbol": "star"
+    },
+    {
+     "id": "stationery",
+     "accepts": [
+      "category:stationery"
+     ],
+     "capacity": 3,
+     "label_key": "container.stationery",
+     "symbol": "line",
+     "locked_by": "tools"
+    }
+   ],
+   "objects": [
+    {
+     "instance_id": "o01",
+     "item_id": "sunflower"
+    },
+    {
+     "instance_id": "o12",
+     "item_id": "stamp_sheet"
+    },
+    {
+     "instance_id": "o07",
+     "item_id": "photo_frame"
+    },
+    {
+     "instance_id": "o04",
+     "item_id": "garden_gloves"
+    },
+    {
+     "instance_id": "o05",
+     "item_id": "rake"
+    },
+    {
+     "instance_id": "o03",
+     "item_id": "fern"
+    },
+    {
+     "instance_id": "o08",
+     "item_id": "pebble_heart"
+    },
+    {
+     "instance_id": "o10",
+     "item_id": "postcard"
+    },
+    {
+     "instance_id": "o06",
+     "item_id": "trowel"
+    },
+    {
+     "instance_id": "o09",
+     "item_id": "old_key"
+    },
+    {
+     "instance_id": "o02",
+     "item_id": "tulip"
+    },
+    {
+     "instance_id": "o11",
+     "item_id": "notebook"
+    }
+   ],
+   "tray": 2,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.tray",
+   "piles": [
+    [
+     "o01",
+     "o05",
+     "o06"
+    ],
+    [
+     "o12",
+     "o03",
+     "o09"
+    ],
+    [
+     "o07",
+     "o08",
+     "o02"
+    ],
+    [
+     "o04",
+     "o10",
+     "o11"
+    ]
+   ],
+   "stamps": {
+    "two": 20,
+    "three": 17
+   }
+  }
+ ]
+}
