@@ -16,6 +16,28 @@ static func sha256_of(bytes: PackedByteArray) -> String:
 	ctx.update(bytes)
 	return ctx.finish().hex_encode()
 
+## True when `sig_b64` (base64 RSA-SHA256, PKCS#1 v1.5, as made by `openssl dgst -sha256 -sign`) is a valid signature of `bytes`
+## under the public key in `pem`. Any problem (bad key, bad base64, wrong signature) is simply false.
+static func verify_signature(bytes: PackedByteArray, sig_b64: String, pem: String) -> bool:
+	if bytes.size() == 0 or pem.strip_edges() == "" or sig_b64.strip_edges() == "":
+		return false
+	var key := CryptoKey.new()
+	if key.load_from_string(pem, true) != OK:
+		return false
+	var sig := Marshalls.base64_to_raw(sig_b64.strip_edges())
+	if sig.size() == 0:
+		return false
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(bytes)
+	return Crypto.new().verify(HashingContext.HASH_SHA256, ctx.finish(), sig, key)
+
+## Pack URLs must stay on the manifest's own host folder (https), never elsewhere.
+static func url_allowed(url: String, manifest_url: String) -> bool:
+	if not url.begins_with("http"):
+		return not url.contains("..") and not url.contains(":")
+	return url.begins_with(manifest_url.get_base_dir() + "/") and not url.contains("..")
+
 ## Checks size and hash of downloaded bytes, then parses. Returns {"pack": Dictionary, "errors": Array}.
 static func parse_verified(bytes: PackedByteArray, expected_sha256: String) -> Dictionary:
 	if bytes.size() == 0 or bytes.size() > MAX_PACK_BYTES:

@@ -1,6 +1,6 @@
 # OTA content packs (data only)
 
-Ship new content without an app update. NOT tested on a real phone. Tested headless: 22 checks in `tests/test_packs.gd` (suite total 2451 passed). The live network download path (HTTPRequest) has not been exercised against a real published manifest yet.
+Ship new content without an app update. NOT tested on a real phone. Tested headless: 33 checks in `tests/test_packs.gd` (suite total 2451 passed). The live network download path (HTTPRequest) has not been exercised against a real published manifest yet.
 
 ## What it is
 - The game checks a hosted manifest (`data/ota_config.json`, key `manifest_url`, default `https://ahmed-m-elgammal.github.io/puzzle/packs/manifest.json`; set `enabled` to false to switch it off).
@@ -49,6 +49,8 @@ Entry shapes are the same as the files in `data/` (see docs/DATA_DICTIONARY.md a
 To retire a pack, remove it from the manifest. Players keep what they already cached.
 
 ## Honest limits
-- The manifest is trusted over HTTPS from the configured host. SHA-256 protects against corrupt or mismatched downloads, not against someone who controls the host and edits both files. Signing the manifest is not built.
+- The manifest is SIGNED (RSA-3072, SHA-256). The app downloads `manifest.json` and `manifest.json.sig`, and ignores everything unless the signature verifies against `data/ota_public.pem` (embedded in the app). Pack files are checked against the SHA-256 in the signed manifest, must stay on the manifest's own https folder, max 20 packs, manifest max 256 KB, pack max 2 MB.
+- The PRIVATE key is never in the repo. It lives at ~/ota/ota_private.pem in the builder's workspace and must be moved to Ali's own safe storage; losing it means no more OTA until an app update ships a new public key. `OTA_PRIVATE_KEY=/path/ota_private.pem python3 tools/make_pack.py` signs when publishing.
+- Tested: tests/test_packs.gd (signature, tamper, wrong key, url rules) and an end-to-end run against a local server with tests/ota_e2e.gd (signed manifest downloads a good pack, a pack that tries to override built-in content is not kept, a manifest changed after signing is refused, offline leaves built-in content). Not tested: a real phone or the real GitHub Pages host (no manifest is published yet, so the app gets a 404 and does nothing).
 - Content already in someone's save is never removed.
 - Web builds fetch from the same Pages site; CORS is fine on the same origin. Android/iOS not tested.

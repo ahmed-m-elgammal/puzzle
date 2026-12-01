@@ -5,6 +5,7 @@ func _example() -> Dictionary:
 	return Content.read_json("res://packs/examples/example_letters.json")
 
 func run() -> void:
+	run_signing()
 	var base := Content.new()
 	base.load_all()
 	var n_letters := base.letters.size()
@@ -64,3 +65,24 @@ func base_copy() -> Content:
 	var c := Content.new()
 	c.load_all()
 	return c
+
+## Signed manifest checks (added with the OTA review).
+func run_signing() -> void:
+	var pem := FileAccess.get_file_as_string("res://tests/fixtures/test_ota_public.pem")
+	var man := FileAccess.get_file_as_bytes("res://tests/fixtures/test_manifest.json")
+	var sig := FileAccess.get_file_as_string("res://tests/fixtures/test_manifest.sig")
+	t.check(ContentPack.verify_signature(man, sig, pem), "openssl-made signature verifies in the game")
+	var tampered := man.duplicate()
+	tampered[5] = tampered[5] ^ 1
+	t.check(not ContentPack.verify_signature(tampered, sig, pem), "changed manifest fails its signature")
+	t.check(not ContentPack.verify_signature(man, "AAAA", pem), "garbage signature rejected")
+	t.check(not ContentPack.verify_signature(man, "", pem) and not ContentPack.verify_signature(man, sig, ""), "empty signature or key rejected")
+	var other := FileAccess.get_file_as_string("res://data/ota_public.pem")
+	t.check(other.begins_with("-----BEGIN PUBLIC KEY-----") and not ContentPack.verify_signature(man, sig, other), "a signature from another key is rejected")
+	t.check(ContentPack.url_allowed("a-1.json", "https://x.io/puzzle/packs/manifest.json"), "relative pack url allowed")
+	t.check(ContentPack.url_allowed("https://x.io/puzzle/packs/a-1.json", "https://x.io/puzzle/packs/manifest.json"), "same-folder https url allowed")
+	t.check(not ContentPack.url_allowed("https://evil.io/a.json", "https://x.io/puzzle/packs/manifest.json"), "other-host url refused")
+	t.check(not ContentPack.url_allowed("../a.json", "https://x.io/puzzle/packs/manifest.json"), "parent-folder url refused")
+	var svc := FileAccess.get_file_as_string("res://src/services/pack_service.gd")
+	t.check(svc.contains("bad signature") and svc.contains("MAX_MANIFEST_BYTES"), "service checks the signature and caps manifest size")
+	t.check(not PackService.load_config().is_empty() and str(PackService.load_config().manifest_url).begins_with("https://"), "manifest url is https")

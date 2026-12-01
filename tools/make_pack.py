@@ -16,3 +16,13 @@ for src in sorted(glob.glob(os.path.join(root, "source", "*.json"))):
                     "sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "min_app": int(pack.get("min_app", 1))})
 json.dump({"format": 1, "packs": entries}, open(os.path.join(root, "manifest.json"), "w"), indent=2)
 print("manifest.json with %d pack(s)" % len(entries))
+# Sign the manifest. The app only trusts a manifest whose manifest.json.sig verifies against data/ota_public.pem.
+# The private key is NOT in the repo: pass its path in OTA_PRIVATE_KEY (keep it offline).
+import subprocess, base64
+key = os.environ.get("OTA_PRIVATE_KEY", "")
+if not key:
+    sys.exit("OTA_PRIVATE_KEY is not set: the manifest is unsigned and the app will ignore it")
+mf = os.path.join(root, "manifest.json")
+sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key, mf], check=True, capture_output=True).stdout
+open(mf + ".sig", "w").write(base64.b64encode(sig).decode())
+print("signed manifest.json.sig")

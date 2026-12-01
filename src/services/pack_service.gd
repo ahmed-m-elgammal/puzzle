@@ -7,6 +7,9 @@ extends Node
 
 const CONFIG_PATH := "res://data/ota_config.json"
 const CACHE_DIR := "user://packs"
+const PUBLIC_KEY_PATH := "res://data/ota_public.pem"
+const MAX_MANIFEST_BYTES := 256 * 1024
+const MAX_PACKS_PER_MANIFEST := 20
 signal checked(downloaded: int)
 
 var config: Dictionary = {}
@@ -14,6 +17,7 @@ var last_status := "idle"
 var _http: HTTPRequest
 var _queue: Array = []
 var _downloaded := 0
+var _manifest_bytes := PackedByteArray()
 
 static func load_config() -> Dictionary:
 	var d = Content.read_json(CONFIG_PATH)
@@ -78,6 +82,9 @@ static func plan_downloads(manifest: Dictionary, cached_index: Dictionary, app_c
 
 func check_for_updates() -> void:
 	config = load_config()
+	if OS.is_debug_build() and OS.get_environment("OTA_TEST_MANIFEST") != "":   # dev-only hook for the end-to-end test, never in release builds
+		config["enabled"] = true
+		config["manifest_url"] = OS.get_environment("OTA_TEST_MANIFEST")
 	if not config.get("enabled", false) or str(config.get("manifest_url", "")) == "":
 		last_status = "disabled"
 		checked.emit(0)
@@ -94,17 +101,40 @@ func check_for_updates() -> void:
 
 func _on_manifest(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 	_http.request_completed.disconnect(_on_manifest)
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or body.size() > MAX_MANIFEST_BYTES:
 		last_status = "no manifest"
 		checked.emit(0)
 		return
-	var manifest = JSON.parse_string(body.get_string_from_utf8())
+	if not FileAccess.file_exists(PUBLIC_KEY_PATH):
+		last_status = "no public key"
+		checked.emit(0)
+		return
+	_manifest_bytes = body
+	# the manifest must be signed: fetch manifest.json.sig next and check it before trusting anything in it
+	_http.request_completed.connect(_on_signature)
+	if _http.request(str(config.manifest_url) + ".sig") != OK:
+		_http.request_completed.disconnect(_on_signature)
+		last_status = "unsigned"
+		checked.emit(0)
+
+func _on_signature(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	_http.request_completed.disconnect(_on_signature)
+	var pem := FileAccess.get_file_as_string(PUBLIC_KEY_PATH)
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or body.size() > 4096 \
+			or not ContentPack.verify_signature(_manifest_bytes, body.get_string_from_utf8(), pem):
+		last_status = "bad signature"
+		checked.emit(0)
+		return
+	var manifest = JSON.parse_string(_manifest_bytes.get_string_from_utf8())
 	if not (manifest is Dictionary):
 		last_status = "bad manifest"
 		checked.emit(0)
 		return
 	var idx = Content.read_json(CACHE_DIR + "/index.json") if FileAccess.file_exists(CACHE_DIR + "/index.json") else {}
 	_queue = plan_downloads(manifest, idx if idx is Dictionary else {}, int(config.get("app_content_level", 1)))
+	_queue = _queue.filter(func(e): return ContentPack.url_allowed(str(e.url), str(config.manifest_url)))
+	if _queue.size() > MAX_PACKS_PER_MANIFEST:
+		_queue = _queue.slice(0, MAX_PACKS_PER_MANIFEST)
 	_http.request_completed.connect(_on_pack)
 	_next()
 
