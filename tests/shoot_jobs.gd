@@ -409,6 +409,22 @@ func _initialize() -> void:
 			await shot("c3_end", 6)
 		quit()
 		return
+	if which == "gen":
+		Game.settings["time_of_day"] = "day"
+		for c in main.get_children():
+			if c is SplashOverlay: c.queue_free()
+		var i := 0
+		for type in JobGenerator.TYPES:
+			var gid: String = Game.start_generated_job(type, 7, 3, 2)
+			print("GEN ", type, " -> ", gid)
+			for ov in main.overlay.get_children():
+				if ov is Control and ov != main.toast_label: ov.queue_free()
+			main.start_level(gid)
+			for _w in 6: await process_frame
+			i += 1
+			await shot("g%d_%s" % [i, type], 12)
+		quit()
+		return
 	if which == "store":
 		Game.settings["time_of_day"] = "day"
 		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project", "hedge_project"]: Game.world.completed[pid] = true

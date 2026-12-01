@@ -98,43 +98,21 @@ jobs:
             echo "Wrote data/purchases_config.json (public SDK keys only)."
           fi
 
-      - name: Add iOS preset with the package id
+      - name: Set bundle id, version and signing in the iOS preset
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
           VERSION_NAME: ${{ inputs.version_name }}
         run: |
           set -eu
-          cat >> export_presets.cfg <<PRESET
-
-          [preset.9]
-
-          name="iOS"
-          platform="iOS"
-          runnable=true
-          dedicated_server=false
-          custom_features=""
-          export_filter="all_resources"
-          include_filter=""
-          exclude_filter="tests/*, docs/*, tools/*, packs/*, store_shots/*"
-          export_path="build/ios/LittleLines.ipa"
-          encryption_include_filters=""
-          encryption_exclude_filters=""
-          encrypt_pck=false
-          encrypt_directory=false
-
-          [preset.9.options]
-
-          application/app_store_team_id="${TEAM_ID}"
-          application/bundle_identifier="${PACKAGE_ID}"
-          application/short_version="${VERSION_NAME}"
-          application/version="${BUILD_NUMBER}"
-          application/export_method_release=0
-          application/code_sign_identity_release="${SIGN_ID}"
-          application/provisioning_profile_uuid_release="${PROFILE_UUID}"
-          application/provisioning_profile_specifier_release="${PROFILE_NAME}"
-          application/targeted_device_family=0
-          PRESET
-          sed -n '/preset.9/,$p' export_presets.cfg
+          f=export_presets.cfg
+          sed -i "s|^application/bundle_identifier=.*|application/bundle_identifier=\"${PACKAGE_ID}\"|" "$f"
+          sed -i "s|^application/app_store_team_id=.*|application/app_store_team_id=\"${TEAM_ID}\"|" "$f"
+          sed -i "s|^application/short_version=.*|application/short_version=\"${VERSION_NAME}\"|" "$f"
+          sed -i "s|^application/version=.*|application/version=\"${BUILD_NUMBER}\"|" "$f"
+          sed -i "s|^application/code_sign_identity_release=.*|application/code_sign_identity_release=\"${SIGN_ID}\"|" "$f"
+          sed -i "s|^application/provisioning_profile_uuid_release=.*|application/provisioning_profile_uuid_release=\"${PROFILE_UUID}\"|" "$f"
+          sed -i "s|^application/provisioning_profile_specifier_release=.*|application/provisioning_profile_specifier_release=\"${PROFILE_NAME}\"|" "$f"
+          sed -n '/^\[preset.2.options\]/,$p' "$f"
 
       - name: Import project
         run: godot --headless --path . --import || true

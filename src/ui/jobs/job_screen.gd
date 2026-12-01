@@ -64,7 +64,7 @@ func _ready() -> void:
 	back.pressed.connect(func(): exit_requested.emit())
 	top.add_child(back)
 	var n: int = Game.content.job_order[level.type].find(level_id) + 1
-	var title := UI.label(Loc.t("job.%s.title" % level.type, {"n": n}), "title")
+	var title := UI.label(Loc.t("puzzle.endless_title") if level.get("generated", false) else Loc.t("job.%s.title" % level.type, {"n": n}), "title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	status_label = UI.label("", "body")

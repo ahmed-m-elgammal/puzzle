@@ -105,4 +105,4 @@ Suggested waves: Wave 1 = W0 alone (short). Wave 2 = W1, W3, W5, W7, W8 in paral
 2. Target for first deliverable: debug APK, or is a Web/desktop build acceptable if Android export is not possible in our environment? (default: try APK, else Web)
 3. Placeholder art acceptable for the slice, or does he have art/audio to supply? (default placeholders)
 4. License for the repo? (default none added)
-5. Package id / app name (default `com.littlelines.game`, "Little Lines")
+5. Package id / app name (decided `com.littleline.game`, "Little Lines")

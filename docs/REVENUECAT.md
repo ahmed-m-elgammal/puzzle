@@ -21,7 +21,7 @@ Public SDK keys only (RevenueCat calls them public API keys; they are meant to s
 3. `entitlement_id` (default `full_garden`) and `full_garden_product_id` (default `full_garden`) in the config must match what you create below.
 
 ## RevenueCat dashboard setup (one-time)
-1. Create a RevenueCat project, add an iOS app and an Android app using the same bundle id / package name as `PACKAGE_ID` (see docs/RELEASE_SECRETS.md).
+1. Create a RevenueCat project, add an iOS app and an Android app using the same bundle id / package name as `PACKAGE_ID` (`com.littleline.game`) (see docs/RELEASE_SECRETS.md).
 2. Create the product in each store: a NON-CONSUMABLE (iOS) / one-time in-app product (Google Play) with id `full_garden`. Products: https://www.revenuecat.com/docs/offerings/products-overview
 3. In RevenueCat add the product, create an Entitlement named `full_garden` and attach the product: https://www.revenuecat.com/docs/getting-started/entitlements
 4. Optionally add an Offering for later paywalls. Not needed by the current code.

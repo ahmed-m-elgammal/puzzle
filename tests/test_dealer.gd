@@ -47,7 +47,8 @@ func run() -> void:
 		var x := d.deal(rng, owned)
 		if x.type == "water_path":
 			wp += 1
-			t.check(c.jobs.has(x.level_id), "finished type replays a real level")
+			t.check(x.level_id == "" and int(x.seed) > 0 and int(x.difficulty) >= 1, "finished type deals a generated board")
+			t.check(not JobGenerator.generate("water_path", int(x.seed), int(x.difficulty), int(x.get("twist", 0))).is_empty(), "dealt generated water board is valid")
 	t.check(wp > 0, "finished type still dealt sometimes")
 	# calm vs frustrated weights lean different ways
 	var s2 := _setup()

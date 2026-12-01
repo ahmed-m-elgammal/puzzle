@@ -143,8 +143,21 @@ func _pick_level(type: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	if type.kind == "sort":
 		var diff := clampi(1 + _sort_done() / 3 - (1 if frustration >= 0.5 else 0), 1, 4)
 		return {"type": "sort", "level_id": "", "seed": rng.randi() % 1000000, "difficulty": diff}
-	var done: Array = content.job_order[type.id]
-	return {"type": type.id, "level_id": done[rng.randi() % done.size()], "seed": 0, "difficulty": 0}
+	# hand-made levels are used up: deal a fresh generated board (seeded, solvable, verified)
+	var played := progression.job_done_count(type.id)
+	for h in history:
+		if h.type == type.id and h.level_id == "":
+			played += 1
+	var diff := clampi(1 + played / 4 - (1 if frustration >= 0.5 else 0), 1, 4)
+	return {"type": type.id, "level_id": "", "seed": 1 + rng.randi() % 1000000, "difficulty": diff, "twist": twist_level()}
+
+## Mild extra rules unlock with progress: one step per 10 puzzles finished across all job types, up to 3.
+func twist_level() -> int:
+	var total := 0
+	for t in TYPES:
+		if t.kind == "job":
+			total += progression.job_done_count(t.id)
+	return clampi(total / 10, 0, 3)
 
 func _record(d: Dictionary) -> Dictionary:
 	history.append(d)

@@ -218,6 +218,12 @@ func next_after(id: String) -> String:
 
 ## Applies a finished job once. Same result shape as finish_puzzle.
 func finish_job(job_id: String, step_count: int, stamps: int) -> Dictionary:
+	if content.jobs[job_id].get("generated", false):
+		var gr := rewards.grant(content.jobs[job_id].rewards)   # small ink only; never recorded as a first-time level
+		track("puzzle_completed", {"level_id": job_id, "moves": step_count, "stamps": stamps, "job_type": content.jobs[job_id].type, "generated": true})
+		save_now()
+		inventory_changed.emit()
+		return {"first_time": true, "stamps": stamps, "new_stamps": 0, "granted": gr}
 	var rec := progression.record(job_id, step_count, stamps)
 	var granted := []
 	if rec.first_time:
@@ -250,7 +256,30 @@ func previous_puzzle() -> String:
 func _level_for(d: Dictionary) -> String:
 	if d.level_id != "":
 		return d.level_id
+	if d.type != "sort":
+		var gid := start_generated_job(str(d.type), int(d.seed), int(d.difficulty), int(d.get("twist", 0)))
+		if gid != "":
+			return gid
+		var order: Array = content.job_order.get(d.type, [])   # generator gave up: replay a hand-made level
+		return "" if order.is_empty() else order[int(d.seed) % order.size()]
 	return start_generated(int(d.seed), int(d.difficulty))
+
+var _ar_bank: Array = []
+
+func start_generated_job(type: String, seed_value: int, difficulty: int, twist: int) -> String:
+	if _ar_bank.is_empty():
+		for jid in content.jobs:
+			if content.jobs[jid].type == "word_garden" and not content.jobs[jid].get("generated", false):
+				var ar: Dictionary = content.jobs[jid].sets.ar
+				for w in ar.targets + ar.extras:
+					if not _ar_bank.has(w):
+						_ar_bank.append(w)
+	var lvl := JobGenerator.generate(type, seed_value, difficulty, twist, _ar_bank)
+	if lvl.is_empty():
+		return ""
+	content.jobs[lvl.id] = lvl
+	track("generated_puzzle_created", {"type": type, "seed": seed_value, "difficulty": difficulty, "twist": twist})
+	return lvl.id
 
 # --- story ---
 func give_visitor(vid: String) -> Dictionary:

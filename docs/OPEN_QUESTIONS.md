@@ -1,3 +1,3 @@
-- App name and package id (currently com.littlelines.game).
+- App name and package id (decided by Ali: com.littleline.game).
 - Repo license.
 - Pages: enable in Settings > Pages (gh-pages, root) or provide a token with Pages permission.
