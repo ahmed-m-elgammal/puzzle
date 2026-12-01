@@ -56,6 +56,7 @@ class Scene extends Control:
 		var sc := size / PageArt.BASE
 		var k: float = min(sc.x, sc.y)
 		var off := (size - PageArt.BASE * k) / 2.0
+		screen._draw_margins(self, off, k)
 		draw_set_transform(off, 0.0, Vector2(k, k))
 		screen._draw_world(self)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -201,6 +202,33 @@ func _node_state_badge(pid: String) -> String:
 	if st == "locked":
 		return "locked"
 	return "ready" if Game.world.can_deliver(pid, Game.owned) else "open"
+
+## Wide or tall screens leave bands beside the 1720x1080 picture. Fill them with more sky, meadow, wall or floor
+## so the place seems to carry on instead of ending in a cream bar.
+func _draw_margins(ci: CanvasItem, off: Vector2, k: float) -> void:
+	var L := Lighting.current(Lighting.mode_setting())
+	var horizon := off.y + (540.0 if _is_garden() else 660.0) * k
+	var top_col: Color = Lighting.sky_color(L) if _is_garden() else Doodle.col("paper_dark")
+	var bot_tok := "leaf" if _is_garden() else "wood"
+	var rects: Array = []
+	if off.x > 1.0:
+		rects.append(Rect2(0, 0, off.x + 2.0, size.y))
+		rects.append(Rect2(size.x - off.x - 2.0, 0, off.x + 2.0, size.y))
+	if off.y > 1.0:
+		rects.append(Rect2(0, 0, size.x, off.y + 2.0))
+		rects.append(Rect2(0, size.y - off.y - 2.0, size.x, off.y + 2.0))
+	for r in rects:
+		var up := Rect2(r.position, Vector2(r.size.x, clampf(horizon - r.position.y, 0.0, r.size.y)))
+		if up.size.y > 0.0:
+			ci.draw_rect(up, top_col if _is_garden() else Doodle.col("paper_dark", 0.8))
+		var dn := Rect2(Vector2(r.position.x, maxf(r.position.y, horizon)), Vector2(r.size.x, r.end.y - maxf(r.position.y, horizon)))
+		if dn.size.y > 0.0:
+			ci.draw_rect(dn, Doodle.col(bot_tok, 0.8 if _is_garden() else 0.5))
+	if _is_garden() and off.x > 1.0:
+		for i in 6:
+			var gy := horizon + 40.0 + float(i) * 55.0 * k
+			Doodle.line(ci, Vector2(10, gy), Vector2(off.x, gy + 6), Doodle.col("leaf_dark", 0.3), 4.0, float(i))
+			Doodle.line(ci, Vector2(size.x - off.x, gy), Vector2(size.x - 10, gy + 6), Doodle.col("leaf_dark", 0.3), 4.0, float(i) + 9.0)
 
 func _draw_world(ci: CanvasItem) -> void:
 	if _is_garden():

@@ -15,6 +15,9 @@ var bubble: PipBubble
 func _ready() -> void:
 	Game.boot()
 	_apply_layout_direction()
+	RenderingServer.set_default_clear_color(Doodle.col("paper"))
+	apply_safe_area()
+	get_viewport().size_changed.connect(apply_safe_area)
 	Game.toast.connect(show_toast)
 	Loc.locale_changed.connect(_apply_layout_direction)
 	_build_shell()
@@ -98,6 +101,23 @@ func _update_counters() -> void:
 		if tab_buttons.has("collection"):
 			tab_buttons["collection"].text = Loc.t("nav.collection") + (" *" if unread > 0 else "")
 			tab_buttons["collection"].queue_redraw()
+
+## Phones with notches or rounded corners: keep the UI inside DisplayServer's safe area (native builds only;
+## the web build leaves this to the browser, which letterboxes inside its own safe area).
+func apply_safe_area() -> void:
+	if OS.has_feature("web"):
+		return
+	var sa := DisplayServer.get_display_safe_area()
+	var win := DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0 or sa.size.x <= 0:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var kx := vp.x / float(win.x)
+	var ky := vp.y / float(win.y)
+	offset_left = float(sa.position.x) * kx
+	offset_top = float(sa.position.y) * ky
+	offset_right = -float(win.x - sa.end.x) * kx
+	offset_bottom = -float(win.y - sa.end.y) * ky
 
 func show_toast(key: String, args: Dictionary = {}) -> void:
 	toast_label.text = Loc.t(key, args)

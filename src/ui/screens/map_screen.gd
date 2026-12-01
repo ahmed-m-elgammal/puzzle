@@ -61,7 +61,7 @@ func _draw() -> void:
 			var p1 := a.lerp(b, float(i + 1) / n) + Vector2(0, sin((i + 1) * 1.3) * 8.0)
 			Doodle.line(self, p0, p1, Doodle.col("ink" if live else "pencil", 0.9 if live else 0.4), 5.0 if live else 3.0, float(i))
 	rects.clear()
-	var isz := clampf(minf(size.x, size.y) * 0.2, 70.0, 150.0)
+	var isz := clampf(minf(size.x * 0.1, size.y * 0.2), 60.0, 120.0)
 	for id in order:
 		var c := _pos(id)
 		var st := place_state(id)
