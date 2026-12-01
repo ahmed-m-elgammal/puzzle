@@ -1,0 +1,48 @@
+name: Store screenshots
+
+# Manual only. Captures the real game at store pixel sizes via tools/shoot_store.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Single target, e.g. app_store/iphone_6_9:en (blank = every size and language)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.3.0"
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: false
+
+      - name: Install xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+
+      - name: Import project
+        run: godot --headless --path . --import || true
+
+      - name: Capture
+        env:
+          ONLY: ${{ inputs.only }}
+        run: bash tools/shoot_store.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-shots
+          path: store_shots
+          if-no-files-found: warn
