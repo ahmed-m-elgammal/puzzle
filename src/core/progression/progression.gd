@@ -16,6 +16,8 @@ func stamps(level_id: String) -> int:
 	return int(levels.get(level_id, {}).get("stamps", 0))
 
 func is_unlocked(page_id: String, level_id: String) -> bool:
+	if content.jobs.has(level_id):
+		return job_unlocked(level_id)
 	var order: Array = content.level_order.get(page_id, [])
 	var i := order.find(level_id)
 	if i < 0:
@@ -55,3 +57,23 @@ func from_dict(d: Dictionary) -> void:
 	for k in d.get("levels", {}):
 		var v: Dictionary = d.levels[k]
 		levels[k] = {"done": bool(v.get("done", false)), "stamps": int(v.get("stamps", 0)), "best_moves": int(v.get("best_moves", 0))}
+
+## Garden jobs unlock in order within their type.
+func job_unlocked(job_id: String) -> bool:
+	var t: String = content.jobs[job_id].type
+	var order: Array = content.job_order.get(t, [])
+	var i := order.find(job_id)
+	return i == 0 or (i > 0 and is_done(order[i - 1]))
+
+func next_job(type: String) -> String:
+	for id in content.job_order.get(type, []):
+		if not is_done(id):
+			return id
+	return ""
+
+func job_done_count(type: String) -> int:
+	var n := 0
+	for id in content.job_order.get(type, []):
+		if is_done(id):
+			n += 1
+	return n

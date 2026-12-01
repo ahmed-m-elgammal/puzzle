@@ -157,6 +157,34 @@ func finish_puzzle(level_id: String, rt: PuzzleRuntime) -> Dictionary:
 	inventory_changed.emit()
 	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
 
+# --- garden jobs (water paths, tool repair, pattern planting) ---
+func is_job(id: String) -> bool:
+	return content.jobs.has(id)
+
+## Next job id to play after `id` within its type, or "" when the type is finished.
+func next_after(id: String) -> String:
+	if not is_job(id):
+		return progression.next_level("quiet_garden")
+	var order: Array = content.job_order[content.jobs[id].type]
+	var i := order.find(id)
+	if i >= 0 and i + 1 < order.size():
+		return order[i + 1]
+	return progression.next_job(content.jobs[id].type)
+
+## Applies a finished job once. Same result shape as finish_puzzle.
+func finish_job(job_id: String, step_count: int, stamps: int) -> Dictionary:
+	var rec := progression.record(job_id, step_count, stamps)
+	var granted := []
+	if rec.first_time:
+		granted = rewards.grant(content.jobs[job_id].rewards)
+	if rec.new_stamps > 0:
+		inventory.stickers += rec.new_stamps
+		granted.append({"type": "stickers", "amount": rec.new_stamps})
+	track("puzzle_completed", {"level_id": job_id, "moves": step_count, "stamps": stamps, "job_type": content.jobs[job_id].type})
+	save_now()
+	inventory_changed.emit()
+	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
+
 # --- commissions ---
 func deliver(pid: String) -> Dictionary:
 	var res := world.deliver(pid, owned, consume)

@@ -13,6 +13,8 @@ var pages: Dictionary = {}
 var page_order: Array = []
 var levels: Dictionary = {}     # id -> def
 var level_order: Dictionary = {}  # page_id -> [ids]
+var jobs: Dictionary = {}         # id -> def (garden job puzzles: water_path, tool_repair, pattern_plant)
+var job_order: Dictionary = {}    # type -> [ids]
 var theme: Dictionary = {}
 var audio_events: Dictionary = {}
 
@@ -50,6 +52,13 @@ func load_all(root: String = "res://data") -> void:
 			for lv in ld.get("levels", []):
 				levels[lv.id] = lv
 				level_order[pg.id].append(lv.id)
+	var jf = read_json(root + "/levels/jobs.json")
+	if jf is Dictionary:
+		for jt in jf:
+			job_order[jt] = []
+			for lv in jf[jt]:
+				jobs[lv.id] = lv
+				job_order[jt].append(lv.id)
 	theme = read_json(root + "/theme.json")
 	audio_events = read_json(root + "/audio_events.json").get("events", {})
 
@@ -124,6 +133,13 @@ func validate() -> Array:
 		for rw in lv.rewards:
 			if rw.type == "item" and not items.has(rw.id):
 				errs.append("level %s rewards missing item %s" % [lid, rw.id])
+	for jid in jobs:
+		var jv: Dictionary = jobs[jid]
+		for rw in jv.get("rewards", []):
+			if rw.type == "item" and not items.has(rw.id):
+				errs.append("job %s rewards missing item %s" % [jid, rw.id])
+		if jv.type == "water_path":
+			errs.append_array(WaterLogic.validate(jv))
 	for pgid in pages:
 		for pid in pages[pgid].get("projects", []):
 			if not projects.has(pid):

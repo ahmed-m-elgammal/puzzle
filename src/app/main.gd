@@ -112,7 +112,7 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		current = null
 	close_bubble()
 	current_name = screen
-	var fullscreen := screen == "puzzle"
+	var fullscreen := screen == "puzzle" or screen == "job"
 	rail.get_parent().get_parent().visible = not fullscreen
 	for k in tab_buttons:
 		tab_buttons[k].kind = "primary" if k == screen else "secondary"
@@ -141,6 +141,12 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			s.exit_requested.connect(func(): go("levels"))
 			s.finished.connect(_on_puzzle_finished)
 			current = s
+		"job":
+			var s := JobScreen.new()
+			s.setup(args.level_id)
+			s.exit_requested.connect(func(): go("levels"))
+			s.finished.connect(_on_puzzle_finished)
+			current = s
 	holder.add_child(current)
 	_update_counters()
 	current.modulate.a = 0.0
@@ -149,7 +155,7 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		(current as PageScreen).celebrate(args.celebrate)
 
 func start_level(id: String) -> void:
-	go("puzzle", {"level_id": id})
+	go("job" if Game.is_job(id) else "puzzle", {"level_id": id})
 
 func _play_next() -> void:
 	var nxt := Game.progression.next_level("quiet_garden")
@@ -283,7 +289,7 @@ func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
 	var wbb := DButton.make(Loc.t("nav.workbench"), "primary" if steer_wb else "secondary", Vector2(260, 88))
 	wbb.pressed.connect(func(): _close(m); go("workbench"); if steer_wb: say("tut.workbench"))
 	row.add_child(wbb)
-	var nxt := Game.progression.next_level("quiet_garden")
+	var nxt := Game.next_after(level_id)
 	var cont := DButton.make(Loc.t("results.next") if nxt != "" else Loc.t("nav.atlas"), "primary" if not steer_wb else "secondary", Vector2(260, 88))
 	cont.pressed.connect(func(): _close(m); if nxt != "": start_level(nxt) else: go("page"))
 	row.add_child(cont)

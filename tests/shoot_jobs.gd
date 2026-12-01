@@ -1,0 +1,39 @@
+extends SceneTree
+## Scripted playthrough that saves screenshots to /tmp/shots: xvfb-run godot --rendering-driver opengl3 --script tests/shoot.gd
+var main
+func shot(n: String, frames: int = 8) -> void:
+	print("shot ", n)
+	for i in frames:
+		await process_frame
+	root.get_texture().get_image().save_png(("/tmp/shots%s/%s.png" % [OS.get_environment("SHOT_DIR"), n]))
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute("/tmp/shots" + OS.get_environment("SHOT_DIR"))
+	root.size = Vector2i(int(OS.get_environment("SHOT_W") if OS.get_environment("SHOT_W") != "" else "960"), int(OS.get_environment("SHOT_H") if OS.get_environment("SHOT_H") != "" else "540"))
+	root.content_scale_size = Vector2i(1440, 810)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	var scene: PackedScene = load("res://src/app/main.tscn")
+	main = scene.instantiate()
+	root.add_child(main)
+	await shot("j_boot", 12)
+	var Game = root.get_node("Game")
+	Game.set_flag("tut_welcome")
+	for ov in main.overlay.get_children():
+		if ov is Control and ov != main.toast_label: ov.queue_free()
+	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
+	main.go("levels")
+	await shot("j0_levels", 10)
+	main.start_level(which)
+	await shot("j1_start", 14)
+	var b = main.current.board
+	var lv: Dictionary = Game.content.jobs[which]
+	var sol := WaterLogic.solve(lv)
+	for i in range(1, sol.size() / 2):
+		b._try(sol[i])
+	await shot("j2_mid", 6)
+	main.current._hint()
+	await shot("j3_hint", 6)
+	b._reject(Vector2i(0, 0) + Vector2i(1, 0), "rock")
+	for i in range(sol.size() / 2, sol.size()):
+		b._try(sol[i])
+	await shot("j4_done", 70)

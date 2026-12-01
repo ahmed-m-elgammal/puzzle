@@ -10,12 +10,26 @@ var rects: Dictionary = {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var eb := DButton.make(Loc.t("levels.endless"), "primary", Vector2(380, 88))
-	eb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	eb.offset_left = -420
-	eb.offset_top = -120
-	eb.offset_right = -30
-	eb.offset_bottom = -30
+	var bar := HBoxContainer.new()
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 30
+	bar.offset_right = -30
+	bar.offset_top = -120
+	bar.offset_bottom = -30
+	bar.add_theme_constant_override("separation", 16)
+	add_child(bar)
+	for jt in ["water_path", "tool_repair", "pattern_plant"]:
+		if not Game.content.job_order.has(jt) or Game.content.job_order[jt].is_empty():
+			continue
+		var total: int = Game.content.job_order[jt].size()
+		var jb := DButton.make(Loc.t("job.%s.btn" % jt, {"done": Game.progression.job_done_count(jt), "total": total}), "secondary", Vector2(300, 88))
+		jb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		jb.pressed.connect(func():
+			var nid := Game.progression.next_job(jt)
+			play.emit(nid if nid != "" else Game.content.job_order[jt][0]))
+		bar.add_child(jb)
+	var eb := DButton.make(Loc.t("levels.endless"), "primary", Vector2(300, 88))
+	eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	eb.pressed.connect(func():
 		var done := 0
 		for id in Game.content.level_order[PAGE]:
@@ -24,7 +38,7 @@ func _ready() -> void:
 		var gid := Game.start_generated(randi(), clampi(1 + done / 3, 1, 4))
 		if gid != "":
 			play.emit(gid))
-	add_child(eb)
+	bar.add_child(eb)
 
 func _process(dt: float) -> void:
 	t += dt
@@ -33,14 +47,14 @@ func _process(dt: float) -> void:
 func _layout() -> void:
 	rects.clear()
 	var ids: Array = Game.content.level_order[PAGE]
-	var cols := 5
+	var cols := 6
 	var cw := (size.x - 120.0) / cols
 	for i in ids.size():
 		var row := i / cols
 		var col := i % cols
 		if row % 2 == 1:
 			col = cols - 1 - col
-		var c := Vector2(60 + cw * (col + 0.5), 330 + row * 330)
+		var c := Vector2(60 + cw * (col + 0.5), 290 + row * 270)
 		rects[ids[i]] = Rect2(c - Vector2(100, 100), Vector2(200, 200))
 
 func _draw() -> void:
