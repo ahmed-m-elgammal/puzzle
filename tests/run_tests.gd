@@ -31,6 +31,7 @@ func _init() -> void:
 		preload("res://tests/test_word.gd"),
 		preload("res://tests/test_merge.gd"),
 		preload("res://tests/test_packs.gd"),
+		preload("res://tests/test_purchases.gd"),
 	]
 	for s in suites:
 		var inst = s.new()

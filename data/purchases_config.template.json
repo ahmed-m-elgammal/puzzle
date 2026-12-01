@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "ios_api_key": "",
+  "android_api_key": "",
+  "entitlement_id": "full_garden",
+  "full_garden_product_id": "full_garden",
+  "debug_logging": false
+}

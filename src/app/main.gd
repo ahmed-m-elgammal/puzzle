@@ -17,6 +17,7 @@ var bubble: PipBubble
 func _ready() -> void:
 	Game.boot()
 	Game.start_pack_check()
+	Game.start_purchases()
 	_apply_layout_direction()
 	RenderingServer.set_default_clear_color(Doodle.col("paper"))
 	apply_safe_area()

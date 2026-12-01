@@ -4,3 +4,4 @@
 build/
 store_shots/
 tools/__pycache__/
+data/purchases_config.json

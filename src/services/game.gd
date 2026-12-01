@@ -40,6 +40,7 @@ func boot(save_path: String = "") -> void:
 	apply_settings()
 
 var pack_service: PackService
+var purchases: Purchases
 
 ## Background OTA check. Safe to call once after boot; failures leave built-in content untouched.
 func start_pack_check() -> void:
@@ -48,6 +49,10 @@ func start_pack_check() -> void:
 	pack_service = PackService.new()
 	add_child(pack_service)
 	pack_service.check_for_updates()
+
+func start_purchases() -> void:
+	if purchases == null:
+		purchases = Purchases.new().setup()
 
 func _build_services() -> void:
 	inventory = Inventory.new()

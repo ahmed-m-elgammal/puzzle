@@ -52,6 +52,24 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Write RevenueCat config from repository variables
+        env:
+          RC_IOS_KEY: ${{ vars.REVENUECAT_IOS_API_KEY }}
+          RC_ANDROID_KEY: ${{ vars.REVENUECAT_ANDROID_API_KEY }}
+        run: |
+          set -eu
+          if [ -z "$RC_IOS_KEY" ] && [ -z "$RC_ANDROID_KEY" ]; then
+            echo "No RevenueCat keys set: purchases stay off in this build."
+          else
+            python3 - <<'PY'
+          import json, os
+          json.dump({"enabled": True, "ios_api_key": os.environ["RC_IOS_KEY"], "android_api_key": os.environ["RC_ANDROID_KEY"],
+                     "entitlement_id": "full_garden", "full_garden_product_id": "full_garden", "debug_logging": False},
+                    open("data/purchases_config.json", "w"))
+          PY
+            echo "Wrote data/purchases_config.json (public SDK keys only)."
+          fi
+
       - name: Set package id and version in the Android preset
         env:
           VERSION_CODE: ${{ inputs.version_code }}
