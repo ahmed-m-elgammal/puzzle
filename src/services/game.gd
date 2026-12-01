@@ -55,7 +55,7 @@ func reset_progress() -> void:
 
 func profile() -> Dictionary:
 	return {"settings": settings, "tutorial": tutorial, "inventory": inventory.to_dict(), "merge": merge.to_dict(),
-		"world": world.to_dict(), "progress": progression.to_dict(), "puzzle_in_progress": puzzle_in_progress}
+		"world": world.to_dict(), "progress": progression.to_dict(), "puzzle_in_progress": puzzle_in_progress, "events": events_for_profile()}
 
 func _apply_profile(p: Dictionary) -> void:
 	for k in p.get("settings", {}):
@@ -66,6 +66,7 @@ func _apply_profile(p: Dictionary) -> void:
 	world.from_dict(p.get("world", {}))
 	progression.from_dict(p.get("progress", {}))
 	puzzle_in_progress = p.get("puzzle_in_progress", {})
+	analytics_log = p.get("events", [])
 
 func has_progress() -> bool:
 	return saver.has_save() and (not progression.levels.is_empty() or not tutorial.is_empty())
@@ -132,7 +133,7 @@ func start_puzzle(level_id: String) -> PuzzleRuntime:
 	return rt
 
 func save_puzzle(level_id: String, rt: PuzzleRuntime) -> void:
-	if rt.completed or rt.moves == 0:
+	if rt.completed or rt.moves == 0 or content.levels[level_id].get("generated", false):
 		puzzle_in_progress = {}
 	else:
 		puzzle_in_progress = {"level_id": level_id, "snapshot": rt.snapshot()}
@@ -140,11 +141,13 @@ func save_puzzle(level_id: String, rt: PuzzleRuntime) -> void:
 
 ## Applies a finished puzzle exactly once. Returns {first_time, stamps, new_stamps, granted}.
 func finish_puzzle(level_id: String, rt: PuzzleRuntime) -> Dictionary:
+	if content.levels[level_id].get("generated", false):
+		return _finish_generated(level_id, rt)
 	var stamps := rt.stamps_for(rt.moves)
 	var rec := progression.record(level_id, rt.moves, stamps)
 	var granted := []
 	if rec.first_time:
-		granted = rewards.grant(content.levels[level_id].rewards)
+		granted = rewards.grant(_apply_need_drops(level_id, content.levels[level_id].rewards))
 	if rec.new_stamps > 0:
 		inventory.stickers += rec.new_stamps
 		granted.append({"type": "stickers", "amount": rec.new_stamps})
@@ -163,3 +166,42 @@ func deliver(pid: String) -> Dictionary:
 		save_now()
 		inventory_changed.emit()
 	return res
+
+## Rewards flagged "flex" keep their amount but may swap to the base item the player's open commissions lack most.
+func _apply_need_drops(level_id: String, rws: Array) -> Array:
+	var out := []
+	var w := NeedDrops.weights(content, world, func(id): return owned(id))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(level_id) + progression.levels.size() * 7919
+	for r in rws:
+		var c: Dictionary = r.duplicate()
+		if c.get("flex", false) and c.type == "item":
+			var pick := NeedDrops.pick(w, rng)
+			if pick != c.id:
+				track("need_drop_swapped", {"level_id": level_id, "from": c.id, "to": pick})
+			c.id = pick
+		out.append(c)
+	return out
+
+# --- endless (generated) puzzles ---
+func start_generated(seed_value: int, difficulty: int) -> String:
+	var lvl := LevelGenerator.generate(content, seed_value, difficulty)
+	if lvl.is_empty():
+		return ""
+	content.levels[lvl.id] = lvl
+	track("generated_puzzle_created", {"seed": seed_value, "difficulty": difficulty, "min_moves": lvl.min_moves})
+	return lvl.id
+
+func _finish_generated(level_id: String, rt: PuzzleRuntime) -> Dictionary:
+	var lvl: Dictionary = content.levels[level_id]
+	var stamps := rt.stamps_for(rt.moves)
+	var granted := rewards.grant(lvl.rewards)
+	puzzle_in_progress = {}
+	track("puzzle_completed", {"level_id": level_id, "moves": rt.moves, "stamps": stamps, "generated": true})
+	save_now()
+	inventory_changed.emit()
+	return {"first_time": true, "stamps": stamps, "new_stamps": 0, "granted": granted}
+
+# --- adaptive event log (local only; feeds a future rating system) ---
+func events_for_profile() -> Array:
+	return analytics_log.slice(max(0, analytics_log.size() - 150))

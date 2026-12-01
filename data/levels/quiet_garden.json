@@ -66,12 +66,14 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "ink",
@@ -182,12 +184,14 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "ink",
@@ -327,12 +331,14 @@
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",
@@ -460,12 +466,14 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",
@@ -605,17 +613,20 @@
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",
@@ -743,12 +754,14 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "ink",
@@ -877,12 +890,14 @@
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",
@@ -994,17 +1009,20 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",
@@ -1112,17 +1130,20 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 2
+     "amount": 2,
+     "flex": true
     },
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",
@@ -1253,17 +1274,20 @@
     {
      "type": "item",
      "id": "seed_packet",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "twig_bundle",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "item",
      "id": "paper_scraps",
-     "amount": 1
+     "amount": 1,
+     "flex": true
     },
     {
      "type": "ink",

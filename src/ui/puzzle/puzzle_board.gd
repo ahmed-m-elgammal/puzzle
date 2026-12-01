@@ -16,6 +16,7 @@ var pos: Dictionary = {}       # obj -> current Vector2 (item center)
 var target: Dictionary = {}    # obj -> target Vector2
 var pop: Dictionary = {}       # obj -> pulse 0..1
 var selected := ""
+var tol := TouchTolerance.new()
 var hint_obj := ""
 var hint_to := ""
 var drag_obj := ""
@@ -97,7 +98,7 @@ func _slot_pos(cid: String, idx: int) -> Vector2:
 	var r: Rect2 = container_rects[cid]
 	var cap := int(rt.containers[cid].capacity)
 	var cols: int = min(cap, 4)
-	var cell := 74.0
+	var cell: float = minf(96.0, (r.size.x - 44.0) / cols)
 	var rows := int(ceil(float(cap) / cols))
 	var gx := r.position.x + (r.size.x - cols * cell) / 2.0 + cell / 2.0
 	var gy := r.position.y + 78.0 + (r.size.y - 78.0 - rows * cell) / 2.0 + cell / 2.0
@@ -300,7 +301,7 @@ func _obj_at(p: Vector2) -> String:
 	for o in rt.exposed_objects():
 		var c: Vector2 = pos.get(o, Vector2.ZERO)
 		var half := ITEM * item_scale(o) * 0.55
-		if Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0).grow(10).has_point(p):
+		if Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0).grow(tol.grow()).has_point(p):
 			var d := c.distance_squared_to(p)
 			if d < best_d:
 				best_d = d
@@ -309,7 +310,7 @@ func _obj_at(p: Vector2) -> String:
 
 func _container_at(p: Vector2) -> String:
 	for cid in container_rects:
-		if (container_rects[cid] as Rect2).grow(10).has_point(p):
+		if (container_rects[cid] as Rect2).grow(tol.grow()).has_point(p):
 			return cid
 	return ""
 
@@ -335,6 +336,7 @@ func _gui_input(e: InputEvent) -> void:
 			if press_obj == "":
 				_try_target(e.position)
 			else:
+				tol.on_hit()
 				drag_obj = press_obj
 		else:
 			if dragging and drag_obj != "":
@@ -384,6 +386,7 @@ func _try_target(p: Vector2) -> void:
 	elif _tray_hit(p):
 		_attempt_tray(selected)
 	else:
+		tol.on_miss()
 		selected = ""
 		select_changed.emit("")
 		queue_redraw()

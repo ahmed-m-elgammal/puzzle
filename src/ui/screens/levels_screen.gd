@@ -10,6 +10,21 @@ var rects: Dictionary = {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	var eb := DButton.make(Loc.t("levels.endless"), "primary", Vector2(380, 88))
+	eb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	eb.offset_left = -420
+	eb.offset_top = -120
+	eb.offset_right = -30
+	eb.offset_bottom = -30
+	eb.pressed.connect(func():
+		var done := 0
+		for id in Game.content.level_order[PAGE]:
+			if Game.progression.levels.has(id):
+				done += 1
+		var gid := Game.start_generated(randi(), clampi(1 + done / 3, 1, 4))
+		if gid != "":
+			play.emit(gid))
+	add_child(eb)
 
 func _process(dt: float) -> void:
 	t += dt
@@ -56,13 +71,15 @@ func _draw() -> void:
 		Doodle.shape(self, Doodle.ellipse_pts(c + Vector2(0, bob), 78, 78, 22), tok, float(i), 5.0, "ink", 1.0 if unlocked else 0.6)
 		if is_next:
 			Doodle.stroke(self, Doodle.ellipse_pts(c + Vector2(0, bob), 92, 92, 22), true, Doodle.col("sun"), 6.0, 3.0)
-		draw_string(f, c + Vector2(-40, 24 + bob), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 80, 64, Doodle.col("ink"))
+		if unlocked:
+			draw_string(f, c + Vector2(-40, 24 + bob), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 80, 64, Doodle.col("ink"))
 		var st := Game.progression.stamps(id)
 		for k in 3:
 			var sc := c + Vector2(-44 + k * 44, 102)
 			Doodle.shape(self, Doodle.star_pts(sc, 18.0), "sun" if k < st else "", float(k), 3.0, "ink" if k < st else "pencil")
 		if not unlocked:
-			Doodle.stroke(self, Doodle.ellipse_pts(c + Vector2(0, -34), 14, 16, 10), false, Doodle.col("ink"), 4.0, 2.0)
+			Doodle.stroke(self, Doodle.ellipse_pts(c + Vector2(0, -22), 14, 16, 10), true, Doodle.col("ink"), 5.0, 2.0)
+			Doodle.shape(self, Doodle.round_rect_pts(Rect2(c + Vector2(-24, -14), Vector2(48, 38)), 8), "sun", 4.0, 4.0)
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:

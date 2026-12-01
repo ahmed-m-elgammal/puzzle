@@ -16,6 +16,12 @@ var disabled := false:
 	set(v):
 		disabled = v
 		queue_redraw()
+var glow := false:
+	set(v):
+		glow = v
+		set_process(v and not UI.reduced_motion())
+		queue_redraw()
+var _t := 0.0
 var _down := false
 var _hover := false
 var _label: Label
@@ -39,6 +45,10 @@ func _ready() -> void:
 	add_child(_label)
 	_seed = float(abs(text.hash()) % 50)
 	resized.connect(queue_redraw)
+
+func _process(dt: float) -> void:
+	_t += dt
+	queue_redraw()
 
 func set_icon(shape: String, color: String) -> DButton:
 	icon_shape = shape
@@ -98,6 +108,9 @@ func _draw() -> void:
 	var rr := Rect2(r.position + off, r.size)
 	var pts := Doodle.round_rect_pts(rr, 22)
 	Doodle.shape(self, pts, fill_tok, _seed, 4.0, "ink", alpha)
+	if glow and not disabled:
+		var pulse := 0.5 + 0.5 * sin(_t * 3.0) if not UI.reduced_motion() else 1.0
+		Doodle.stroke(self, Doodle.round_rect_pts(rr.grow(6 + 3 * pulse), 28), true, Doodle.col("sun", 0.55 + 0.45 * pulse), 6.0, _seed + 7)
 	if _hover and not disabled and not _down:
 		Doodle.stroke(self, Doodle.round_rect_pts(rr.grow(4), 26), true, Doodle.col("highlight"), 3.0, _seed + 3)
 	if has_focus():

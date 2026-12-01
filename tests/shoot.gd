@@ -69,4 +69,14 @@ func _initialize() -> void:
 	await shot("13_collection", 8)
 	main.open_settings()
 	await shot("14_settings", 8)
+	for ov in main.overlay.get_children():
+		if ov is Control and ov != main.toast_label: ov.queue_free()
+	var gid = Game.start_generated(4242, 3)
+	main.start_level(gid)
+	await shot("15_endless", 12)
+	var sc = main.current
+	for i in 8: sc.frustration.on_undo()
+	await shot("16_hint_glow", 20)
+	sc._hint()
+	await shot("17_hint_given", 10)
 	quit()
