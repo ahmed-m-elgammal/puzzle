@@ -27,6 +27,8 @@ static func make_board(type: String) -> Control:
 	match type:
 		"water_path":
 			return WaterBoard.new()
+		"tool_repair":
+			return ToolBoard.new()
 	return null
 
 func _ready() -> void:

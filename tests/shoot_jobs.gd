@@ -23,6 +23,27 @@ func _initialize() -> void:
 	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
 	main.go("levels")
 	await shot("j0_levels", 10)
+	if which.begins_with("tool"):
+		main.start_level(which)
+		await shot("j1_start", 14)
+		var tb = main.current.board
+		var lv: Dictionary = Game.content.jobs[which]
+		var st := []
+		for v in lv.state: st.append(int(v))
+		var sol := ToolLogic.solve(lv, st)
+		for i in range(0, sol.size() / 2):
+			tb._slide(sol[i])
+			await process_frame
+		await shot("j2_mid", 20)
+		main.current._hint()
+		await shot("j3_hint", 6)
+		for i in range(sol.size() / 2, sol.size()):
+			var s2 := ToolLogic.solve(lv, tb.state)
+			tb._slide(s2[0])
+			await process_frame
+		await shot("j4_done", 70)
+		quit()
+		return
 	main.start_level(which)
 	await shot("j1_start", 14)
 	var b = main.current.board

@@ -140,6 +140,10 @@ func validate() -> Array:
 				errs.append("job %s rewards missing item %s" % [jid, rw.id])
 		if jv.type == "water_path":
 			errs.append_array(WaterLogic.validate(jv))
+		elif jv.type == "tool_repair":
+			errs.append_array(ToolLogic.validate(jv))
+			if not items.has(jv.tool):
+				errs.append("job %s uses missing tool item %s" % [jid, jv.tool])
 	for pgid in pages:
 		for pid in pages[pgid].get("projects", []):
 			if not projects.has(pid):

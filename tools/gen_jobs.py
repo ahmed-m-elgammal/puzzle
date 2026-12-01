@@ -79,8 +79,57 @@ def make_water():
             break
     return out
 
+# ---------------------------------------------------------------- tool repair (sliding pieces)
+from collections import deque
+def slide_neighbors(state, n):
+    z = state.index(0); zx, zy = z % n, z // n
+    for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):
+        x, y = zx+dx, zy+dy
+        if 0 <= x < n and 0 <= y < n:
+            j = y*n+x; t = list(state); t[z], t[j] = t[j], t[z]; yield tuple(t)
+
+def bfs_min(state, n):
+    goal = tuple(list(range(1, n*n)) + [0]); start = tuple(state)
+    if start == goal: return 0
+    dist = {start: 0}; q = deque([start])
+    while q:
+        c = q.popleft()
+        for nb in slide_neighbors(c, n):
+            if nb not in dist:
+                dist[nb] = dist[c] + 1
+                if nb == goal: return dist[nb]
+                q.append(nb)
+    return None
+
+TOOLS = [  # id, tool item, n, wanted min moves range, rewards
+    ("tool_01", "rake", 2, (3, 8), [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 8}]),
+    ("tool_02", "trowel", 3, (6, 10), [{"type": "item", "id": "twig_bundle", "amount": 2}, {"type": "ink", "amount": 10}]),
+    ("tool_03", "watering_can", 3, (10, 14), [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 1}, {"type": "ink", "amount": 10}]),
+    ("tool_04", "garden_gloves", 3, (14, 18), [{"type": "item", "id": "plank_stack", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 12}]),
+    ("tool_05", "clay_pot", 3, (18, 22), [{"type": "item", "id": "plank_stack", "amount": 2}, {"type": "ink", "amount": 15}]),
+    ("tool_06", "rake", 3, (22, 26), [{"type": "item", "id": "plank_stack", "amount": 2}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 15}]),
+]
+
+def make_tools():
+    out = []
+    for i, (tid, tool, n, (lo, hi), rw) in enumerate(TOOLS):
+        seed = 0
+        while True:
+            seed += 1; rng = random.Random(i * 777 + seed)
+            st = tuple(list(range(1, n*n)) + [0]); prev = None
+            for _ in range(rng.randint(lo, hi + 14)):
+                nbs = [x for x in slide_neighbors(st, n) if x != prev]
+                prev, st = st, rng.choice(nbs)
+            m = bfs_min(st, n)
+            if m is not None and lo <= m <= hi:
+                out.append({"id": tid, "type": "tool_repair", "difficulty": 1 + i // 2, "tool": tool, "cols": n, "rows": n,
+                            "state": list(st), "min_moves": m, "rewards": rw,
+                            "hint_key": "hint.tool_first" if i == 0 else "hint.tool_plain"})
+                break
+    return out
+
 if __name__ == "__main__":
-    doc = {"water_path": make_water()}
+    doc = {"water_path": make_water(), "tool_repair": make_tools()}
     try:
         old = json.load(open("data/levels/jobs.json"))
         for k, v in old.items():
@@ -88,4 +137,5 @@ if __name__ == "__main__":
     except FileNotFoundError:
         pass
     json.dump(doc, open("data/levels/jobs.json", "w"), indent=1)
+    for l in doc["tool_repair"]: print(l["id"], l["tool"], l["cols"], "min", l["min_moves"])
     for l in doc["water_path"]: print(l["id"], l["cols"], l["rows"], "min", l["min_steps"], "plants", len(l["plants"]))

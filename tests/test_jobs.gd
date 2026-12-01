@@ -47,3 +47,24 @@ func run() -> void:
 	t.check(not rec.first_time and rec.new_stamps == 0, "replay is not a first time and adds no stamps")
 	t.check(prog.job_unlocked("water_02") and not prog.job_unlocked("water_03"), "jobs unlock in order")
 	t.check(prog.next_job("water_path") == "water_02", "next_job finds the first unfinished level")
+	# --- tool repair ---
+	t.check(c.job_order.get("tool_repair", []).size() >= 6, "at least 6 tool repair levels")
+	for id in c.job_order.tool_repair:
+		var tl: Dictionary = c.jobs[id]
+		var sol := ToolLogic.solve(tl, tl.state)
+		t.check(sol.size() == int(tl.min_moves), "%s optimal solution length matches (%d vs %d)" % [id, sol.size(), int(tl.min_moves)])
+		var st: Array = []
+		for v in tl.state:
+			st.append(int(v))
+		var legal := true
+		for idx in sol:
+			var nx := ToolLogic.apply(tl, st, idx)
+			if nx.is_empty():
+				legal = false
+				break
+			st = nx
+		t.check(legal and ToolLogic.is_solved(tl, st), "%s solution slides legally to the finished tool" % id)
+	var tiny := {"id": "t", "cols": 2, "rows": 2, "state": [1, 2, 0, 3], "min_moves": 1}
+	t.check(ToolLogic.apply(tiny, tiny.state, 1).is_empty(), "a piece not next to the gap cannot slide")
+	t.check(ToolLogic.solve(tiny, tiny.state) == [3], "one slide finishes the tiny tool")
+	t.check(ToolLogic.stamps_for(tiny, 1) == 3 and ToolLogic.stamps_for(tiny, 12) == 1, "tool stamps scale with slides")

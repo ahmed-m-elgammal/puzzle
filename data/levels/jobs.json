@@ -946,5 +946,209 @@
    ],
    "hint_key": "hint.water_plain"
   }
+ ],
+ "tool_repair": [
+  {
+   "id": "tool_01",
+   "type": "tool_repair",
+   "difficulty": 1,
+   "tool": "rake",
+   "cols": 2,
+   "rows": 2,
+   "state": [
+    3,
+    0,
+    2,
+    1
+   ],
+   "min_moves": 5,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.tool_first"
+  },
+  {
+   "id": "tool_02",
+   "type": "tool_repair",
+   "difficulty": 1,
+   "tool": "trowel",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    1,
+    0,
+    2,
+    4,
+    8,
+    3,
+    7,
+    6,
+    5
+   ],
+   "min_moves": 7,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.tool_plain"
+  },
+  {
+   "id": "tool_03",
+   "type": "tool_repair",
+   "difficulty": 2,
+   "tool": "watering_can",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    0,
+    4,
+    3,
+    7,
+    1,
+    2,
+    8,
+    6,
+    5
+   ],
+   "min_moves": 12,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.tool_plain"
+  },
+  {
+   "id": "tool_04",
+   "type": "tool_repair",
+   "difficulty": 2,
+   "tool": "garden_gloves",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    7,
+    4,
+    1,
+    8,
+    5,
+    3,
+    2,
+    0,
+    6
+   ],
+   "min_moves": 15,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.tool_plain"
+  },
+  {
+   "id": "tool_05",
+   "type": "tool_repair",
+   "difficulty": 3,
+   "tool": "clay_pot",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    3,
+    6,
+    0,
+    4,
+    8,
+    1,
+    5,
+    7,
+    2
+   ],
+   "min_moves": 22,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.tool_plain"
+  },
+  {
+   "id": "tool_06",
+   "type": "tool_repair",
+   "difficulty": 3,
+   "tool": "rake",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    8,
+    3,
+    1,
+    2,
+    7,
+    6,
+    4,
+    5,
+    0
+   ],
+   "min_moves": 24,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 2
+    },
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.tool_plain"
+  }
  ]
 }
