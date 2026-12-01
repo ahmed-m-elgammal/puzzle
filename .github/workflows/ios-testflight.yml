@@ -106,13 +106,14 @@ jobs:
         run: |
           set -eu
           f=export_presets.cfg
-          sed -i "s|^application/bundle_identifier=.*|application/bundle_identifier=\"${PACKAGE_ID}\"|" "$f"
-          sed -i "s|^application/app_store_team_id=.*|application/app_store_team_id=\"${TEAM_ID}\"|" "$f"
-          sed -i "s|^application/short_version=.*|application/short_version=\"${VERSION_NAME}\"|" "$f"
-          sed -i "s|^application/version=.*|application/version=\"${BUILD_NUMBER}\"|" "$f"
-          sed -i "s|^application/code_sign_identity_release=.*|application/code_sign_identity_release=\"${SIGN_ID}\"|" "$f"
-          sed -i "s|^application/provisioning_profile_uuid_release=.*|application/provisioning_profile_uuid_release=\"${PROFILE_UUID}\"|" "$f"
-          sed -i "s|^application/provisioning_profile_specifier_release=.*|application/provisioning_profile_specifier_release=\"${PROFILE_NAME}\"|" "$f"
+          sed -i.bak "s|^application/bundle_identifier=.*|application/bundle_identifier=\"${PACKAGE_ID}\"|" "$f"
+          sed -i.bak "s|^application/app_store_team_id=.*|application/app_store_team_id=\"${TEAM_ID}\"|" "$f"
+          sed -i.bak "s|^application/short_version=.*|application/short_version=\"${VERSION_NAME}\"|" "$f"
+          sed -i.bak "s|^application/version=.*|application/version=\"${BUILD_NUMBER}\"|" "$f"
+          sed -i.bak "s|^application/code_sign_identity_release=.*|application/code_sign_identity_release=\"${SIGN_ID}\"|" "$f"
+          sed -i.bak "s|^application/provisioning_profile_uuid_release=.*|application/provisioning_profile_uuid_release=\"${PROFILE_UUID}\"|" "$f"
+          sed -i.bak "s|^application/provisioning_profile_specifier_release=.*|application/provisioning_profile_specifier_release=\"${PROFILE_NAME}\"|" "$f"
+          rm -f "$f.bak"
           sed -n '/^\[preset.2.options\]/,$p' "$f"
 
       - name: Import project
