@@ -6,7 +6,7 @@ extends RefCounted
 ## difficulty: 1..4. twist: 0..3 = mild extra rules that unlock with progress (see docs/GENERATORS.md).
 ## Generated boards carry generated=true and pay a small ink reward only; hand-made levels stay the early curriculum.
 
-const TYPES := ["water_path", "tool_repair", "pattern_plant", "route_connect", "spot_find", "memory_sequence", "nonogram", "word_garden", "merge_board"]
+const TYPES := ["water_path", "tool_repair", "pattern_plant", "route_connect", "spot_find", "memory_sequence", "nonogram", "word_garden", "merge_board", "vine_trail", "seed_rows"]
 const ATTEMPTS := 40
 const TOOLS := ["rake", "trowel", "watering_can", "garden_gloves", "clay_pot", "feather_duster", "paste_pot", "letter_opener"]
 const RESIDENTS := ["pip", "marmalade", "bramble", "wren", "quill"]
@@ -17,7 +17,7 @@ const CLUTTER := [["flower", "rose"], ["mushroom", "clay"], ["flower", "sky"], [
 const MERGE_CHAIN := {"seed_packet": "sprout_pot", "sprout_pot": "flower_pot", "flower_pot": "garden_basket", "twig_bundle": "plank_stack",
 	"plank_stack": "small_stool", "small_stool": "garden_bench", "paper_scraps": "folded_note", "folded_note": "sketch_map", "sketch_map": "illustrated_sign"}
 const MERGE_ROOTS := ["seed_packet", "twig_bundle", "paper_scraps"]
-const HINTS := {"water_path": "hint.water_plain", "tool_repair": "hint.tool_plain", "pattern_plant": "hint.plant_copy", "route_connect": "hint.route_plain",
+const HINTS := {"water_path": "hint.water_plain", "tool_repair": "hint.tool_plain", "pattern_plant": "hint.plant_copy", "route_connect": "hint.route_plain", "vine_trail": "hint.vine_plain", "seed_rows": "hint.seed_plain",
 	"spot_find": "hint.spot_plain", "memory_sequence": "hint.chime_plain", "nonogram": "hint.nono_plain", "word_garden": "hint.word_plain", "merge_board": "hint.merge_plain"}
 
 static var _bank: Dictionary = {}
@@ -43,6 +43,8 @@ static func generate(type: String, seed_value: int, difficulty: int = 1, twist: 
 			"nonogram": lv = _nono(rng, d, tw)
 			"word_garden": lv = _word(rng, d, tw, extra_ar_words)
 			"merge_board": lv = _merge(rng, d, tw)
+			"vine_trail": lv = _vine(rng, d, tw)
+			"seed_rows": lv = _seed(rng, d, tw)
 		if lv.is_empty():
 			continue
 		lv["id"] = level_id(type, seed_value, d, tw)
@@ -77,6 +79,10 @@ static func verify(lv: Dictionary) -> bool:
 			return WordLogic.validate(lv).is_empty()
 		"merge_board":
 			return MergeLogic.validate(lv).is_empty()
+		"vine_trail":
+			return VineLogic.validate(lv).is_empty() and not VineLogic.complete(lv, VineLogic.new_path(lv)).is_empty()
+		"seed_rows":
+			return SeedLogic.validate(lv).is_empty() and not SeedLogic.solve(lv.given, int(lv.n)).is_empty()
 	return false
 
 static func _pick(rng: RandomNumberGenerator, arr: Array):
@@ -413,3 +419,61 @@ static func _greedy_steps(level: Dictionary) -> int:
 			continue
 		return -1
 	return -1
+
+
+# ---------------------------------------------------------------- vine trail
+const VINE_SIZES := [[4, 4, 11], [5, 5, 16], [5, 6, 21], [6, 6, 26]]
+static func _vine(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
+	var sz: Array = VINE_SIZES[d - 1]
+	var cols: int = sz[0]
+	var rows: int = sz[1]
+	var target: int = mini(sz[2] + 2 * tw, cols * rows)
+	var best: Array = []
+	for _try in 80:
+		var start := Vector2i(rng.randi() % cols, rng.randi() % rows)
+		var path := _walk(rng, cols, rows, start, target, {})
+		if path.size() > best.size():
+			best = path
+		if best.size() >= target:
+			break
+	if best.size() < target - 1:
+		return {}
+	var open := {}
+	var sol := []
+	for c in best:
+		open[c.y * cols + c.x] = true
+		sol.append(c.y * cols + c.x)
+	var blocked := []
+	for i in cols * rows:
+		if not open.has(i):
+			blocked.append(i)
+	return {"cols": cols, "rows": rows, "blocked": blocked, "start": sol[0], "solution": sol, "min_moves": 1}
+
+# ---------------------------------------------------------------- seed rows
+const SEED_PLAN := [[3, 5], [4, 8], [4, 10], [5, 14]]   # size, empty cells wanted
+static func _seed(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
+	var plan: Array = SEED_PLAN[d - 1]
+	var n: int = plan[0]
+	var want: int = plan[1] + (1 if tw >= 1 else 0)
+	var rows := _shuffle(rng, range(n))
+	var cols := _shuffle(rng, range(n))
+	var syms := _shuffle(rng, range(1, n + 1))
+	var sol := []
+	for y in n:
+		for x in n:
+			sol.append(syms[(rows[y] + cols[x]) % n])
+	var given := sol.duplicate()
+	var order := _shuffle(rng, range(n * n))
+	var empties := 0
+	for i in order:
+		if empties >= want:
+			break
+		var keep: int = given[i]
+		given[i] = 0
+		if SeedLogic.count_solutions(given, n, 2) == 1:
+			empties += 1
+		else:
+			given[i] = keep
+	if empties < want - 2:
+		return {}
+	return {"n": n, "given": given, "solution": sol, "min_moves": empties}

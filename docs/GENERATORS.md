@@ -36,3 +36,9 @@ For each of 9 types x 4 difficulties x 25 seeds (900 boards): every seed yields 
 - Not tested on a real phone. Rendered headless in xvfb: all nine generated types open in the job screen and draw (screenshots in the report).
 - Generated puzzles are random, not hand-tuned: some will feel plainer than hand-made ones.
 - "Near-duplicate" is measured as exact structural equality, not visual similarity.
+
+## Garden puzzle types (added): Vine Trail and Seed Rows
+- Vine Trail (`vine_trail`, src/core/jobs/vine_logic.gd, src/ui/jobs/vine_board.gd): grow one vine from the sprout over every open tile exactly once, around stones. Generator: a random self-avoiding walk, the unused tiles become stones, so a full vine always exists. Verified by a depth-first solver with a reachability prune. Hint points to a next tile on a finishing route, or to the tile to drag back to when stuck.
+- Seed Rows (`seed_rows`, src/core/jobs/seed_logic.gd, src/ui/jobs/seed_board.gd): fill an n by n bed with n flowers so each row and column has each once. Generator: shuffled Latin square, clues removed only while the solution stays unique (solver counts up to 2). Sizes 3 to 5 by difficulty. Hint shows a wrong flower first, then the most constrained empty cell.
+- Both: seeded, deterministic, difficulty 1..4, twist adds tiles or removes a clue. 3 hand-picked starter boards each (data/levels/garden_types.json, baked by tests/bake_garden_types.gd). The dealer introduces Vine Trail after the greenhouse roof and Seed Rows after the garden bench ("after" on the TYPES row), so the first puzzles stay the familiar ones.
+- Not tested on a real phone. Rendered headless only.

@@ -25,6 +25,8 @@ const TYPES := [
 	{"id": "nonogram", "kind": "job"},
 	{"id": "word_garden", "kind": "job"},
 	{"id": "merge_board", "kind": "job"},
+	{"id": "vine_trail", "kind": "job", "after": "greenhouse_roof_project"},   # garden types appear as the garden grows
+	{"id": "seed_rows", "kind": "job", "after": "garden_bench_project"},
 ]
 const PAGE := "quiet_garden"
 const EARLY_SORT := 2
@@ -95,6 +97,8 @@ func available_types() -> Array:
 	var out := []
 	for t in TYPES:
 		if t.kind == "job" and (not content.job_order.has(t.id) or content.job_order[t.id].is_empty()):
+			continue
+		if t.get("after", "") != "" and not world.completed.has(t.after):
 			continue
 		out.append(t)
 	return out

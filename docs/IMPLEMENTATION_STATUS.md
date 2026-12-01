@@ -42,3 +42,6 @@ Built and run: 6 levels on a 4x3 board, goals from the three existing merge chai
 - Done and tested in code: MarketArt scene (day/dusk/night), 5 stalls, Tansy and Fig, visitors per place (Story.active_visitor takes a place), market puzzle set baked by tests/bake_market.gd from JobGenerator into data/levels/market_jobs.json, data via tools/gen_market.py, strings in tools/i18n_market.py (EN+AR), tests/test_market.gd.
 - Untested on a real phone. Arabic market strings are authored by the builder and need a native review. No market music or ambience yet (garden loop plays).
 - Player-facing wording: generated puzzles are titled "A fresh puzzle" (was "Endless puzzle").
+
+## Garden puzzle types
+- Vine Trail and Seed Rows built with solvers, generators, hints, EN+AR strings, starters and tests (tests/test_garden_types.gd). Untested on a real phone. Arabic strings need Ali's review. No Books or Market types yet (approved for garden only).

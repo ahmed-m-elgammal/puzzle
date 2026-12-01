@@ -1,5 +1,16 @@
 # Buttonbrook Market strings (EN + AR). Arabic is authored by the builder: flagged for native review.
 MARKET_EN = {
+ "job.vine_trail.title": "Vine Trail {n}", "job.vine_trail.btn": "Vine Trail {done}/{total}",
+ "job.seed_rows.title": "Seed Rows {n}", "job.seed_rows.btn": "Seed Rows {done}/{total}",
+ "job.vine.status": "Vine: {n} of {total} tiles", "job.seed.status": "Planted {n} of {total}",
+ "job.vine.hint_next": "The glowing tile is a good next step.", "job.vine.hint_back": "The vine is stuck. Drag it back to the glowing tile and try another way.",
+ "job.seed.hint_cell": "Look at the glowing square. Only one flower fits there.", "job.seed.hint_wrong": "The glowing flower is in the wrong spot. Tap it to lift it, then try another.",
+ "hint.vine_first": "Press the sprout and drag to grow the vine. Reach every open tile once. Stones are in the way. Drag back to pull the vine in.",
+ "hint.vine_plain": "Grow the vine over every open tile, once each. Drag back if you get stuck.",
+ "hint.seed_first": "Pick a flower on the right, then tap squares to plant it. Every row and every column needs each flower once.",
+ "hint.seed_plain": "Each row and column needs every flower once. Rings show a clash.",
+ "reject.vine_crossed": "The vine cannot cross itself. Drag back to pull it in.", "reject.seed_fixed": "That flower is already planted for you.",
+
  "puzzle.endless_title": "A fresh puzzle", "levels.endless": "A fresh puzzle",
  "item.twine_spool.name": "Twine spool", "item.awning_cloth.name": "Awning cloth", "item.market_crate.name": "Market crate",
  "item.paper_bag.name": "Paper bag", "item.brass_scale.name": "Brass scale", "item.chalk_sign.name": "Chalk sign",
@@ -34,6 +45,17 @@ MARKET_EN = {
  "deco.bunting": "Bunting", "deco.spool_stand": "Spool stand",
 }
 MARKET_AR = {
+ "job.vine_trail.title": "درب الكرمة {n}", "job.vine_trail.btn": "درب الكرمة {done}/{total}",
+ "job.seed_rows.title": "صفوف البذور {n}", "job.seed_rows.btn": "صفوف البذور {done}/{total}",
+ "job.vine.status": "الكرمة: {n} من {total} مربعاً", "job.seed.status": "زُرع {n} من {total}",
+ "job.vine.hint_next": "المربع المتوهج خطوة تالية جيدة.", "job.vine.hint_back": "الكرمة عالقة. اسحبها إلى المربع المتوهج وجرّب طريقاً آخر.",
+ "job.seed.hint_cell": "انظر إلى المربع المتوهج. زهرة واحدة فقط تناسبه.", "job.seed.hint_wrong": "الزهرة المتوهجة في مكان خاطئ. المسها لترفعها ثم جرّب غيرها.",
+ "hint.vine_first": "المس البرعم واسحب لتنمو الكرمة. مرّ بكل مربع مفتوح مرة واحدة. الأحجار تعترض الطريق. اسحب للخلف لتسحب الكرمة.",
+ "hint.vine_plain": "نمّ الكرمة فوق كل مربع مفتوح مرة واحدة. اسحب للخلف إذا علقت.",
+ "hint.seed_first": "اختر زهرة من اليمين ثم المس المربعات لتزرعها. كل صف وكل عمود يحتاج كل زهرة مرة واحدة.",
+ "hint.seed_plain": "كل صف وعمود يحتاج كل زهرة مرة واحدة. الحلقات تدل على تكرار.",
+ "reject.vine_crossed": "لا تستطيع الكرمة عبور نفسها. اسحب للخلف لتسحبها.", "reject.seed_fixed": "هذه الزهرة مزروعة لك من البداية.",
+
  "puzzle.endless_title": "لغز جديد", "levels.endless": "لغز جديد",
  "item.twine_spool.name": "بكرة خيط", "item.awning_cloth.name": "قماش المظلة", "item.market_crate.name": "صندوق السوق",
  "item.paper_bag.name": "كيس ورقي", "item.brass_scale.name": "ميزان نحاسي", "item.chalk_sign.name": "لافتة طباشير",

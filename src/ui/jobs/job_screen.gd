@@ -43,6 +43,10 @@ static func make_board(type: String) -> Control:
 			return WordBoard.new()
 		"merge_board":
 			return MergeBoard.new()
+		"vine_trail":
+			return VineBoard.new()
+		"seed_rows":
+			return SeedBoard.new()
 	return null
 
 func _ready() -> void:

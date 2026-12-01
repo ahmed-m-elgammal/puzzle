@@ -77,16 +77,29 @@ func load_all(root: String = "res://data") -> void:
 				jobs[lv.id] = lv
 				job_order[jt].append(lv.id)
 	# place-specific puzzle sets (baked by tests/bake_market.gd) join the same per-type queues, tagged with their place
-	var mf = read_json(root + "/levels/market_jobs.json")
-	if mf is Dictionary:
-		for jt in mf:
-			if not job_order.has(jt):
-				job_order[jt] = []
-			for lv in mf[jt]:
-				jobs[lv.id] = lv
-				job_order[jt].append(lv.id)
+	for extra in ["market_jobs", "garden_types"]:
+		var mf = read_json(root + "/levels/%s.json" % extra)
+		if mf is Dictionary:
+			for jt in mf:
+				if not job_order.has(jt):
+					job_order[jt] = []
+				for lv in mf[jt]:
+					_ints(lv)
+					jobs[lv.id] = lv
+					job_order[jt].append(lv.id)
 	theme = read_json(root + "/theme.json")
 	audio_events = read_json(root + "/audio_events.json").get("events", {})
+
+## JSON numbers load as floats; vine boards use tile numbers as dictionary keys, so make them whole numbers.
+static func _ints(lv: Dictionary) -> void:
+	if lv.get("type", "") != "vine_trail":
+		return
+	for k in ["blocked", "solution"]:
+		var a := []
+		for v in lv[k]:
+			a.append(int(v))
+		lv[k] = a
+	lv["start"] = int(lv.start)
 
 func item(id: String) -> Dictionary:
 	return items.get(id, {})
@@ -206,6 +219,10 @@ func validate() -> Array:
 			errs.append_array(NonoLogic.validate(jv))
 		elif jv.type == "memory_sequence":
 			errs.append_array(ChimeLogic.validate(jv))
+		elif jv.type == "vine_trail":
+			errs.append_array(VineLogic.validate(jv))
+		elif jv.type == "seed_rows":
+			errs.append_array(SeedLogic.validate(jv))
 		elif jv.type == "tool_repair":
 			errs.append_array(ToolLogic.validate(jv))
 			if not items.has(jv.tool):

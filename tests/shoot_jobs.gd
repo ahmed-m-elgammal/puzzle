@@ -431,6 +431,36 @@ func _initialize() -> void:
 		await shot("m5_map", 30)
 		quit()
 		return
+	if which == "gtypes":
+		Game.settings["time_of_day"] = "day"
+		for c in main.get_children():
+			if c is SplashOverlay: c.queue_free()
+		var n := 0
+		for id in ["vt_01", "vt_03", "sr_01", "sr_03"]:
+			for ov in main.overlay.get_children():
+				if ov is Control and ov != main.toast_label: ov.queue_free()
+			main.start_level(id)
+			for _w in 6: await process_frame
+			var b = main.current.board
+			n += 1
+			await shot("t%d_%s_start" % [n, id], 12)
+			if id.begins_with("vt"):
+				var lv: Dictionary = b.level
+				for k in range(1, int(lv.solution.size() * 0.6)):
+					b.path.append(int(lv.solution[k]))
+				b.hint(1)
+			else:
+				var g: Array = b.grid
+				var cnt := 0
+				for i in g.size():
+					if int(g[i]) == 0 and cnt < int(b.level.min_moves) - 2:
+						g[i] = int(b.level.solution[i])
+						cnt += 1
+				b.selected = 2
+				b.hint(2)
+			await shot("t%d_%s_mid" % [n, id], 12)
+		quit()
+		return
 	if which == "gen":
 		Game.settings["time_of_day"] = "day"
 		for c in main.get_children():
