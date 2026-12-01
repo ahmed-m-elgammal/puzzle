@@ -35,6 +35,30 @@
     "greenhouse_roof_project",
     "herb_patch_project"
    ]
+  },
+  {
+   "id": "quill",
+   "name_key": "resident.quill.name",
+   "color": "leaf",
+   "lines": [
+    "dialog.quill.intro"
+   ],
+   "reacts_to": [
+    "shop_shelves_project",
+    "shop_window_project"
+   ]
+  },
+  {
+   "id": "marmalade",
+   "name_key": "resident.marmalade.name",
+   "color": "sun",
+   "lines": [
+    "dialog.marmalade.intro"
+   ],
+   "reacts_to": [
+    "shop_counter_project",
+    "shop_nook_project"
+   ]
   }
  ]
 }

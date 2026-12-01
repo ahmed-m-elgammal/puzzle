@@ -60,7 +60,7 @@ func needed_items(owned: Callable) -> Dictionary:
 func _fresh(type: Dictionary) -> String:
 	if type.kind == "sort":
 		return progression.next_level(PAGE)
-	return progression.next_job(type.id)
+	return progression.next_job(type.id, world.open_places())
 
 func _fresh_level(id: String, type: Dictionary) -> Dictionary:
 	return content.levels.get(id, {}) if type.kind == "sort" else content.jobs.get(id, {})

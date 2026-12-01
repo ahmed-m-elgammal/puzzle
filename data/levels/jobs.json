@@ -1174,6 +1174,120 @@
     }
    ],
    "hint_key": "hint.tool_plain"
+  },
+  {
+   "id": "tool_07",
+   "type": "tool_repair",
+   "difficulty": 4,
+   "tool": "feather_duster",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    4,
+    1,
+    2,
+    5,
+    8,
+    3,
+    7,
+    0,
+    6
+   ],
+   "min_moves": 7,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "feather_duster",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.tool_plain",
+   "place": "lantern_books"
+  },
+  {
+   "id": "tool_08",
+   "type": "tool_repair",
+   "difficulty": 4,
+   "tool": "paste_pot",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    2,
+    3,
+    6,
+    1,
+    7,
+    8,
+    5,
+    4,
+    0
+   ],
+   "min_moves": 12,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paste_pot",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.tool_plain",
+   "place": "lantern_books"
+  },
+  {
+   "id": "tool_09",
+   "type": "tool_repair",
+   "difficulty": 5,
+   "tool": "letter_opener",
+   "cols": 3,
+   "rows": 3,
+   "state": [
+    6,
+    1,
+    0,
+    4,
+    5,
+    2,
+    7,
+    3,
+    8
+   ],
+   "min_moves": 18,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "letter_opener",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "sketch_map",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.tool_plain",
+   "place": "lantern_books"
   }
  ],
  "pattern_plant": [

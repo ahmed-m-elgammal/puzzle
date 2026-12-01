@@ -45,7 +45,7 @@ func _ready() -> void:
 	var kb := kp.body()
 	kb.add_child(UI.label(Loc.t("collection.keepsakes"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
 	var any_keep := false
-	for kid in ["garden_keepsake", "traveler_keepsake"]:
+	for kid in ["garden_keepsake", "traveler_keepsake", "bookshop_keepsake"]:
 		if Game.world.keepsakes.has(kid):
 			any_keep = true
 			kb.add_child(UI.label(Loc.t("keepsake." + kid.trim_suffix("_keepsake")) if kid == "garden_keepsake" else Loc.t("keepsake." + kid), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT))

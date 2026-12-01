@@ -181,6 +181,134 @@
    ],
    "resident": "pip",
    "reaction_key": "dialog.pip.hedge"
+  },
+  {
+   "id": "shop_shelves_project",
+   "page_id": "lantern_books",
+   "title_key": "project.shelves.title",
+   "desc_key": "project.shelves.desc",
+   "node": "shelves",
+   "requirements": [
+    {
+     "item_id": "plank_stack",
+     "amount": 2
+    },
+    {
+     "item_id": "feather_duster",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "garden_bench_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    },
+    {
+     "type": "decoration",
+     "id": "book_stack"
+    }
+   ],
+   "resident": "quill",
+   "reaction_key": "dialog.quill.shelves"
+  },
+  {
+   "id": "shop_window_project",
+   "page_id": "lantern_books",
+   "title_key": "project.window.title",
+   "desc_key": "project.window.desc",
+   "node": "window",
+   "requirements": [
+    {
+     "item_id": "folded_note",
+     "amount": 2
+    },
+    {
+     "item_id": "paste_pot",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "shop_shelves_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "resident": "quill",
+   "reaction_key": "dialog.quill.window"
+  },
+  {
+   "id": "shop_counter_project",
+   "page_id": "lantern_books",
+   "title_key": "project.counter.title",
+   "desc_key": "project.counter.desc",
+   "node": "counter",
+   "requirements": [
+    {
+     "item_id": "letter_opener",
+     "amount": 1
+    },
+    {
+     "item_id": "sketch_map",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "shop_window_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 20
+    },
+    {
+     "type": "decoration",
+     "id": "paper_lantern"
+    }
+   ],
+   "resident": "marmalade",
+   "reaction_key": "dialog.marmalade.counter"
+  },
+  {
+   "id": "shop_nook_project",
+   "page_id": "lantern_books",
+   "title_key": "project.nook.title",
+   "desc_key": "project.nook.desc",
+   "node": "nook",
+   "requirements": [
+    {
+     "item_id": "small_stool",
+     "amount": 1
+    },
+    {
+     "item_id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "item_id": "folded_note",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "shop_counter_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 25
+    },
+    {
+     "type": "keepsake",
+     "id": "bookshop_keepsake"
+    }
+   ],
+   "resident": "marmalade",
+   "reaction_key": "dialog.marmalade.nook"
   }
  ]
 }

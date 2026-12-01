@@ -8,6 +8,7 @@ var owned_decorations: Dictionary = {}   # deco_id -> true
 var placed: Dictionary = {}          # slot_id -> deco_id
 var keepsakes: Dictionary = {}       # keepsake id -> true
 var resident_flags: Dictionary = {}  # flag -> true (seen dialogs)
+var current_place := "quiet_garden"
 var letters_read: Dictionary = {}      # letter id -> true
 var visitors_done: Dictionary = {}     # visitor id -> true
 var talk_count: Dictionary = {}        # resident id -> times talked (rotates chatter)
@@ -63,6 +64,21 @@ func project_state(pid: String) -> String:
 		if not completed.has(pre):
 			return "locked"
 	return "available"
+
+## A place is open when the project it waits for is restored (the first place waits for nothing).
+func place_open(page_id: String) -> bool:
+	var pg: Dictionary = content.pages.get(page_id, {})
+	if not pg.get("available", false):
+		return false
+	var a: String = pg.get("unlock_after", "")
+	return a == "" or completed.has(a)
+
+func open_places() -> Array:
+	var out := []
+	for id in content.page_order:
+		if place_open(id):
+			out.append(id)
+	return out
 
 func is_page_complete(page_id: String) -> bool:
 	for pid in content.pages[page_id].get("projects", []):
@@ -140,7 +156,7 @@ func remove_decoration(slot_id: String) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"completed": completed.keys(), "owned_decorations": owned_decorations.keys(), "placed": placed.duplicate(),
-		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "letters_read": letters_read.keys(), "visitors_done": visitors_done.keys(), "talk_count": talk_count.duplicate(), "names": names.duplicate(),
+		"keepsakes": keepsakes.keys(), "resident_flags": resident_flags.keys(), "garden_name": garden_name, "current_place": current_place, "letters_read": letters_read.keys(), "visitors_done": visitors_done.keys(), "talk_count": talk_count.duplicate(), "names": names.duplicate(),
 		"free_placed": _free_to_dict()}
 
 func _free_to_dict() -> Dictionary:
@@ -176,6 +192,9 @@ func from_dict(d: Dictionary) -> void:
 		var a: Array = d.free_placed[k]
 		if a.size() == 2 and owned_decorations.has(str(k)):
 			free_placed[str(k)] = Vector2(float(a[0]), float(a[1]))
+	current_place = str(d.get("current_place", "quiet_garden"))
+	if not place_open(current_place):
+		current_place = "quiet_garden"
 	letters_read = {}
 	for k in d.get("letters_read", []):
 		letters_read[str(k)] = true

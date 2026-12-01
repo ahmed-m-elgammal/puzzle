@@ -108,6 +108,9 @@ TOOLS = [  # id, tool item, n, wanted min moves range, rewards
     ("tool_04", "garden_gloves", 3, (14, 18), [{"type": "item", "id": "garden_gloves", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 12}]),
     ("tool_05", "clay_pot", 3, (18, 22), [{"type": "item", "id": "plank_stack", "amount": 2}, {"type": "ink", "amount": 15}]),
     ("tool_06", "rake", 3, (22, 26), [{"type": "item", "id": "rake", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 2}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 15}]),
+    ("tool_07", "feather_duster", 3, (6, 10), [{"type": "item", "id": "feather_duster", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 1}, {"type": "ink", "amount": 10}]),
+    ("tool_08", "paste_pot", 3, (10, 14), [{"type": "item", "id": "paste_pot", "amount": 1}, {"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 10}]),
+    ("tool_09", "letter_opener", 3, (14, 18), [{"type": "item", "id": "letter_opener", "amount": 1}, {"type": "item", "id": "sketch_map", "amount": 1}, {"type": "ink", "amount": 12}]),
 ]
 
 def make_tools():
@@ -125,6 +128,8 @@ def make_tools():
                 out.append({"id": tid, "type": "tool_repair", "difficulty": 1 + i // 2, "tool": tool, "cols": n, "rows": n,
                             "state": list(st), "min_moves": m, "rewards": rw,
                             "hint_key": "hint.tool_first" if i == 0 else "hint.tool_plain"})
+                if i >= 6:
+                    out[-1]["place"] = "lantern_books"   # standalone: dealt as soon as that place opens
                 break
     return out
 

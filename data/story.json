@@ -69,6 +69,27 @@
    "after_visitor": "sage",
    "title_key": "letter.sage.title",
    "body_key": "letter.sage.body"
+  },
+  {
+   "id": "l_atlas",
+   "from": "pip",
+   "after": "garden_bench_project",
+   "title_key": "letter.atlas.title",
+   "body_key": "letter.atlas.body"
+  },
+  {
+   "id": "l_quill",
+   "from": "quill",
+   "after": "shop_shelves_project",
+   "title_key": "letter.quill.title",
+   "body_key": "letter.quill.body"
+  },
+  {
+   "id": "l_marmalade",
+   "from": "marmalade",
+   "after": "shop_nook_project",
+   "title_key": "letter.marmalade.title",
+   "body_key": "letter.marmalade.body"
   }
  ],
  "visitors": [
@@ -216,6 +237,26 @@
    "resident": "bramble",
    "needs": 6,
    "key": "talk.bramble.4"
+  },
+  {
+   "resident": "quill",
+   "needs": 3,
+   "key": "talk.quill.1"
+  },
+  {
+   "resident": "quill",
+   "needs": 5,
+   "key": "talk.quill.2"
+  },
+  {
+   "resident": "marmalade",
+   "needs": 3,
+   "key": "talk.marmalade.1"
+  },
+  {
+   "resident": "marmalade",
+   "needs": 6,
+   "key": "talk.marmalade.2"
   }
  ]
 }

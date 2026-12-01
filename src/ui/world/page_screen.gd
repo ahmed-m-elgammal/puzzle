@@ -8,9 +8,29 @@ signal open_visitor(vid: String)
 signal play_requested
 signal previous_requested
 signal workbench_requested
+signal travel_requested
 signal rename_requested(kind: String, id: String)
 
-const PAGE := "quiet_garden"
+var place := "quiet_garden"
+var PAGE: String:
+	get: return place
+
+func _is_garden() -> bool:
+	return place == "quiet_garden"
+func _nodes() -> Dictionary:
+	return PageArt.NODES if _is_garden() else BookshopArt.NODES
+func _label_at() -> Dictionary:
+	return PageArt.LABEL_AT if _is_garden() else BookshopArt.LABEL_AT
+func _res_pos() -> Dictionary:
+	return PageArt.RESIDENT_POS if _is_garden() else BookshopArt.RESIDENT_POS
+func _gate() -> Rect2:
+	return PageArt.GATE if _is_garden() else BookshopArt.GATE
+func _gate_label() -> Vector2:
+	return PageArt.GATE_LABEL if _is_garden() else BookshopArt.GATE_LABEL
+func _place_projects() -> Array:
+	return Game.content.pages[place].projects
+func _title() -> String:
+	return Game.garden_title() if _is_garden() else Loc.t(Game.content.pages[place].name_key)
 var reveal: Dictionary = {}
 var t := 0.0
 var deco_mode := false
@@ -49,13 +69,17 @@ class Scene extends Control:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
 			for pid in screen.label_rects:
 				if (screen.label_rects[pid] as Rect2).has_point(e.position) and not screen.deco_mode:
-					screen.open_project.emit(pid)
+					if pid == "__gate":
+						screen.travel_requested.emit()
+					else:
+						screen.open_project.emit(pid)
 					return
 			screen._tap(to_base(e.position))
 		elif e is InputEventMouseMotion:
 			screen._hover(to_base(e.position))
 
 func _ready() -> void:
+	place = Game.world.current_place
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for pid in Game.content.project_order:
 		reveal[Game.content.projects[pid].node] = 1.0 if Game.world.completed.has(pid) else 0.0
@@ -70,10 +94,10 @@ func _ready() -> void:
 	var card := DPanel.new("card", 18)
 	card.position = Vector2(24, 20)
 	var b := card.body()
-	title_label = UI.label(Game.garden_title(), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	title_label = UI.label(_title(), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	title_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	title_label.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and _is_garden():
 			rename_requested.emit("garden", ""))
 	b.add_child(title_label)
 	progress_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
@@ -127,9 +151,9 @@ func refresh() -> void:
 	progress_label.text = Loc.t("page.progress", {"done": done, "total": total})
 	play_btn.text = Loc.t("page.next_puzzle")
 	prev_btn.visible = not Game.dealer.history.is_empty() and not deco_mode
-	title_label.text = Game.garden_title()
+	title_label.text = _title()
 	share_btn.visible = not deco_mode
-	deco_btn.visible = not Game.world.owned_decorations.is_empty()
+	deco_btn.visible = not Game.world.owned_decorations.is_empty() and _is_garden()
 	deco_btn.text = Loc.t("page.done") if deco_mode else Loc.t("page.decorate")
 	_rebuild_deco_bar()
 	if not deco_mode:
@@ -179,21 +203,27 @@ func _node_state_badge(pid: String) -> String:
 	return "ready" if Game.world.can_deliver(pid, Game.owned) else "open"
 
 func _draw_world(ci: CanvasItem) -> void:
-	PageArt.draw_scene(ci, reveal, t, UI.reduced_motion())
+	if _is_garden():
+		PageArt.draw_scene(ci, reveal, t, UI.reduced_motion())
+	else:
+		BookshopArt.draw_scene(ci, reveal, t, UI.reduced_motion())
 	var f := get_theme_default_font()
 	# residents
-	for rid in Game.content.residents:
+	for rid in Game.content.pages[place].get("residents", []):
 		var happy := false
 		for pid in Game.content.residents[rid].reacts_to:
 			if Game.world.completed.has(pid):
 				happy = true
-		PageArt.draw_resident(ci, rid, PageArt.RESIDENT_POS[rid], t, UI.reduced_motion(), happy or rid == "pip")
+		if _is_garden():
+			PageArt.draw_resident(ci, rid, PageArt.RESIDENT_POS[rid], t, UI.reduced_motion(), happy or rid == "pip")
+		else:
+			BookshopArt.draw_resident(ci, rid, BookshopArt.RESIDENT_POS[rid], t, UI.reduced_motion(), happy)
 	# a visitor waiting for something (no deadline)
-	var vis := Story.active_visitor(Game.content, Game.world)
+	var vis := Story.active_visitor(Game.content, Game.world) if _is_garden() else {}
 	if not vis.is_empty():
 		PageArt.draw_visitor(ci, vis, PageArt.VISITOR_POS, t, UI.reduced_motion())
 	# decoration slots
-	for z in Game.content.zones.values():
+	for z in (Game.content.zones.values() if _is_garden() else []):
 		for s in z.slots:
 			var p := Vector2(s.pos[0] * PageArt.BASE.x, s.pos[1] * PageArt.BASE.y)
 			var did: String = Game.world.placed.get(s.id, "")
@@ -210,7 +240,7 @@ func _draw_world(ci: CanvasItem) -> void:
 				if deco_mode and sel_deco == did:
 					Doodle.stroke(ci, Doodle.ellipse_pts(p, 80, 80, 18), true, Doodle.col("rose"), 6.0, 3.0)
 	# decorations placed anywhere on the ground, back to front
-	var order := Game.world.free_placed.keys()
+	var order := Game.world.free_placed.keys() if _is_garden() else []
 	order.sort_custom(func(a, b): return Game.world.free_placed[a].y < Game.world.free_placed[b].y)
 	for did in order:
 		var fp: Vector2 = Game.world.free_placed[did] * PageArt.BASE
@@ -227,9 +257,9 @@ func _draw_world(ci: CanvasItem) -> void:
 	Lighting.draw_overlay(ci, Lighting.current(Lighting.mode_setting()), t, UI.reduced_motion())
 	# node badges
 	if not deco_mode:
-		for pid in Game.content.project_order:
+		for pid in _place_projects():
 			var node: String = Game.content.projects[pid].node
-			var r: Rect2 = PageArt.NODES[node]
+			var r: Rect2 = _nodes()[node]
 			var c := r.get_center() + Vector2(0, -r.size.y * 0.25)
 			var b := _node_state_badge(pid)
 			var bob := 0.0 if UI.reduced_motion() else sin(t * 4.0) * 6.0
@@ -252,7 +282,7 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 	label_rects.clear()
 	if capture:
 		var cf := get_theme_default_font()
-		var cap := "%s  -  %s" % [Game.garden_title(), Loc.t("game.title")]
+		var cap := "%s  -  %s" % [_title(), Loc.t("game.title")]
 		var cr := Rect2(Vector2(size.x / 2.0 - 360.0, size.y - 120.0), Vector2(720, 84))
 		Doodle.shape(ci, Doodle.round_rect_pts(cr, 18), "card", 4.0, 4.0)
 		ci.draw_string(cf, cr.position + Vector2(0, 56), cap, HORIZONTAL_ALIGNMENT_CENTER, cr.size.x, 42, Doodle.col("ink"))
@@ -260,10 +290,11 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 	if deco_mode:
 		return
 	var f := get_theme_default_font()
-	for pid in Game.content.project_order:
+	_gate_card(ci, f, off, k)
+	for pid in _place_projects():
 		var proj: Dictionary = Game.content.projects[pid]
-		var r: Rect2 = PageArt.NODES[proj.node]
-		var anchor := off + (PageArt.LABEL_AT[proj.node] as Vector2) * k
+		var r: Rect2 = _nodes()[proj.node]
+		var anchor := off + (_label_at()[proj.node] as Vector2) * k
 		var st := Game.world.project_state(pid)
 		var title := Loc.t(proj.title_key)
 		var sub := ""
@@ -294,6 +325,22 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 		ci.draw_string(f, rect.position + Vector2(0, 38), title, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Doodle.col("ink"))
 		ci.draw_string(f, rect.position + Vector2(0, 74), sub, HORIZONTAL_ALIGNMENT_CENTER, w, fs - 6, Doodle.col("ink" if st != "locked" else "pencil"))
 		label_rects[pid] = rect
+
+## A small name card under the gate / door so it reads as something to tap.
+func _gate_card(ci: CanvasItem, f: Font, off: Vector2, k: float) -> void:
+	var title := Loc.t("page.gate") if _is_garden() else Loc.t("page.door")
+	var sub := Loc.t("page.gate_sub")
+	var fs := 30
+	var w := minf(maxf(f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 6).x) + 40.0, size.x * 0.4)
+	var anchor := off + _gate_label() * k
+	var rect := Rect2(anchor - Vector2(w / 2.0, 0), Vector2(w, 92))
+	rect.position.x = clampf(rect.position.x, 8.0, size.x - w - 8.0)
+	rect.position.y = minf(rect.position.y, size.y - 190.0)
+	Doodle.fill(ci, Doodle.round_rect_pts(Rect2(rect.position + Vector2(0, 6), rect.size), 16), Doodle.col("ink", 0.14), 3.0)
+	Doodle.shape(ci, Doodle.round_rect_pts(rect, 16), "card", 4.0, 3.5)
+	ci.draw_string(f, rect.position + Vector2(0, 38), title, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Doodle.col("ink"))
+	ci.draw_string(f, rect.position + Vector2(0, 74), sub, HORIZONTAL_ALIGNMENT_CENTER, w, fs - 6, Doodle.col("pencil"))
+	label_rects["__gate"] = rect
 
 func _hover(p: Vector2) -> void:
 	if not deco_mode:
@@ -364,17 +411,20 @@ func _tap(p: Vector2) -> void:
 			Sfx.play("invalid")
 			msg.text = Loc.t("reject.deco_" + res.reason)
 		return
-	var vis := Story.active_visitor(Game.content, Game.world)
+	if _gate().grow(20).has_point(p):
+		travel_requested.emit()
+		return
+	var vis := Story.active_visitor(Game.content, Game.world) if _is_garden() else {}
 	if not vis.is_empty() and PageArt.VISITOR_POS.distance_to(p) < 100.0:
 		open_visitor.emit(vis.id)
 		return
-	for rid in PageArt.RESIDENT_POS:
-		if PageArt.RESIDENT_POS[rid].distance_to(p) < 80.0:
+	for rid in _res_pos():
+		if _res_pos()[rid].distance_to(p) < 80.0:
 			open_resident.emit(rid)
 			return
-	for pid in Game.content.project_order:
+	for pid in _place_projects():
 		var node: String = Game.content.projects[pid].node
-		if (PageArt.NODES[node] as Rect2).has_point(p):
+		if (_nodes()[node] as Rect2).has_point(p):
 			open_project.emit(pid)
 			return
 

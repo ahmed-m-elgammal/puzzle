@@ -167,5 +167,20 @@ func validate() -> Array:
 		for pid in pages[pgid].get("projects", []):
 			if not projects.has(pid):
 				errs.append("page %s references missing project %s" % [pgid, pid])
+	for pgid in pages:
+		var pgd: Dictionary = pages[pgid]
+		var ua: String = pgd.get("unlock_after", "")
+		if ua != "" and not projects.has(ua):
+			errs.append("page %s unlocks after missing project %s" % [pgid, ua])
+		for rid in pgd.get("residents", []):
+			if not residents.has(rid):
+				errs.append("page %s has missing resident %s" % [pgid, rid])
+		for pid in pgd.get("projects", []):
+			if projects.has(pid) and projects[pid].page_id != pgid:
+				errs.append("project %s is listed on %s but says %s" % [pid, pgid, projects[pid].page_id])
+	for jid in jobs:
+		var jp: String = jobs[jid].get("place", "")
+		if jp != "" and not pages.has(jp):
+			errs.append("job %s is for missing place %s" % [jid, jp])
 	errs.append_array(Story.validate(self))
 	return errs

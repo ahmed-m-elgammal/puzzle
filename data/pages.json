@@ -13,7 +13,30 @@
     "herb_patch_project",
     "hedge_project"
    ],
-   "keepsake": "garden_keepsake"
+   "keepsake": "garden_keepsake",
+   "scene": "garden",
+   "residents": [
+    "wren",
+    "bramble",
+    "pip"
+   ]
+  },
+  {
+   "id": "lantern_books",
+   "name_key": "page.lantern_books",
+   "available": true,
+   "scene": "bookshop",
+   "unlock_after": "garden_bench_project",
+   "residents": [
+    "quill",
+    "marmalade"
+   ],
+   "projects": [
+    "shop_shelves_project",
+    "shop_window_project",
+    "shop_counter_project",
+    "shop_nook_project"
+   ]
   },
   {
    "id": "buttonbrook_market",

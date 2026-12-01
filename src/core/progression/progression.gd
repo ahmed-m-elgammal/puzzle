@@ -60,14 +60,22 @@ func from_dict(d: Dictionary) -> void:
 
 ## Garden jobs unlock in order within their type.
 func job_unlocked(job_id: String) -> bool:
+	if content.jobs[job_id].get("place", "") != "":
+		return true          # place jobs do not wait in the garden's queue
 	var t: String = content.jobs[job_id].type
 	var order: Array = content.job_order.get(t, [])
 	var i := order.find(job_id)
 	return i == 0 or (i > 0 and is_done(order[i - 1]))
 
-func next_job(type: String) -> String:
+## `places`: ids of open places. Jobs made for an open place come first (the place needs their tools);
+## jobs for places that are still closed are never dealt.
+func next_job(type: String, places: Array = []) -> String:
 	for id in content.job_order.get(type, []):
-		if not is_done(id):
+		var pl: String = content.jobs[id].get("place", "")
+		if pl != "" and places.has(pl) and not is_done(id):
+			return id
+	for id in content.job_order.get(type, []):
+		if content.jobs[id].get("place", "") == "" and not is_done(id):
 			return id
 	return ""
 

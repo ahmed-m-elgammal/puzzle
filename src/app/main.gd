@@ -127,6 +127,7 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			s.open_project.connect(open_project)
 			s.open_resident.connect(open_resident)
 			s.open_visitor.connect(open_visitor)
+			s.travel_requested.connect(open_map)
 			s.play_requested.connect(_play_next)
 			s.previous_requested.connect(_play_previous)
 			s.workbench_requested.connect(func(): go("workbench"))
@@ -353,7 +354,22 @@ func open_project(pid: String) -> void:
 	m = _modal(p)
 	close.pressed.connect(func(): _close(m))
 
+## The hand-drawn map: pick a place to travel to. Full screen, over everything.
+func open_map() -> void:
+	var m := MapScreen.new()
+	overlay.add_child(m)
+	m.closed.connect(func(): m.queue_free())
+	m.chosen.connect(func(id: String):
+		m.queue_free()
+		if id != Game.world.current_place:
+			Game.world.current_place = id
+			Game.track("place_visited", {"place_id": id})
+			Game.save_now()
+			go("page")
+			show_toast("toast.arrived", {"name": Game.garden_title() if id == "quiet_garden" else Loc.t(Game.content.pages[id].name_key)}))
+
 func deliver(pid: String) -> void:
+	Game.world.current_place = Game.content.projects[pid].page_id
 	var res := Game.deliver(pid)
 	if not res.ok:
 		show_toast("reject.order_" + res.reason)
@@ -366,10 +382,16 @@ func deliver(pid: String) -> void:
 	for g in res.granted:
 		if g.type == "decoration":
 			show_toast("toast.deco_unlocked", {"name": Loc.t(Game.content.decorations[g.id].name_key)})
-	var pg := "quiet_garden"
-	if Game.world.is_page_complete(pg):
+	var pg: String = proj.page_id
+	for other in Game.content.page_order:
+		if Game.content.pages[other].get("unlock_after", "") == pid and Game.world.place_open(other):
+			show_toast("toast.place_open", {"name": Loc.t(Game.content.pages[other].name_key)})
+	if Game.world.is_page_complete(pg) and pg == "quiet_garden":
 		Game.track("page_completed", {"page_id": pg})
 		_page_complete()
+	elif Game.world.is_page_complete(pg):
+		Game.track("page_completed", {"page_id": pg})
+		show_toast("toast.place_done", {"name": Loc.t(Game.content.pages[pg].name_key)})
 	elif pid == "garden_path_project":
 		say("tut.next_puzzle")
 	await _show_new_letter()

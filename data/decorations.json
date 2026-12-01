@@ -72,6 +72,18 @@
    "name_key": "deco.picture_frame",
    "shape": "frame",
    "color": "wood"
+  },
+  {
+   "id": "book_stack",
+   "name_key": "deco.book_stack",
+   "shape": "book",
+   "color": "sky"
+  },
+  {
+   "id": "paper_lantern",
+   "name_key": "deco.paper_lantern",
+   "shape": "lantern",
+   "color": "rose"
   }
  ]
 }

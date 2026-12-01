@@ -13,6 +13,8 @@ const NODES := {
 	"hedge": Rect2(40, 160, 420, 250),
 }
 const LABEL_AT := {"path": Vector2(830, 790), "greenhouse": Vector2(1280, 690), "bench": Vector2(330, 790), "bed": Vector2(750, 480), "herbs": Vector2(1230, 985), "hedge": Vector2(250, 420)}
+const GATE := Rect2(1530, 330, 190, 280)      # gate in the right-hand fence: leads to the map
+const GATE_LABEL := Vector2(1625, 640)
 const VISITOR_POS := Vector2(1600, 800)
 const RESIDENT_POS := {"wren": Vector2(520, 220), "bramble": Vector2(930, 560), "pip": Vector2(300, 880)}
 
@@ -76,11 +78,11 @@ static func draw_scene(ci: CanvasItem, reveal: Dictionary, t: float, reduced: bo
 		var y := 620.0 + i * 80.0
 		Doodle.line(ci, Vector2(20 + i * 18, y), Vector2(BASE.x - 20 - i * 18, y + 6), Doodle.col("leaf_dark", 0.25), 4.0 + i, float(i) * 3.1)
 	# trees
-	for tp in [[Vector2(140, 330), 1.0], [Vector2(1640, 340), 0.9]]:
+	for tp in [[Vector2(140, 330), 1.0]]:
 		var tb: Vector2 = tp[0] + Vector2(0, 205.0 * tp[1])
 		Doodle.fill(ci, Doodle.ellipse_pts(tb + L.shadow * 1.1 * tp[1], 120.0 * tp[1] + absf(L.shadow.x) * 0.5, 22.0, 16), Color(0.1, 0.12, 0.2, L.shadow_a * 1.4), 7.0)
 	_tree(ci, Vector2(140, 330), 1.0)
-	_tree(ci, Vector2(1640, 340), 0.9)
+	draw_gate(ci, t, reduced)
 	# grass tufts and little flowers (more of them as the garden wakes up)
 	for i in 46:
 		var gx := 40.0 + _rnd(i * 1.7) * 1640.0
@@ -291,3 +293,28 @@ static func draw_visitor(ci: CanvasItem, v: Dictionary, c: Vector2, t: float, re
 		ItemArt.draw(ci, it.shape, it.get("color", "wood"), bp + Vector2(42, 33), 52.0, 8.0)
 	else:
 		ci.draw_string(ThemeDB.fallback_font, bp + Vector2(0, 46), "?", HORIZONTAL_ALIGNMENT_CENTER, 84, 44, Doodle.col("ink"))
+
+
+## The gate in the right-hand fence. Ajar with a lit lantern once another place is open, shut and quiet before that.
+static func draw_gate(ci: CanvasItem, t: float, reduced: bool) -> void:
+	var r := GATE
+	var ajar := Game.world.open_places().size() > 1
+	# the fence posts either side are covered by two taller gate posts and an arch
+	Doodle.fill(ci, Doodle.ellipse_pts(r.get_center() + Vector2(0, r.size.y * 0.5 + 6), 110, 20, 14), Doodle.col("ink", 0.16), 31.0)
+	if ajar:
+		# a little path leading out
+		Doodle.shape(ci, _P([[r.position.x + 40, r.end.y], [r.position.x + 70, r.position.y + 90], [r.end.x - 70, r.position.y + 90], [r.end.x - 20, r.end.y + 40]]), "paper_dark", 32.0, 3.5)
+	Doodle.shape(ci, Doodle.rect_pts(Rect2(r.position.x, r.position.y + 40, 36, r.size.y - 40)), "wood", 33.0, 4.0)
+	Doodle.shape(ci, Doodle.rect_pts(Rect2(r.end.x - 36, r.position.y + 40, 36, r.size.y - 40)), "wood", 34.0, 4.0)
+	Doodle.shape(ci, _P([[r.position.x - 6, r.position.y + 60], [r.position.x + 30, r.position.y + 6], [r.get_center().x, r.position.y - 16], [r.end.x - 30, r.position.y + 6], [r.end.x + 6, r.position.y + 60], [r.end.x - 36, r.position.y + 64], [r.get_center().x, r.position.y + 28], [r.position.x + 36, r.position.y + 64]]), "wood", 35.0, 4.0)
+	if ajar:
+		Doodle.shape(ci, _P([[r.position.x + 36, r.position.y + 70], [r.position.x + 78, r.position.y + 84], [r.position.x + 78, r.end.y - 6], [r.position.x + 36, r.end.y]]), "wood", 36.0, 3.5)
+		Doodle.fill(ci, _P([[r.position.x + 78, r.position.y + 84], [r.end.x - 36, r.position.y + 70], [r.end.x - 36, r.end.y], [r.position.x + 78, r.end.y - 6]]), Doodle.col("sun", 0.35), 37.0)
+		var glow := 1.0 if reduced else 0.85 + 0.15 * sin(t * 3.0)
+		ItemArt.draw(ci, "lantern", "sun", Vector2(r.get_center().x, r.position.y + 60), 64.0 * glow, 38.0)
+	else:
+		Doodle.shape(ci, Doodle.rect_pts(Rect2(r.position.x + 36, r.position.y + 70, r.size.x - 72, r.size.y - 70)), "wood", 36.0, 3.5)
+		for i in 3:
+			var x := r.position.x + 36 + (i + 1) * (r.size.x - 72) / 4.0
+			Doodle.line(ci, Vector2(x, r.position.y + 72), Vector2(x, r.end.y - 2), Doodle.col("ink", 0.7), 3.0, float(i))
+		Doodle.circle(ci, Vector2(r.end.x - 56, r.position.y + 170), 8, "sun", 39.0, 3.0)

@@ -94,6 +94,37 @@ func _initialize() -> void:
 		await shot("c5_done", 70)
 		quit()
 		return
+	if which == "place":
+		Game.settings["time_of_day"] = "day"
+		Game.world.completed.clear()
+		Game.world.current_place = "quiet_garden"
+		main.go("page")
+		await shot("p0_garden_closed_gate", 20)
+		main.open_map()
+		await shot("p0_map_locked", 20)
+		for ov in main.overlay.get_children():
+			if ov.has_signal("chosen"): ov.queue_free()
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project"]: Game.world.completed[pid] = true
+		main.go("page")
+		await shot("p1_garden_gate_open", 20)
+		main.open_map()
+		await shot("p2_map", 20)
+		for ov in main.overlay.get_children():
+			if ov.has_signal("chosen"): ov.chosen.emit("lantern_books")
+		await shot("p3_shop_new", 30)
+		Game.world.completed["shop_shelves_project"] = true
+		Game.world.completed["shop_window_project"] = true
+		main.go("page")
+		await shot("p4_shop_half", 20)
+		Game.world.completed["shop_counter_project"] = true
+		Game.world.completed["shop_nook_project"] = true
+		main.go("page")
+		await shot("p5_shop_done", 20)
+		Game.settings["time_of_day"] = "night"
+		main.go("page")
+		await shot("p6_shop_night", 20)
+		quit()
+		return
 	if which == "story":
 		for pid in ["garden_path_project", "garden_bench_project", "flower_bed_project"]: Game.world.completed[pid] = true
 		Game.world.letters_read["l_welcome"] = true

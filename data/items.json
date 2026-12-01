@@ -371,6 +371,42 @@
    "kind": "merge",
    "merge_chain_id": "paper",
    "merge_tier": 4
+  },
+  {
+   "id": "feather_duster",
+   "name_key": "item.feather_duster.name",
+   "shape": "duster",
+   "color": "rose",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:bookshop"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "paste_pot",
+   "name_key": "item.paste_pot.name",
+   "shape": "pot",
+   "color": "sun",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:bookshop"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "letter_opener",
+   "name_key": "item.letter_opener.name",
+   "shape": "blade",
+   "color": "sky",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:bookshop"
+   ],
+   "kind": "sortable"
   }
  ]
 }
