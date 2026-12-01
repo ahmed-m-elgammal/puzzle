@@ -7060,6 +7060,361 @@
     }
    ],
    "hint_key": "hint.word_plain"
+  },
+  {
+   "id": "word_07",
+   "type": "word_garden",
+   "difficulty": 4,
+   "sets": {
+    "en": {
+     "letters": [
+      "W",
+      "A",
+      "T",
+      "E",
+      "R"
+     ],
+     "targets": [
+      "WATER",
+      "WEAR",
+      "TEAR",
+      "RATE"
+     ],
+     "extras": [
+      "WAR",
+      "EAR",
+      "TAR",
+      "RAW",
+      "ARE",
+      "ERA",
+      "ART",
+      "AWE",
+      "WET"
+     ]
+    },
+    "ar": {
+     "letters": [
+      "\u0645",
+      "\u062f",
+      "\u064a",
+      "\u0646",
+      "\u0629"
+     ],
+     "targets": [
+      "\u0645\u062f\u064a\u0646\u0629",
+      "\u0645\u062f\u064a\u0646",
+      "\u062f\u064a\u0646"
+     ],
+     "extras": []
+    }
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.word_plain"
+  },
+  {
+   "id": "word_08",
+   "type": "word_garden",
+   "difficulty": 4,
+   "sets": {
+    "en": {
+     "letters": [
+      "E",
+      "A",
+      "R",
+      "T",
+      "H"
+     ],
+     "targets": [
+      "EARTH",
+      "HEART",
+      "HEAR",
+      "HATE"
+     ],
+     "extras": [
+      "EAR",
+      "ART",
+      "RAT",
+      "TAR",
+      "HAT",
+      "HER",
+      "THE",
+      "TEA",
+      "EAT",
+      "ATE",
+      "ERA",
+      "ARE"
+     ]
+    },
+    "ar": {
+     "letters": [
+      "\u0645",
+      "\u0643",
+      "\u062a",
+      "\u0628",
+      "\u0629"
+     ],
+     "targets": [
+      "\u0645\u0643\u062a\u0628\u0629",
+      "\u0645\u0643\u062a\u0628",
+      "\u0643\u062a\u0628"
+     ],
+     "extras": []
+    }
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.word_plain"
+  },
+  {
+   "id": "word_09",
+   "type": "word_garden",
+   "difficulty": 5,
+   "sets": {
+    "en": {
+     "letters": [
+      "B",
+      "L",
+      "O",
+      "O",
+      "M"
+     ],
+     "targets": [
+      "BLOOM",
+      "BOOM",
+      "LOOM"
+     ],
+     "extras": [
+      "MOB",
+      "LOB",
+      "BOO",
+      "MOO"
+     ]
+    },
+    "ar": {
+     "letters": [
+      "\u0634",
+      "\u0645",
+      "\u0633",
+      "\u064a",
+      "\u0629"
+     ],
+     "targets": [
+      "\u0634\u0645\u0633\u064a\u0629",
+      "\u0634\u0645\u0633"
+     ],
+     "extras": []
+    }
+   },
+   "min_moves": 3,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.word_plain"
+  },
+  {
+   "id": "word_10",
+   "type": "word_garden",
+   "difficulty": 5,
+   "sets": {
+    "en": {
+     "letters": [
+      "S",
+      "T",
+      "O",
+      "N",
+      "E"
+     ],
+     "targets": [
+      "STONE",
+      "NOTES",
+      "TONES",
+      "TONE"
+     ],
+     "extras": [
+      "NOTE",
+      "TON",
+      "SON",
+      "SET",
+      "NET",
+      "TEN",
+      "ONE",
+      "TOE",
+      "NOSE"
+     ]
+    },
+    "ar": {
+     "letters": [
+      "\u062a",
+      "\u0641",
+      "\u0627",
+      "\u062d",
+      "\u0629"
+     ],
+     "targets": [
+      "\u062a\u0641\u0627\u062d\u0629",
+      "\u062a\u0641\u0627\u062d"
+     ],
+     "extras": []
+    }
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.word_plain"
+  },
+  {
+   "id": "word_11",
+   "type": "word_garden",
+   "difficulty": 6,
+   "sets": {
+    "en": {
+     "letters": [
+      "N",
+      "I",
+      "G",
+      "H",
+      "T"
+     ],
+     "targets": [
+      "NIGHT",
+      "THING",
+      "THIN",
+      "HINT"
+     ],
+     "extras": [
+      "TIN",
+      "HIT",
+      "NIT"
+     ]
+    },
+    "ar": {
+     "letters": [
+      "\u0641",
+      "\u0631",
+      "\u0627",
+      "\u0634",
+      "\u0629"
+     ],
+     "targets": [
+      "\u0641\u0631\u0627\u0634\u0629",
+      "\u0641\u0631\u0627\u0634"
+     ],
+     "extras": []
+    }
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 14
+    }
+   ],
+   "hint_key": "hint.word_plain"
+  },
+  {
+   "id": "word_12",
+   "type": "word_garden",
+   "difficulty": 6,
+   "sets": {
+    "en": {
+     "letters": [
+      "F",
+      "L",
+      "O",
+      "W",
+      "E",
+      "R"
+     ],
+     "targets": [
+      "FLOWER",
+      "LOWER",
+      "FOWL",
+      "WOLF"
+     ],
+     "extras": [
+      "FLOW",
+      "ROLE",
+      "LORE",
+      "WORE",
+      "FORE",
+      "OWL",
+      "ROW",
+      "LOW",
+      "FEW",
+      "ROE",
+      "ORE"
+     ]
+    },
+    "ar": {
+     "letters": [
+      "\u0648",
+      "\u0631",
+      "\u062f",
+      "\u0629"
+     ],
+     "targets": [
+      "\u0648\u0631\u062f\u0629",
+      "\u0648\u0631\u062f"
+     ],
+     "extras": []
+    }
+   },
+   "min_moves": 4,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.word_plain"
   }
  ],
  "merge_board": [

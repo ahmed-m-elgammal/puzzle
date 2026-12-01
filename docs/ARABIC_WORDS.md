@@ -9,5 +9,13 @@ Each row is a level. Please check that every word is common, correctly spelled a
 | 4 | ش ج ر ة | شجرة (tree), شجر (trees), جرة (jar) | |
 | 5 | ك ت ا ب | كتاب (book), كتب (books) | تاب (repented) |
 | 6 | ح د ي ق ة | حديقة (garden), قدح (cup) | حدة (sharpness) |
+| 7 | م د ي ن ة | مدينة (city), مدين (indebted), دين (religion) | |
+| 8 | م ك ت ب ة | مكتبة (library), مكتب (desk or office), كتب (books) | |
+| 9 | ش م س ي ة | شمسية (umbrella), شمس (sun) | |
+| 10 | ت ف ا ح ة | تفاحة (an apple), تفاح (apples) | |
+| 11 | ف ر ا ش ة | فراشة (butterfly), فراش (bed or bedding) | |
+| 12 | و ر د ة | وردة (a rose), ورد (roses) | |
 
-Unsure: هرة is correct but less common than قطة for cat; قدح is a cup but literary; حدة is rarely used. Easy to swap. Tiles show each letter on its own, so joining shapes appear only in the spelled word at the top.
+New levels 7 to 12 added on Ali's request for more Arabic words. Unsure: مدين (indebted) is correct but less common; فراش as bedding is everyday in some dialects, فراشة the butterfly is standard. Easy to swap. Tiles show each letter on its own, so joining shapes appear only in the spelled word at the top.
+
+Unsure: هرة is correct but less common than قطة for cat; قدح is a cup but literary; حدة is rarely used.

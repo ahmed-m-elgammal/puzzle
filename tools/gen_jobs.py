@@ -335,6 +335,12 @@ WORDS = [
   {"en": ("ROSE", ["ROSE", "SORE", "ORE", "ROE"], []), "ar": ("شجرة", ["شجرة", "شجر", "جرة"], [])},
   {"en": ("PLANT", ["PLANT", "PLAN", "ANT", "PAN", "TAP"], ["PAL", "LAP", "NAP", "PANT"]), "ar": ("كتاب", ["كتاب", "كتب"], ["تاب"])},
   {"en": ("GARDEN", ["GARDEN", "DANGER", "GEAR", "READ", "RAGE"], ["GANDER", "RANGED", "DEAR", "DARE", "NEAR", "EARN", "DARN", "RANG", "DRAG", "GRAND", "ANGER", "RANGE", "GRADE", "GRAN"]), "ar": ("حديقة", ["حديقة", "قدح"], ["حدة"])},
+  {"en": ("WATER", ["WATER", "WEAR", "TEAR", "RATE"], ["WAR", "EAR", "TAR", "RAW", "ARE", "ERA", "ART", "AWE", "WET"]), "ar": ("مدينة", ["مدينة", "مدين", "دين"], [])},
+  {"en": ("EARTH", ["EARTH", "HEART", "HEAR", "HATE"], ["EAR", "ART", "RAT", "TAR", "HAT", "HER", "THE", "TEA", "EAT", "ATE", "ERA", "ARE"]), "ar": ("مكتبة", ["مكتبة", "مكتب", "كتب"], [])},
+  {"en": ("BLOOM", ["BLOOM", "BOOM", "LOOM"], ["MOB", "LOB", "BOO", "MOO"]), "ar": ("شمسية", ["شمسية", "شمس"], [])},
+  {"en": ("STONE", ["STONE", "NOTES", "TONES", "TONE"], ["NOTE", "TON", "SON", "SET", "NET", "TEN", "ONE", "TOE", "NOSE"]), "ar": ("تفاحة", ["تفاحة", "تفاح"], [])},
+  {"en": ("NIGHT", ["NIGHT", "THING", "THIN", "HINT"], ["TIN", "HIT", "NIT"]), "ar": ("فراشة", ["فراشة", "فراش"], [])},
+  {"en": ("FLOWER", ["FLOWER", "LOWER", "FOWL", "WOLF"], ["FLOW", "ROLE", "LORE", "WORE", "FORE", "OWL", "ROW", "LOW", "FEW", "ROE", "ORE"]), "ar": ("وردة", ["وردة", "ورد"], [])},
 ]
 RWORD = [
     [{"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 8}],
@@ -343,6 +349,12 @@ RWORD = [
     [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 12}],
     [{"type": "item", "id": "sketch_map", "amount": 1}, {"type": "ink", "amount": 14}],
     [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 15}],
+    [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "seed_packet", "amount": 2}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "ink", "amount": 15}],
 ]
 def make_words():
     out = []
