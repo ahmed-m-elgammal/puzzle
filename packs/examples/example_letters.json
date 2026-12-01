@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "example_letters",
+  "version": 1,
+  "story": {
+    "letters": [
+      {"id": "l_ota_example", "from": "pip", "after": "garden_bench_project", "title_key": "letter.ota_example.title", "body_key": "letter.ota_example.body"}
+    ],
+    "talk": [
+      {"resident": "pip", "needs": 0, "key": "talk.pip.ota_example"}
+    ]
+  },
+  "i18n": {
+    "en": {
+      "letter.ota_example.title": "A note from the future",
+      "letter.ota_example.body": "This letter arrived in a content pack, with no app update.",
+      "talk.pip.ota_example": "Something new is growing in the garden."
+    },
+    "ar": {
+      "letter.ota_example.title": "رسالة من المستقبل",
+      "letter.ota_example.body": "وصلت هذه الرسالة في حزمة محتوى، من دون تحديث للتطبيق.",
+      "talk.pip.ota_example": "شيء جديد ينمو في الحديقة."
+    }
+  }
+}

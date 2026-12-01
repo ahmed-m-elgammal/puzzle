@@ -20,10 +20,14 @@ var tutorial: Dictionary = {}
 var puzzle_in_progress: Dictionary = {}
 var analytics_log: Array = []   # local only, never transmitted
 var save_notice := ""
+var pack_report: Dictionary = {}   # OTA packs applied/rejected at boot
 
 func boot(save_path: String = "") -> void:
-	content = Content.new()
-	content.load_all()
+	var built := ContentPack.build_content(PackService.read_cached_packs() if save_path == "" else [])
+	content = built.content
+	pack_report = {"applied": built.applied.map(func(p): return str(p.get("id", "?"))), "rejected": built.rejected}
+	for l in built.strings:
+		Loc.add_strings(l, built.strings[l])
 	Doodle.setup(content.theme)
 	Sfx.configure(content.audio_events)
 	if save_path != "":
@@ -34,6 +38,16 @@ func boot(save_path: String = "") -> void:
 	if not p.is_empty():
 		_apply_profile(p)
 	apply_settings()
+
+var pack_service: PackService
+
+## Background OTA check. Safe to call once after boot; failures leave built-in content untouched.
+func start_pack_check() -> void:
+	if pack_service != null:
+		return
+	pack_service = PackService.new()
+	add_child(pack_service)
+	pack_service.check_for_updates()
 
 func _build_services() -> void:
 	inventory = Inventory.new()

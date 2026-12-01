@@ -31,6 +31,14 @@ func _build_theme() -> void:
 	ui_theme.default_font = f
 	ui_theme.default_font_size = 32
 
+## Adds OTA strings. Never overrides a built-in key.
+func add_strings(l: String, extra: Dictionary) -> void:
+	if not tables.has(l):
+		return
+	for k in extra:
+		if not tables[l].has(k):
+			tables[l][k] = extra[k]
+
 func is_rtl() -> bool:
 	return locale == "ar"
 
