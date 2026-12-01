@@ -66,3 +66,15 @@ Friends-only view preferred where the platform allows it.
 
 ### Work estimate and tests
 Event layer plus in-game list with headless tests (counters, unlock rules, save round trip) can be done in one milestone. Adapters need a real device and store console setup, so they cannot be verified in the sandbox.
+
+## Adaptive systems: candidates (not started, waiting for Ali to pick)
+Status in the current build is stated for each. Nothing here is built until Ali chooses.
+1. Solver plus reverse-scramble generator. EXISTS for the sorting puzzle: `PuzzleSolver` (breadth-first, validates levels, finds minimum moves, drives hints) and `LevelGenerator` (builds from a solved state, checks with the solver, endless levels). Other puzzle types have their own verifiers (water, route, tool slide, planting, spot, chime, picture-by-numbers line solver) but no generators yet; adding generators for them is possible.
+2. Elo-style rating (player skill versus level difficulty): MISSING. Today difficulty is a hand-set number per level plus the frustration lean in the dealer.
+3. Bayesian knowledge tracing (per-skill mastery): MISSING.
+4. Adaptive hints with a frustration score, offered not forced: EXISTS (`Frustration`: score from rejects, undos, restarts and time; the Hint button glows at 0.5 and gives a more specific hint at 0.8; hints are never forced). The dealer also leans toward familiar types after a frustrating puzzle. Tuned by reasoning only, not by player data.
+5. Need-aware merge drops: EXISTS (`NeedDrops`: reward items lean toward what open commissions still lack, with a floor so drops stay varied).
+6. Bandit (choose the next puzzle type or reward by what keeps the player playing): MISSING. The dealer is a weighted random with rules, not a learning bandit.
+7. Utility AI for residents (what a resident says or does by mood and context): MISSING. Residents use fixed talk lines picked by story state.
+8. Adaptive touch tolerance: EXISTS for the sorting board (`TouchTolerance` grows the tap target after taps that hit nothing). Not yet on the other boards (the spot-finding hit radius is fixed and generous).
+9. Layered adaptive music: PARTLY. Music and ambience change with place and time of day and crossfade. There are no stems that add or remove layers by puzzle progress or frustration.
