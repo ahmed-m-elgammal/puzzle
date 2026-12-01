@@ -1,0 +1,165 @@
+extends Node
+## Game: wires the independent services together and owns the single player profile.
+## It holds no puzzle/merge/quest rules itself; those live in src/core.
+
+signal inventory_changed
+signal toast(key: String, args: Dictionary)
+signal settings_changed
+
+var content: Content
+var inventory := Inventory.new()
+var merge: MergeRuntime
+var world: WorldState
+var progression: Progression
+var rewards: RewardService
+var saver := SaveService.new()
+var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "locale": "en"}
+var tutorial: Dictionary = {}
+var puzzle_in_progress: Dictionary = {}
+var analytics_log: Array = []   # local only, never transmitted
+var save_notice := ""
+
+func boot(save_path: String = "") -> void:
+	content = Content.new()
+	content.load_all()
+	Doodle.setup(content.theme)
+	Sfx.configure(content.audio_events)
+	if save_path != "":
+		saver.path = save_path
+	_build_services()
+	var p := saver.read()
+	save_notice = saver.last_error
+	if not p.is_empty():
+		_apply_profile(p)
+	apply_settings()
+
+func _build_services() -> void:
+	inventory = Inventory.new()
+	merge = MergeRuntime.new().setup(content, inventory)
+	world = WorldState.new().setup(content)
+	progression = Progression.new().setup(content)
+	rewards = RewardService.new().setup(inventory, world)
+
+func new_game() -> void:
+	_build_services()
+	tutorial = {}
+	puzzle_in_progress = {}
+	save_now()
+
+func reset_progress() -> void:
+	saver.delete_all()
+	var keep := settings.duplicate()
+	new_game()
+	settings = keep
+	save_now()
+
+func profile() -> Dictionary:
+	return {"settings": settings, "tutorial": tutorial, "inventory": inventory.to_dict(), "merge": merge.to_dict(),
+		"world": world.to_dict(), "progress": progression.to_dict(), "puzzle_in_progress": puzzle_in_progress}
+
+func _apply_profile(p: Dictionary) -> void:
+	for k in p.get("settings", {}):
+		settings[k] = p.settings[k]
+	tutorial = p.get("tutorial", {})
+	inventory.from_dict(p.get("inventory", {}))
+	merge.from_dict(p.get("merge", {}))
+	world.from_dict(p.get("world", {}))
+	progression.from_dict(p.get("progress", {}))
+	puzzle_in_progress = p.get("puzzle_in_progress", {})
+
+func has_progress() -> bool:
+	return saver.has_save() and (not progression.levels.is_empty() or not tutorial.is_empty())
+
+func save_now() -> void:
+	if not saver.write(profile()):
+		toast.emit("toast.save_failed", {})
+		track("save_failed", {"error_category": saver.last_error, "save_version": SaveService.CURRENT_VERSION})
+
+func track(event: String, props: Dictionary = {}) -> void:
+	analytics_log.append({"event": event, "props": props})
+	if analytics_log.size() > 200:
+		analytics_log.pop_front()
+
+func apply_settings() -> void:
+	Sfx.sfx_on = settings.sfx
+	Loc.set_locale(settings.locale)
+	settings_changed.emit()
+
+func set_setting(key: String, value: Variant) -> void:
+	settings[key] = value
+	apply_settings()
+	save_now()
+
+func buzz(ms: int = 20) -> void:
+	if settings.haptics and OS.has_feature("mobile"):
+		Input.vibrate_handheld(ms)
+
+func flag(name: String) -> bool:
+	return tutorial.get(name, false)
+
+func set_flag(name: String) -> void:
+	if not tutorial.get(name, false):
+		tutorial[name] = true
+		track("tutorial_step_completed", {"step_id": name})
+		save_now()
+
+# --- item ownership across satchel + workbench board ---
+func owned(item_id: String) -> int:
+	return inventory.count(item_id) + merge.on_board(item_id)
+
+func consume(item_id: String, amount: int) -> bool:
+	var left := amount
+	var from_sat: int = min(inventory.count(item_id), left)
+	if from_sat > 0:
+		inventory.take(item_id, from_sat)
+		left -= from_sat
+	for i in merge.board.size():
+		if left > 0 and merge.board[i] == item_id:
+			merge.board[i] = ""
+			left -= 1
+	return left == 0
+
+# --- puzzle ---
+func make_runtime(level_id: String) -> PuzzleRuntime:
+	var lookup := func(id): return content.tags_of(id)
+	return PuzzleRuntime.new().setup(content.levels[level_id], lookup)
+
+func start_puzzle(level_id: String) -> PuzzleRuntime:
+	var rt := make_runtime(level_id)
+	if puzzle_in_progress.get("level_id", "") == level_id:
+		rt.load_snapshot(puzzle_in_progress.snapshot)
+	track("puzzle_started", {"level_id": level_id})
+	return rt
+
+func save_puzzle(level_id: String, rt: PuzzleRuntime) -> void:
+	if rt.completed or rt.moves == 0:
+		puzzle_in_progress = {}
+	else:
+		puzzle_in_progress = {"level_id": level_id, "snapshot": rt.snapshot()}
+	save_now()
+
+## Applies a finished puzzle exactly once. Returns {first_time, stamps, new_stamps, granted}.
+func finish_puzzle(level_id: String, rt: PuzzleRuntime) -> Dictionary:
+	var stamps := rt.stamps_for(rt.moves)
+	var rec := progression.record(level_id, rt.moves, stamps)
+	var granted := []
+	if rec.first_time:
+		granted = rewards.grant(content.levels[level_id].rewards)
+	if rec.new_stamps > 0:
+		inventory.stickers += rec.new_stamps
+		granted.append({"type": "stickers", "amount": rec.new_stamps})
+	puzzle_in_progress = {}
+	track("puzzle_completed", {"level_id": level_id, "moves": rt.moves, "stamps": stamps})
+	save_now()
+	inventory_changed.emit()
+	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
+
+# --- commissions ---
+func deliver(pid: String) -> Dictionary:
+	var res := world.deliver(pid, owned, consume)
+	if res.ok:
+		res["granted"] = rewards.grant(res.rewards)
+		track("commission_completed", {"project_id": pid, "page_id": content.projects[pid].page_id})
+		save_now()
+		inventory_changed.emit()
+	return res

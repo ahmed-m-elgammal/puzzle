@@ -1,0 +1,128 @@
+class_name PageArt
+extends RefCounted
+## Draws the Quiet Garden page in base coordinates 1720x1080. Each landmark has a pencil-sketch stage
+## and an inked, coloured stage; `reveal` (0..1) crossfades between them with an ink bloom.
+
+const BASE := Vector2(1720, 1080)
+const NODES := {
+	"path": Rect2(520, 640, 620, 400),
+	"greenhouse": Rect2(1000, 250, 560, 430),
+	"bench": Rect2(110, 520, 440, 300),
+}
+const RESIDENT_POS := {"wren": Vector2(470, 330), "bramble": Vector2(930, 560), "pip": Vector2(300, 880)}
+
+static func _P(arr: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for a in arr:
+		out.append(Vector2(a[0], a[1]))
+	return out
+
+static func draw_scene(ci: CanvasItem, reveal: Dictionary, t: float, reduced: bool) -> void:
+	Doodle.draw_paper(ci, Rect2(Vector2.ZERO, BASE))
+	# faint ruled lines
+	for i in 14:
+		Doodle.line(ci, Vector2(0, 80 + i * 80), Vector2(BASE.x, 80 + i * 80), Doodle.col("sky", 0.18), 2.0, float(i))
+	var done_count := 0
+	for k in reveal:
+		done_count += 1 if reveal[k] > 0.5 else 0
+	# sun and cloud
+	var sun_a := 0.35 + 0.65 * (float(done_count) / 3.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(1560, 130), 70, 70, 18), "sun", 3.0, 4.0, "ink", sun_a)
+	Doodle.shape(ci, _P([[200, 150], [250, 110], [320, 120], [360, 90], [430, 120], [470, 160], [380, 180], [270, 180]]), "card", 9.0, 4.0)
+	# ground
+	var ground := _P([[0, 520], [300, 470], [700, 500], [1100, 450], [1450, 490], [1720, 460], [1720, 1080], [0, 1080]])
+	Doodle.shape(ci, ground, "leaf", 4.0, 4.0, "ink", 0.35 + 0.4 * float(done_count) / 3.0)
+	# fence
+	for i in 14:
+		var x := 60.0 + i * 120.0
+		Doodle.shape(ci, _P([[x, 450], [x + 40, 450], [x + 40, 540], [x, 540]]), "card", float(i), 3.5)
+	Doodle.line(ci, Vector2(40, 485), Vector2(1700, 485), Doodle.col("ink"), 4.0, 4.0)
+	# trees
+	_tree(ci, Vector2(140, 330), 1.0)
+	_tree(ci, Vector2(1640, 340), 0.9)
+	# landmarks
+	_node(ci, "path", reveal.get("path", 0.0), t, reduced)
+	_node(ci, "greenhouse", reveal.get("greenhouse", 0.0), t, reduced)
+	_node(ci, "bench", reveal.get("bench", 0.0), t, reduced)
+
+static func _tree(ci: CanvasItem, c: Vector2, s: float) -> void:
+	Doodle.shape(ci, _P([[c.x - 22 * s, c.y + 200 * s], [c.x - 14 * s, c.y + 40 * s], [c.x + 14 * s, c.y + 40 * s], [c.x + 22 * s, c.y + 200 * s]]), "wood", c.x, 4.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(c + Vector2(0, -20) * s, 110 * s, 100 * s, 22), "leaf", c.x + 3, 4.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(c + Vector2(-60, 20) * s, 70 * s, 60 * s, 18), "leaf", c.x + 5, 4.0)
+	Doodle.circle(ci, c + Vector2(40, -40) * s, 12 * s, "rose", c.x + 8, 3.0)
+
+static func _node(ci: CanvasItem, id: String, rv: float, t: float, reduced: bool) -> void:
+	var r: Rect2 = NODES[id]
+	if rv < 1.0:
+		_draw_stage(ci, id, r, false, 1.0 - rv * 0.7 if rv > 0.0 else 1.0)
+	if rv > 0.0:
+		_draw_stage(ci, id, r, true, rv)
+	if rv > 0.0 and rv < 1.0 and not reduced:
+		var c := r.get_center()
+		var rad := 40.0 + rv * 340.0
+		Doodle.stroke(ci, Doodle.ellipse_pts(c, rad, rad * 0.8, 28), true, Doodle.col("sun", 1.0 - rv), 8.0, 4.0)
+		for i in 8:
+			var a := TAU * i / 8.0 + t
+			Doodle.shape(ci, Doodle.star_pts(c + Vector2(cos(a), sin(a)) * rad * 0.9, 14.0), "sun", float(i), 3.0, "ink", 1.0 - rv)
+
+static func _draw_stage(ci: CanvasItem, id: String, r: Rect2, restored: bool, a: float) -> void:
+	var ink := "ink" if restored else "pencil"
+	var f := func(tok: String) -> String: return tok if restored else ""
+	match id:
+		"path":
+			var strip := _P([[r.position.x + 260, r.end.y], [r.position.x + 150, r.position.y + 250], [r.position.x + 60, r.position.y + 90],
+				[r.position.x + 170, r.position.y], [r.position.x + 330, r.position.y + 100], [r.position.x + 440, r.position.y + 250], [r.position.x + 600, r.end.y]])
+			if restored:
+				Doodle.shape(ci, strip, "paper_dark", 3.0, 4.0, "ink", a)
+				for i in 7:
+					var p := Vector2(r.position.x + 300 + sin(i * 1.7) * 80, r.end.y - 40 - i * 48)
+					Doodle.shape(ci, Doodle.ellipse_pts(p, 46, 20, 12), "card", float(i), 3.0, "ink", a)
+			else:
+				Doodle.stroke(ci, strip, true, Doodle.col("pencil", a), 3.0, 3.0)
+				for i in 6:
+					var p := Vector2(r.position.x + 180 + (i * 53) % 260, r.end.y - 60 - i * 55)
+					ItemArt.draw(ci, "leaf", "pencil", p, 50, float(i), a * 0.8)
+		"greenhouse":
+			var body := Rect2(r.position + Vector2(40, 170), Vector2(480, 250))
+			var roof := _P([[body.position.x - 30, body.position.y], [body.get_center().x, r.position.y], [body.end.x + 30, body.position.y]])
+			if restored:
+				Doodle.shape(ci, Doodle.rect_pts(body), "sky", 6.0, 4.0, "ink", a)
+				for i in 1:
+					pass
+				for i in 4:
+					Doodle.line(ci, Vector2(body.position.x + 120 * (i + 1), body.position.y), Vector2(body.position.x + 120 * (i + 1), body.end.y), Doodle.col("ink", a), 3.5, float(i))
+				Doodle.line(ci, Vector2(body.position.x, body.position.y + 110), Vector2(body.end.x, body.position.y + 110), Doodle.col("ink", a), 3.5, 9.0)
+				Doodle.shape(ci, roof, "wood", 7.0, 4.0, "ink", a)
+				for i in 3:
+					ItemArt.draw(ci, "flower", ["rose", "sun", "sky"][i], Vector2(body.position.x + 110 + i * 130, body.end.y - 60), 90, float(i), a)
+				Doodle.shape(ci, Doodle.rect_pts(Rect2(body.get_center().x - 45, body.end.y - 140, 90, 140)), "wood", 3.0, 4.0, "ink", a)
+			else:
+				Doodle.stroke(ci, Doodle.rect_pts(body), true, Doodle.col("pencil", a), 3.0, 6.0)
+				Doodle.stroke(ci, _P([[roof[0].x, roof[0].y], [roof[1].x - 120, roof[1].y + 110]]), false, Doodle.col("pencil", a), 3.0, 7.0)
+				Doodle.stroke(ci, _P([[roof[1].x - 40, roof[1].y + 30], [roof[2].x, roof[2].y]]), false, Doodle.col("pencil", a), 3.0, 8.0)
+				Doodle.stroke(ci, _P([[body.position.x + 60, body.position.y + 20], [body.position.x + 100, body.position.y + 90], [body.position.x + 70, body.position.y + 160]]), false, Doodle.col("pencil", a), 2.5, 9.0)
+				ItemArt.draw(ci, "leaf", "pencil", body.position + Vector2(380, 200), 70, 2.0, a * 0.8)
+		"bench":
+			var o := r.position
+			if restored:
+				ItemArt.draw(ci, "bench", "wood", o + Vector2(220, 150), 300, 3.0, a)
+			else:
+				Doodle.stroke(ci, _P([[o.x + 40, o.y + 220], [o.x + 190, o.y + 190], [o.x + 200, o.y + 215], [o.x + 50, o.y + 245]]), true, Doodle.col("pencil", a), 3.0, 1.0)
+				Doodle.stroke(ci, _P([[o.x + 230, o.y + 200], [o.x + 400, o.y + 150], [o.x + 410, o.y + 180], [o.x + 240, o.y + 230]]), true, Doodle.col("pencil", a), 3.0, 2.0)
+				Doodle.stroke(ci, _P([[o.x + 120, o.y + 120], [o.x + 140, o.y + 20], [o.x + 165, o.y + 25], [o.x + 150, o.y + 125]]), true, Doodle.col("pencil", a), 3.0, 3.0)
+
+static func draw_resident(ci: CanvasItem, id: String, c: Vector2, t: float, reduced: bool, happy: bool) -> void:
+	var bob := 0.0 if reduced else sin(t * 2.5 + c.x) * 4.0
+	var p := c + Vector2(0, bob)
+	match id:
+		"wren":
+			ItemArt.draw(ci, "bird", "sky" if happy else "pencil", p, 110, 5.0)
+		"bramble":
+			# snail: shell spiral + body
+			Doodle.shape(ci, _P([[p.x - 60, p.y + 30], [p.x + 50, p.y + 30], [p.x + 80, p.y + 10], [p.x + 55, p.y], [p.x - 50, p.y]]), "clay" if happy else "", 3.0, 4.0, "ink" if happy else "pencil")
+			Doodle.shape(ci, Doodle.ellipse_pts(p + Vector2(-10, -20), 45, 45, 16), "sun" if happy else "", 4.0, 4.0, "ink" if happy else "pencil")
+			Doodle.stroke(ci, Doodle.ellipse_pts(p + Vector2(-10, -20), 22, 22, 12), false, Doodle.col("ink"), 3.0, 5.0)
+			Doodle.line(ci, p + Vector2(70, 0), p + Vector2(85, -28), Doodle.col("ink"), 3.5, 4.0)
+			Doodle.line(ci, p + Vector2(60, 0), p + Vector2(62, -30), Doodle.col("ink"), 3.5, 5.0)
+		"pip":
+			PipBubble.draw_pip(ci, p, 90.0, t)

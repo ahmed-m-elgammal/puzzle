@@ -15,6 +15,7 @@ func _init() -> void:
 		preload("res://tests/test_content.gd"),
 		preload("res://tests/test_puzzle.gd"),
 		preload("res://tests/test_loop.gd"),
+		preload("res://tests/test_i18n.gd"),
 	]
 	for s in suites:
 		var inst = s.new()

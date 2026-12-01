@@ -1,3 +1,404 @@
 extends Control
+## AppBootstrap + Navigation: starts services, owns the screen stack, rail and overlays. Holds no game rules.
+
+var rail: VBoxContainer
+var holder: Control
+var overlay: Control
+var current: Control
+var current_name := ""
+var toast_label: Label
+var ink_label: Label
+var sticker_label: Label
+var tab_buttons: Dictionary = {}
+var bubble: PipBubble
+
 func _ready() -> void:
-	print("Little Lines boot ok")
+	Game.boot()
+	_apply_layout_direction()
+	Game.toast.connect(show_toast)
+	Loc.locale_changed.connect(_apply_layout_direction)
+	_build_shell()
+	if Game.save_notice == "corrupt_recovered":
+		show_toast("toast.save_recovered")
+	elif Game.save_notice == "corrupt_reset":
+		show_toast("toast.save_reset")
+	if not Game.flag("tut_welcome"):
+		_welcome()
+	else:
+		go("page")
+
+func _apply_layout_direction() -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_RTL if Loc.is_rtl() else Control.LAYOUT_DIRECTION_LTR
+	theme = Loc.ui_theme
+
+func _build_shell() -> void:
+	for c in get_children():
+		c.queue_free()
+	var bg := ColorRect.new()
+	bg.color = Doodle.col("paper")
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 0)
+	add_child(row)
+	var rail_panel := DPanel.new("paper_dark", 14)
+	rail_panel.custom_minimum_size = Vector2(230, 0)
+	row.add_child(rail_panel)
+	rail = rail_panel.body()
+	rail.add_theme_constant_override("separation", 14)
+	ink_label = UI.label("", "body", "ink")
+	sticker_label = UI.label("", "body", "ink")
+	rail.add_child(ink_label)
+	rail.add_child(sticker_label)
+	rail.add_child(UI.spacer(Vector2(0, 8), false))
+	for tab in [["page", "nav.atlas", "leaf"], ["levels", "nav.puzzles", "star"], ["workbench", "nav.workbench", "stool"], ["collection", "nav.collection", "scroll"]]:
+		var b := DButton.make(Loc.t(tab[1]), "secondary", Vector2(200, 92))
+		b.pressed.connect(func(): go(tab[0]))
+		rail.add_child(b)
+		tab_buttons[tab[0]] = b
+	rail.add_child(UI.spacer())
+	var sb := DButton.make(Loc.t("settings.title"), "secondary", Vector2(200, 84))
+	sb.pressed.connect(open_settings)
+	rail.add_child(sb)
+	holder = Control.new()
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.clip_contents = true
+	row.add_child(holder)
+	overlay = Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(overlay)
+	toast_label = UI.label("", "body", "card")
+	toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	toast_label.position = Vector2(size.x / 2 - 300, size.y - 220)
+	toast_label.modulate.a = 0.0
+	toast_label.add_theme_color_override("font_color", Doodle.col("card"))
+	toast_label.add_theme_stylebox_override("normal", _toast_style())
+	overlay.add_child(toast_label)
+	Game.inventory_changed.connect(_update_counters)
+	_update_counters()
+
+func _toast_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Doodle.col("ink", 0.92)
+	s.set_corner_radius_all(18)
+	s.content_margin_left = 24
+	s.content_margin_right = 24
+	s.content_margin_top = 10
+	s.content_margin_bottom = 10
+	return s
+
+func _update_counters() -> void:
+	if ink_label:
+		ink_label.text = Loc.t("hud.ink", {"n": Game.inventory.ink})
+		sticker_label.text = Loc.t("hud.stickers", {"n": Game.inventory.stickers})
+
+func show_toast(key: String, args: Dictionary = {}) -> void:
+	toast_label.text = Loc.t(key, args)
+	toast_label.size = Vector2(600, 0)
+	toast_label.position = Vector2((size.x - 600) / 2, size.y - 210)
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tw := create_tween()
+	tw.tween_property(toast_label, "modulate:a", 1.0, UI.dur("fade"))
+	tw.tween_interval(2.2)
+	tw.tween_property(toast_label, "modulate:a", 0.0, 0.4)
+
+func go(screen: String, args: Dictionary = {}) -> void:
+	if current:
+		holder.remove_child(current)
+		current.queue_free()
+		current = null
+	close_bubble()
+	current_name = screen
+	var fullscreen := screen == "puzzle"
+	rail.get_parent().get_parent().visible = not fullscreen
+	for k in tab_buttons:
+		tab_buttons[k].kind = "primary" if k == screen else "secondary"
+		tab_buttons[k].queue_redraw()
+	match screen:
+		"page":
+			var s := PageScreen.new()
+			s.open_project.connect(open_project)
+			s.open_resident.connect(open_resident)
+			s.play_requested.connect(_play_next)
+			s.workbench_requested.connect(func(): go("workbench"))
+			current = s
+		"levels":
+			var s := LevelsScreen.new()
+			s.play.connect(start_level)
+			current = s
+		"workbench":
+			var s := WorkbenchScreen.new()
+			s.deliver_requested.connect(deliver)
+			current = s
+		"collection":
+			current = CollectionScreen.new()
+		"puzzle":
+			var s := PuzzleScreen.new()
+			s.setup(args.level_id)
+			s.exit_requested.connect(func(): go("levels"))
+			s.finished.connect(_on_puzzle_finished)
+			current = s
+	holder.add_child(current)
+	_update_counters()
+	current.modulate.a = 0.0
+	create_tween().tween_property(current, "modulate:a", 1.0, UI.dur("fade"))
+	if screen == "page" and args.has("celebrate"):
+		(current as PageScreen).celebrate(args.celebrate)
+
+func start_level(id: String) -> void:
+	go("puzzle", {"level_id": id})
+
+func _play_next() -> void:
+	var nxt := Game.progression.next_level("quiet_garden")
+	if nxt == "":
+		go("levels")
+	else:
+		start_level(nxt)
+
+# ---------- overlays ----------
+func _modal(child: Control) -> Control:
+	var m := Control.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.17, 0.16, 0.2, 0.5)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.add_child(dim)
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.add_child(child)
+	m.add_child(cc)
+	overlay.add_child(m)
+	child.scale = Vector2(0.9, 0.9) if not UI.reduced_motion() else Vector2.ONE
+	child.pivot_offset = child.size / 2
+	create_tween().tween_property(child, "scale", Vector2.ONE, UI.dur("snap")).set_trans(Tween.TRANS_BACK)
+	return m
+
+func _close(m: Control) -> void:
+	if is_instance_valid(m):
+		m.queue_free()
+
+func open_settings() -> void:
+	var s := SettingsOverlay.new()
+	overlay.add_child(s)
+	s.closed.connect(func(): s.queue_free())
+	s.language_changed.connect(func():
+		s.queue_free()
+		var prev := current_name
+		_build_shell()
+		go(prev if prev != "puzzle" else "page"))
+
+func close_bubble() -> void:
+	if is_instance_valid(bubble):
+		bubble.queue_free()
+	bubble = null
+
+func say(key: String, args: Dictionary = {}) -> void:
+	close_bubble()
+	bubble = PipBubble.new()
+	bubble.key = key
+	bubble.args = args
+	bubble.position = Vector2(30, size.y - 230)
+	bubble.dismissed.connect(close_bubble)
+	overlay.add_child(bubble)
+
+func _welcome() -> void:
+	rail.get_parent().get_parent().visible = false
+	var p := DPanel.new("card", 36)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(900, 0)
+	var title := UI.label(Loc.t("game.title"), "huge", "ink")
+	b.add_child(title)
+	var l := UI.label(Loc.t("dialog.pip.welcome"), "body", "ink")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(l)
+	var art := Control.new()
+	art.custom_minimum_size = Vector2(0, 160)
+	art.draw.connect(func():
+		PipBubble.draw_pip(art, Vector2(art.size.x / 2, 90), 120.0, Time.get_ticks_msec() / 1000.0)
+		art.queue_redraw())
+	b.add_child(art)
+	var row := HBoxContainer.new()
+	var skip := DButton.make(Loc.t("ui.skip"), "secondary", Vector2(240, 88))
+	var go_btn := DButton.make(Loc.t("ui.start"), "primary", Vector2(320, 88))
+	row.add_child(skip)
+	row.add_child(UI.spacer())
+	row.add_child(go_btn)
+	b.add_child(row)
+	var m := _modal(p)
+	var begin := func():
+		_close(m)
+		Game.set_flag("tut_welcome")
+		start_level("garden_001")
+	skip.pressed.connect(begin)
+	go_btn.pressed.connect(begin)
+
+func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
+	var p := DPanel.new("card", 34)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(880, 0)
+	b.add_child(UI.label(Loc.t("results.title"), "title", "leaf_dark"))
+	var stars := Control.new()
+	stars.custom_minimum_size = Vector2(0, 110)
+	stars.draw.connect(func():
+		for k in 3:
+			var c := Vector2(stars.size.x / 2 - 110 + k * 110, 55)
+			Doodle.shape(stars, Doodle.star_pts(c, 44.0), "sun" if k < result.stamps else "", float(k), 4.0, "ink" if k < result.stamps else "pencil"))
+	b.add_child(stars)
+	var rr := HBoxContainer.new()
+	rr.alignment = BoxContainer.ALIGNMENT_CENTER
+	rr.add_theme_constant_override("separation", 30)
+	var any_item := false
+	for g in result.granted:
+		var col := HBoxContainer.new()
+		if g.type == "item":
+			any_item = true
+			var ic := ItemIcon.new().setup(g.id)
+			ic.custom_minimum_size = Vector2(80, 80)
+			col.add_child(ic)
+			col.add_child(UI.label("x%d  %s" % [g.amount, UI.item_name(g.id)], "small"))
+		elif g.type == "ink":
+			col.add_child(UI.label(Loc.t("results.ink", {"n": g.amount}), "body"))
+		elif g.type == "stickers":
+			col.add_child(UI.label(Loc.t("results.stickers", {"n": g.amount}), "body"))
+		rr.add_child(col)
+	if result.granted.is_empty():
+		rr.add_child(UI.label(Loc.t("results.no_new"), "body", "pencil"))
+	b.add_child(rr)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var m := _modal(p)
+	var replay := DButton.make(Loc.t("results.replay"), "secondary", Vector2(260, 88))
+	replay.pressed.connect(func(): _close(m); start_level(level_id))
+	row.add_child(replay)
+	row.add_child(UI.spacer())
+	var steer_wb := any_item and not Game.flag("tut_merge")
+	var wbb := DButton.make(Loc.t("nav.workbench"), "primary" if steer_wb else "secondary", Vector2(260, 88))
+	wbb.pressed.connect(func(): _close(m); go("workbench"); if steer_wb: say("tut.workbench"))
+	row.add_child(wbb)
+	var nxt := Game.progression.next_level("quiet_garden")
+	var cont := DButton.make(Loc.t("results.next") if nxt != "" else Loc.t("nav.atlas"), "primary" if not steer_wb else "secondary", Vector2(260, 88))
+	cont.pressed.connect(func(): _close(m); if nxt != "": start_level(nxt) else: go("page"))
+	row.add_child(cont)
+	b.add_child(row)
+	if steer_wb:
+		var l := UI.label(Loc.t("tut.after_first"), "small", "pencil")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_child(l)
+
+func open_project(pid: String) -> void:
+	var proj: Dictionary = Game.content.projects[pid]
+	var st := Game.world.project_state(pid)
+	var p := DPanel.new("card", 32)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(860, 0)
+	b.add_child(UI.label(Loc.t(proj.title_key), "title", "leaf_dark"))
+	var d := UI.label(Loc.t(proj.desc_key), "body", "ink")
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(d)
+	var m: Control
+	if st == "locked":
+		var names := []
+		for pre in proj.prerequisites:
+			if not Game.world.completed.has(pre):
+				names.append(Loc.t(Game.content.projects[pre].title_key))
+		var l := UI.label(Loc.t("order.locked", {"name": ", ".join(names)}), "body", "invalid")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_child(l)
+	elif st == "completed":
+		b.add_child(UI.label(Loc.t("order.restored"), "body", "leaf_dark"))
+	else:
+		for r in Game.world.requirement_status(pid, Game.owned):
+			var row := HBoxContainer.new()
+			var ic := ItemIcon.new().setup(r.item_id)
+			ic.custom_minimum_size = Vector2(80, 80)
+			row.add_child(ic)
+			var col := VBoxContainer.new()
+			col.add_child(UI.label("%s   %d / %d" % [UI.item_name(r.item_id), r.have, r.need], "body", "ink" if r.have >= r.need else "invalid", HORIZONTAL_ALIGNMENT_LEFT))
+			col.add_child(UI.label(WorkbenchScreen.new().source_text(r.item_id), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+			row.add_child(col)
+			b.add_child(row)
+	var row := HBoxContainer.new()
+	var close := DButton.make(Loc.t("ui.close"), "secondary", Vector2(240, 88))
+	row.add_child(close)
+	row.add_child(UI.spacer())
+	if st == "available":
+		if Game.world.can_deliver(pid, Game.owned):
+			var dv := DButton.make(Loc.t("order.deliver"), "primary", Vector2(320, 88))
+			dv.pressed.connect(func(): _close(m); deliver(pid))
+			row.add_child(dv)
+		else:
+			var wb := DButton.make(Loc.t("nav.workbench"), "primary", Vector2(320, 88))
+			wb.pressed.connect(func(): _close(m); go("workbench"))
+			row.add_child(wb)
+	b.add_child(row)
+	m = _modal(p)
+	close.pressed.connect(func(): _close(m))
+
+func deliver(pid: String) -> void:
+	var res := Game.deliver(pid)
+	if not res.ok:
+		show_toast("reject.order_" + res.reason)
+		return
+	Game.set_flag("tut_deliver")
+	go("page", {"celebrate": pid})
+	await get_tree().create_timer(UI.dur("restore", 0.9) + 0.4).timeout
+	var proj: Dictionary = Game.content.projects[pid]
+	await _dialog(proj.resident, proj.reaction_key)
+	for g in res.granted:
+		if g.type == "decoration":
+			show_toast("toast.deco_unlocked", {"name": Loc.t(Game.content.decorations[g.id].name_key)})
+	var pg := "quiet_garden"
+	if Game.world.is_page_complete(pg):
+		Game.track("page_completed", {"page_id": pg})
+		_page_complete()
+	elif pid == "garden_path_project":
+		say("tut.next_puzzle")
+
+func open_resident(rid: String) -> void:
+	var r: Dictionary = Game.content.residents[rid]
+	var key: String = r.lines[0]
+	for pid in r.reacts_to:
+		if Game.world.completed.has(pid):
+			key = Game.content.projects[pid].reaction_key
+	_dialog(rid, key)
+
+func _dialog(rid: String, key: String) -> void:
+	var p := DPanel.new("card", 30)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(840, 0)
+	b.add_child(UI.label(Loc.t("resident." + rid + ".name"), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var l := UI.label(Loc.t(key), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(l)
+	var ok := DButton.make(Loc.t("ui.continue"), "primary", Vector2(280, 84))
+	b.add_child(ok)
+	var m := _modal(p)
+	ok.pressed.connect(func(): _close(m))
+	await ok.pressed
+
+func _page_complete() -> void:
+	var p := DPanel.new("card", 36)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(920, 0)
+	b.add_child(UI.label(Loc.t("complete.title"), "title", "leaf_dark"))
+	var art := Control.new()
+	art.custom_minimum_size = Vector2(0, 230)
+	art.draw.connect(func():
+		ItemArt.draw(art, "garden_basket" if false else "basket", "wood", Vector2(art.size.x / 2, 115), 190, 3.0)
+		for i in 6:
+			Doodle.shape(art, Doodle.star_pts(Vector2(art.size.x / 2 + (i - 2.5) * 130, 40 + (i % 2) * 150), 22.0), "sun", float(i), 3.0))
+	b.add_child(art)
+	var l := UI.label(Loc.t("complete.body"), "body", "ink")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(l)
+	var next := UI.label(Loc.t("complete.next_page"), "small", "pencil")
+	b.add_child(next)
+	var ok := DButton.make(Loc.t("ui.continue"), "primary", Vector2(300, 88))
+	b.add_child(ok)
+	var m := _modal(p)
+	Sfx.play("complete")
+	ok.pressed.connect(func(): _close(m))
