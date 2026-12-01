@@ -190,8 +190,16 @@ func celebrate(pid: String) -> void:
 	await tw.finished
 	refresh()
 
+var _redraw_acc := 0.0
+
 func _process(dt: float) -> void:
 	t += dt
+	# The garden redraws about 30 times a second, and not at all while a card or the map is open on top.
+	# (Redrawing the whole doodle scene every frame behind a modal made scrolling stutter on phones.)
+	_redraw_acc += dt
+	if UI.world_paused or _redraw_acc < 1.0 / UI.scene_fps:
+		return
+	_redraw_acc = 0.0
 	if not UI.reduced_motion() or deco_mode:
 		scene.queue_redraw()
 

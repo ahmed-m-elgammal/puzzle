@@ -326,9 +326,37 @@ def make_nonos():
                     "hint_key": "hint.nono_first" if i == 0 else "hint.nono_plain"})
     return out
 
+# ---------------------------------------------------------------- word garden (English and Arabic lists)
+# Words are common garden-friendly words. The Arabic lists are flagged for Ali to confirm (docs/ARABIC_WORDS.md).
+WORDS = [
+  {"en": ("RAIN", ["RAIN", "AIR", "RAN"], ["NAIR"][:0]), "ar": ("بحر", ["بحر", "حبر"], [])},
+  {"en": ("BUDS", ["BUDS", "BUD", "SUB"], ["DUB"]), "ar": ("زهرة", ["زهرة", "زهر", "هرة"], [])},
+  {"en": ("LEAF", ["LEAF", "FLEA", "ALE"], ["EEL"][:0]), "ar": ("ورقة", ["ورقة", "ورق"], [])},
+  {"en": ("ROSE", ["ROSE", "SORE", "ORE", "ROE"], []), "ar": ("شجرة", ["شجرة", "شجر", "جرة"], [])},
+  {"en": ("PLANT", ["PLANT", "PLAN", "ANT", "PAN", "TAP"], ["PAL", "LAP", "NAP", "PANT"]), "ar": ("كتاب", ["كتاب", "كتب"], ["تاب"])},
+  {"en": ("GARDEN", ["GARDEN", "DANGER", "GEAR", "READ", "RAGE"], ["GANDER", "RANGED", "DEAR", "DARE", "NEAR", "EARN", "DARN", "RANG", "DRAG", "GRAND", "ANGER", "RANGE", "GRADE", "GRAN"]), "ar": ("حديقة", ["حديقة", "قدح"], ["حدة"])},
+]
+RWORD = [
+    [{"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "sketch_map", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 15}],
+]
+def make_words():
+    out = []
+    for i, w in enumerate(WORDS):
+        sets = {}
+        for loc, (letters, targets, extras) in w.items():
+            sets[loc] = {"letters": list(letters), "targets": targets, "extras": extras}
+        out.append({"id": "word_%02d" % (i + 1), "type": "word_garden", "difficulty": 1 + i // 2, "sets": sets,
+                    "min_moves": len(w["en"][1]), "rewards": RWORD[i], "hint_key": "hint.word_first" if i == 0 else "hint.word_plain"})
+    return out
+
 if __name__ == "__main__":
     doc = {"water_path": make_water(), "tool_repair": make_tools(), "pattern_plant": make_patterns(),
-           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory(), "nonogram": make_nonos()}
+           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory(), "nonogram": make_nonos(), "word_garden": make_words()}
     try:
         old = json.load(open("data/levels/jobs.json"))
         for k, v in old.items():

@@ -52,6 +52,38 @@ func _initialize() -> void:
 		await shot("au_settings", 30)
 		quit()
 		return
+	if which == "perf":
+		main.go("page")
+		for i in 20: await process_frame
+		var out := []
+		main.open_settings()
+		for i in 10: await process_frame
+		main.current.visible = false
+		for i in 10: await process_frame
+		var th := Time.get_ticks_usec()
+		for i in 60: await process_frame
+		print("PERF settings with garden hidden avg ms=", snappedf(float(Time.get_ticks_usec() - th) / 1000.0 / 60.0, 0.1))
+		main.current.visible = true
+		for ov in main.overlay.get_children():
+			if ov is SettingsOverlay: ov.queue_free()
+		for variant in ["old", "new"]:
+			UI.scene_fps = 1000.0 if variant == "old" else 30.0
+			UI.pause_enabled = variant != "old"
+			main.open_settings()
+			for i in 20: await process_frame
+			var t0 := Time.get_ticks_usec()
+			for i in 90: await process_frame
+			var ms := float(Time.get_ticks_usec() - t0) / 1000.0 / 90.0
+			print("PERF ", variant, " settings-open avg frame ms=", snappedf(ms, 0.1), " fps=", snappedf(1000.0 / ms, 0.1))
+			for ov in main.overlay.get_children():
+				if ov is SettingsOverlay: ov.queue_free()
+			for i in 10: await process_frame
+			var t1 := Time.get_ticks_usec()
+			for i in 90: await process_frame
+			var ms2 := float(Time.get_ticks_usec() - t1) / 1000.0 / 90.0
+			print("PERF ", variant, " garden-only avg frame ms=", snappedf(ms2, 0.1))
+		quit()
+		return
 	if which == "modals":
 		Game.settings["music"] = true
 		main.open_settings()
@@ -79,6 +111,9 @@ func _initialize() -> void:
 		up.position = start + Vector2(0, -120)
 		Input.parse_input_event(up)
 		await process_frame
+		var s_at_release: int = sc.scroll_vertical
+		for i in 20: await process_frame
+		print("MODAL momentum: at release=", s_at_release, " 20 frames later=", sc.scroll_vertical)
 		await shot("m2_settings_scrolled", 20)
 		print("MODAL after drag scroll=", sc.scroll_vertical, " music still on=", Game.settings.music, " overlay settings open=", main.overlay.get_child_count())
 		# is the Close button on screen?

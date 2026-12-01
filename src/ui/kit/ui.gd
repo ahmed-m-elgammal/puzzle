@@ -32,6 +32,10 @@ static func clear(node: Node) -> void:
 static func item_name(item_id: String) -> String:
 	return Loc.t(Game.content.item(item_id).get("name_key", item_id))
 
+static var world_paused := false   # a modal or the map is open: the scene behind stops animating
+static var scene_fps := 30.0
+static var pause_enabled := true
+
 static func reduced_motion() -> bool:
 	return Game.settings.reduced_motion
 

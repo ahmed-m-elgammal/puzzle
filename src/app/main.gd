@@ -7,6 +7,8 @@ var overlay: Control
 var current: Control
 var current_name := ""
 var toast_label: Label
+var shell_row: Control
+var _snapshot: TextureRect
 var ink_label: Label
 var sticker_label: Label
 var tab_buttons: Dictionary = {}
@@ -45,6 +47,8 @@ func _build_shell() -> void:
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	row.add_theme_constant_override("separation", 0)
 	add_child(row)
+	shell_row = row
+	_snapshot = null
 	var rail_panel := DPanel.new("paper_dark", 14)
 	rail_panel.custom_minimum_size = Vector2(230, 0)
 	row.add_child(rail_panel)
@@ -614,3 +618,38 @@ func _page_complete() -> void:
 	var m := _modal(p)
 	Sfx.play("complete")
 	ok.pressed.connect(func(): _close(m))
+
+func _process(_dt: float) -> void:
+	# While a card, Settings or the map is open: stop the garden animating behind it and show a still picture of it
+	# instead. Drawing the whole doodle scene every frame under a modal made scrolling stutter on phones.
+	var open_count := 0
+	for c in overlay.get_children():
+		if c != toast_label and c is Control and c.visible and not c.is_queued_for_deletion():
+			open_count += 1
+	var want: bool = UI.pause_enabled and open_count > 0
+	UI.world_paused = want
+	if want and not is_instance_valid(_snapshot) and is_instance_valid(shell_row):
+		_freeze_world()
+	elif not want and is_instance_valid(_snapshot):
+		_thaw_world()
+
+func _freeze_world() -> void:
+	var img := get_viewport().get_texture().get_image()   # the last drawn frame, before the modal appeared
+	if img == null or img.is_empty():
+		return
+	_snapshot = TextureRect.new()
+	_snapshot.texture = ImageTexture.create_from_image(img)
+	_snapshot.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_snapshot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_snapshot.stretch_mode = TextureRect.STRETCH_SCALE
+	_snapshot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_snapshot)
+	move_child(_snapshot, overlay.get_index())
+	shell_row.visible = false
+
+func _thaw_world() -> void:
+	if is_instance_valid(_snapshot):
+		_snapshot.queue_free()
+	_snapshot = null
+	if is_instance_valid(shell_row):
+		shell_row.visible = true
