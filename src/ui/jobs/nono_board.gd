@@ -74,7 +74,8 @@ func _process(dt: float) -> void:
 		if hint_left <= 0.0:
 			hint_cell = {}
 	if not level.is_empty():
-		queue_redraw()
+		if UI.redraw_due(self, dt):
+			queue_redraw()
 
 func _layout() -> void:
 	var W := NonoLogic.w(level)

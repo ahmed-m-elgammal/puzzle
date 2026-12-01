@@ -121,7 +121,8 @@ func _notification(what: int) -> void:
 
 func _process(dt: float) -> void:
 	t += dt
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _grid_px() -> Vector2:
 	return Vector2(int(level.cols), int(level.rows)) * _cs

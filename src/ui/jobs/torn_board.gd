@@ -63,7 +63,8 @@ func _process(dt: float) -> void:
 		hint_left -= dt
 		if hint_left <= 0.0:
 			hint_info = {}
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	var cols := int(level.cols)
@@ -104,6 +105,7 @@ func _gui_input(e: InputEvent) -> void:
 				_commit(TornLogic.swapped(st, from, to))
 	elif e is InputEventMouseMotion and press >= 0:
 		drag_pos = e.position
+		queue_redraw()
 
 func _commit(ns: Dictionary) -> void:
 	history.append(st)

@@ -82,7 +82,8 @@ func _process(dt: float) -> void:
 	if flash_left > 0.0:
 		flash_left -= dt
 	if not level.is_empty():
-		queue_redraw()
+		if UI.redraw_due(self, dt):
+			queue_redraw()
 
 func _layout() -> void:
 	var n: int = wset.letters.size()

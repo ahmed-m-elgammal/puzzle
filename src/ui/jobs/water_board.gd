@@ -79,7 +79,8 @@ func _process(dt: float) -> void:
 		shake[k] -= dt
 		if shake[k] <= 0.0:
 			shake.erase(k)
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	var cols := int(level.cols)

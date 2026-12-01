@@ -492,6 +492,51 @@ func _initialize() -> void:
 			await shot("p%d_%s_mid" % [n, id], 12)
 		quit()
 		return
+	if which == "perf2":
+		Game.settings["time_of_day"] = "day"
+		for c in main.get_children():
+			if c is SplashOverlay: c.queue_free()
+		Engine.max_fps = 60
+		var mem0 := Performance.get_monitor(Performance.MEMORY_STATIC)
+		var plan := [["garden", ""], ["vine", "vt_01"], ["shelf", "so_03"], ["scales", "fs_02"], ["water", "water_01"], ["merge", "merge_01"]]
+		for row in plan:
+			for ov in main.overlay.get_children():
+				if ov is Control and ov != main.toast_label: ov.queue_free()
+			if row[1] != "" and Game.content.jobs.has(row[1]):
+				main.start_level(row[1])
+			elif row[1] != "":
+				continue
+			for _w in 30: await process_frame
+			var counts := {}
+			var conns := []
+			var stack := [root]
+			while not stack.is_empty():
+				var nd = stack.pop_back()
+				if nd is CanvasItem:
+					var cb := func(): counts[nd] = counts.get(nd, 0) + 1
+					nd.draw.connect(cb)
+					conns.append([nd, cb])
+				for ch in nd.get_children():
+					stack.append(ch)
+			var f0 := Engine.get_frames_drawn()
+			var c0 := _cpu()
+			var t0 := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - t0 < 4000:
+				await process_frame
+			var dt := (Time.get_ticks_msec() - t0) / 1000.0
+			for cn in conns:
+				if is_instance_valid(cn[0]): cn[0].draw.disconnect(cn[1])
+			var top := []
+			for k in counts:
+				top.append([counts[k], str(k.get_class()) + ":" + str(k.get_script().resource_path.get_file() if k.get_script() else "")])
+			top.sort_custom(func(a, b): return a[0] > b[0])
+			print("PERF   top draws ", top.slice(0, 5))
+			print("PERF ", row[0], " cpu_s_per_s=", snappedf((_cpu() - c0) / dt, 0.001), " drawn_frames_per_s=", snappedf((Engine.get_frames_drawn() - f0) / dt, 0.1),
+				" draws=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		print("PERF mem_static_MB=", snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1), " objects=", Performance.get_monitor(Performance.OBJECT_COUNT),
+			" nodes=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " tex_MB=", snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1), " boot_ms=", Time.get_ticks_msec())
+		quit()
+		return
 	if which == "gen":
 		Game.settings["time_of_day"] = "day"
 		for c in main.get_children():
@@ -806,3 +851,10 @@ func _find_sc(n: Node):
 		if r != null:
 			return r
 	return null
+
+func _cpu() -> float:
+	var out := []
+	OS.execute("sh", ["-c", "cat /proc/%d/stat" % OS.get_process_id()], out)
+	var txt: String = out[0] if out.size() > 0 else ""
+	var parts := txt.substr(txt.rfind(")") + 2).split(" ")
+	return (float(parts[11]) + float(parts[12])) / 100.0

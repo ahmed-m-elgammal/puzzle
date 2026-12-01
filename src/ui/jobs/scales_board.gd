@@ -64,7 +64,8 @@ func _process(dt: float) -> void:
 		hint_left -= dt
 		if hint_left <= 0.0:
 			hint_info = {}
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _gui_input(e: InputEvent) -> void:
 	if level.is_empty() or finished:

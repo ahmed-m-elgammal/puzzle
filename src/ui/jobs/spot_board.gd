@@ -60,7 +60,8 @@ func _process(dt: float) -> void:
 	for m in marks:
 		m.age += dt
 	marks = marks.filter(func(m): return m.age < 0.8)
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	var strip_w := minf(220.0, size.x * 0.2)

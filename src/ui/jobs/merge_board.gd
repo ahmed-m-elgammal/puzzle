@@ -111,7 +111,8 @@ func _process(dt: float) -> void:
 		pop[k] = maxf(0.0, pop[k] - dt * 3.0)
 		if pop[k] == 0.0:
 			pop.erase(k)
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	var cs: int = MergeLogic.cols(level)

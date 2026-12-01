@@ -34,7 +34,8 @@ func _process(dt: float) -> void:
 		pop[k] = max(0.0, pop[k] - dt * 3.5)
 		if pop[k] == 0.0:
 			pop.erase(k)
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _draw() -> void:
 	var mr := Game.merge

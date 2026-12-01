@@ -67,7 +67,8 @@ func _process(dt: float) -> void:
 		hint_left -= dt
 		if hint_left <= 0.0:
 			hint_info = {}
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	var n := int(level.n)

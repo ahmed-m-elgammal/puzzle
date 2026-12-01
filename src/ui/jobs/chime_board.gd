@@ -104,7 +104,8 @@ func _process(dt: float) -> void:
 			else:
 				_ring(int(level.sequence[show_i]), STEP * speed * 0.8)
 				show_gap = STEP * speed
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	_rects.clear()

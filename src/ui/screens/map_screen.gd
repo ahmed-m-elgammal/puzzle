@@ -25,7 +25,8 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	t += dt
 	if not UI.reduced_motion():
-		queue_redraw()
+		if UI.redraw_due(self, dt):
+			queue_redraw()
 
 static func place_state(id: String) -> String:
 	if id == "_far":

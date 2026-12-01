@@ -35,6 +35,27 @@ static func item_name(item_id: String) -> String:
 static var world_paused := false   # a modal or the map is open: the scene behind stops animating
 static var scene_fps := 30.0
 static var pause_enabled := true
+static var last_input_ms := 0
+const IDLE_CALM_MS := 20000    # after 20 s with no touch, ambient animation slows to a gentle rate to save battery
+const IDLE_SLEEP_MS := 120000  # after 2 minutes it drops to a near-still trickle
+const CALM_FPS := 6.0
+const SLEEP_FPS := 2.0
+
+## Frames per second for ambient animation right now: the normal rate, or a slow one once the player has been still a while.
+static func ambient_fps(normal: float) -> float:
+	var idle := Time.get_ticks_msec() - last_input_ms
+	if idle > IDLE_SLEEP_MS:
+		return SLEEP_FPS
+	return CALM_FPS if idle > IDLE_CALM_MS else normal
+
+## True when a node that redraws every frame should redraw now. Throttles to 30 fps, and to a slow rate when nobody is touching the screen.
+static func redraw_due(n: Node, dt: float, normal: float = 30.0) -> bool:
+	var a: float = float(n.get_meta("_rd", 0.0)) + dt
+	if a < 1.0 / ambient_fps(normal):
+		n.set_meta("_rd", a)
+		return false
+	n.set_meta("_rd", 0.0)
+	return true
 
 static func reduced_motion() -> bool:
 	return Game.settings.reduced_motion

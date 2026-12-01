@@ -73,7 +73,8 @@ func _clear_hint() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _layout() -> void:
 	var cols := int(level.cols)

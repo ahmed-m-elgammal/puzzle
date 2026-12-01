@@ -13,6 +13,7 @@ var ink_label: Label
 var sticker_label: Label
 var tab_buttons: Dictionary = {}
 var bubble: PipBubble
+var _backgrounded := false
 
 func _ready() -> void:
 	Game.boot()
@@ -34,6 +35,26 @@ func _ready() -> void:
 		_welcome()
 	else:
 		go("page")
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton or e is InputEventScreenTouch or e is InputEventKey or e is InputEventScreenDrag:
+		UI.last_input_ms = Time.get_ticks_msec()
+
+## Battery: when the app goes to the background, save, mute and drop to a trickle of frames; undo all of it on return.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+			if not _backgrounded:
+				_backgrounded = true
+				Game.save_now()
+				AudioServer.set_bus_mute(0, true)
+				Engine.max_fps = 5
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_WM_WINDOW_FOCUS_IN:
+			if _backgrounded:
+				_backgrounded = false
+				AudioServer.set_bus_mute(0, false)
+				Engine.max_fps = 0
+				UI.last_input_ms = Time.get_ticks_msec()
 
 func _apply_layout_direction() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_RTL if Loc.is_rtl() else Control.LAYOUT_DIRECTION_LTR

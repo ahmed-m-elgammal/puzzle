@@ -46,10 +46,12 @@ func _ready() -> void:
 	add_child(_label)
 	_seed = float(abs(text.hash()) % 50)
 	resized.connect(queue_redraw)
+	set_process(glow and not UI.reduced_motion())   # only a glowing button animates; idle buttons cost nothing
 
 func _process(dt: float) -> void:
 	_t += dt
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func set_icon(shape: String, color: String) -> DButton:
 	icon_shape = shape

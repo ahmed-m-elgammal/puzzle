@@ -204,7 +204,7 @@ func _process(dt: float) -> void:
 	# The garden redraws about 30 times a second, and not at all while a card or the map is open on top.
 	# (Redrawing the whole doodle scene every frame behind a modal made scrolling stutter on phones.)
 	_redraw_acc += dt
-	if UI.world_paused or _redraw_acc < 1.0 / UI.scene_fps:
+	if UI.world_paused or _redraw_acc < 1.0 / UI.ambient_fps(UI.scene_fps):
 		return
 	_redraw_acc = 0.0
 	if not UI.reduced_motion() or deco_mode:

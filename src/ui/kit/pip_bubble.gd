@@ -20,7 +20,8 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
-	queue_redraw()
+	if UI.redraw_due(self, dt):
+		queue_redraw()
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed:
