@@ -34,62 +34,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "reading_corner",
-   "page_id": "lantern_books",
-   "label_key": "zone.reading_corner",
-   "slots": [
-    {
-     "id": "s1",
-     "pos": [
-      0.2,
-      0.8
-     ]
-    },
-    {
-     "id": "s2",
-     "pos": [
-      0.4,
-      0.86
-     ]
-    },
-    {
-     "id": "s3",
-     "pos": [
-      0.6,
-      0.8
-     ]
-    }
-   ]
-  },
-  {
-   "id": "market_front",
-   "page_id": "buttonbrook_market",
-   "label_key": "zone.market_front",
-   "slots": [
-    {
-     "id": "s1",
-     "pos": [
-      0.2,
-      0.8
-     ]
-    },
-    {
-     "id": "s2",
-     "pos": [
-      0.4,
-      0.86
-     ]
-    },
-    {
-     "id": "s3",
-     "pos": [
-      0.6,
-      0.8
-     ]
-    }
-   ]
   }
  ],
  "decorations": [

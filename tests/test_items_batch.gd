@@ -25,7 +25,7 @@ func run() -> void:
 	# decorations all have a category now
 	for did in c.decorations:
 		t.check(c.decorations[did].get("category", "") != "", "decoration %s categorized" % did)
-	t.check(c.zones.size() >= 3, "3+ decoration zones, got %d" % c.zones.size())
+	t.check(c.zones.size() == 1, "only the garden zone has slots (other rooms use free placement), got %d" % c.zones.size())
 	# reward service: outfit grant
 	var inv := Inventory.new()
 	var w := WorldState.new().setup(c)
