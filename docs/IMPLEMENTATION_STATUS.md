@@ -1,5 +1,15 @@
 # Status (only items that were run are marked done)
-Done and run: content data (10 solver-verified levels), puzzle/merge/economy/world/save cores, 460 headless tests passing, landscape UI screens (scripted playthrough), Web export live on GitHub Pages and loaded in headless Chrome with an emulated touch tap, Android debug APK export (current UI), adaptive features (reverse-scramble generator, frustration-based hint offers, need-aware drops, adaptive touch tolerance, local event log).
-Not verified: real phone touch, Arabic/RTL visuals, audio on device, installing the APK, need-aware drops over a full playthrough.
-Skipped by decision: Elo rating, Bayesian tracing, bandit, resident utility AI, layered music (events are logged for later).
-Known: the Music toggle exists but there is no music yet.
+
+Done and run (headless, 1278 tests passing; screenshots at 800x360 landscape):
+- Core: content data (10 solver-verified sort levels), puzzle/merge/economy/world/save cores, adaptive features (reverse-scramble generator, frustration-based hint offers, need-aware drops, adaptive touch tolerance, local event log).
+- Garden jobs: Watering paths (8), Tool repair (6, A* solver), Pattern planting (6), all data-driven with solvers/verifiers and hint integration. Tool repair pays tools that unlock 3 extra garden spots (flower bed, herb patch, hedge).
+- Endowment: rename the garden and residents (20 chars), place decorations anywhere on the ground or in slots, Share button that exports the garden as a PNG (capture tested headless; the browser download itself is not).
+- Random puzzle dealer (src/core/dealer/puzzle_dealer.gd): one registry table (TYPES), no 3 in a row, sorting first for 2 puzzles, garden-need weighting, frustration-aware. Puzzles tab removed; Next puzzle / Previous puzzle (replays the most recent puzzle, same seed).
+- Time-of-day lighting: dawn/day/dusk/night from the local clock with a settings override, fireflies, shadows, reduced-motion variant.
+- Web build on GitHub Pages with versioned asset names (cache busting). Android debug APK export existed for an earlier UI and has not been rebuilt since.
+
+Not verified: real phone touch, fullscreen and orientation lock on a phone (iOS Safari has no fullscreen API), Arabic/RTL visuals, audio on device, the share download in a real browser, need-aware drops over a full playthrough, lighting over a real day.
+
+Known gaps: deal history and the last frustration score are in memory only (reset on reload). Endless generated puzzles pay rewards on every play. Dawn and dusk look alike. The herb patch name card overlaps its art at 800x360. Watering paths 3-stamp threshold is strict (exact shortest).
+Skipped by decision: Elo rating, Bayesian tracing, bandit, resident utility AI, layered music. The Music toggle exists but there is no music.
+Parked: gentle seasonal decoration shelf (no countdowns).
