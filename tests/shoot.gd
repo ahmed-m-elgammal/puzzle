@@ -63,7 +63,7 @@ func _initialize() -> void:
 	main.deliver("garden_path_project")
 	await shot("10_restoring", 25)
 	await shot("11_restored", 90)
-	main.go("levels")
+	main.go("page")
 	await shot("12_levels", 8)
 	main.go("collection")
 	await shot("13_collection", 8)

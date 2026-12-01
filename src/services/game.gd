@@ -12,6 +12,8 @@ var merge: MergeRuntime
 var world: WorldState
 var progression: Progression
 var rewards: RewardService
+var dealer: PuzzleDealer
+var deal_rng := RandomNumberGenerator.new()
 var saver := SaveService.new()
 var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "locale": "en"}
 var tutorial: Dictionary = {}
@@ -39,6 +41,7 @@ func _build_services() -> void:
 	world = WorldState.new().setup(content)
 	progression = Progression.new().setup(content)
 	rewards = RewardService.new().setup(inventory, world)
+	dealer = PuzzleDealer.new().setup(content, progression, world)
 
 func new_game() -> void:
 	_build_services()
@@ -202,6 +205,28 @@ func finish_job(job_id: String, step_count: int, stamps: int) -> Dictionary:
 	save_now()
 	inventory_changed.emit()
 	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
+
+# --- random puzzle dealer ---
+## Deals the next puzzle from all types and returns its level id ("" only if nothing could be dealt).
+func deal_next() -> String:
+	deal_rng.randomize()
+	var d := dealer.deal(deal_rng, owned)
+	var id := _level_for(d)
+	if id == "":
+		var fb := progression.next_level("quiet_garden")
+		return fb if fb != "" else content.level_order["quiet_garden"][0]
+	track("puzzle_dealt", {"type": d.type, "level_id": id, "difficulty": d.difficulty, "frustration": snappedf(dealer.frustration, 0.01)})
+	return id
+
+## Replays the most recent puzzle, same level and seed. "" when none has been played.
+func previous_puzzle() -> String:
+	var d := dealer.previous()
+	return "" if d.is_empty() else _level_for(d)
+
+func _level_for(d: Dictionary) -> String:
+	if d.level_id != "":
+		return d.level_id
+	return start_generated(int(d.seed), int(d.difficulty))
 
 # --- commissions ---
 func deliver(pid: String) -> Dictionary:

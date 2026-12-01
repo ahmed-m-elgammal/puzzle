@@ -21,7 +21,7 @@ func _initialize() -> void:
 	for ov in main.overlay.get_children():
 		if ov is Control and ov != main.toast_label: ov.queue_free()
 	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
-	main.go("levels")
+	main.go("page")
 	await shot("j0_levels", 10)
 	if which == "garden":
 		Game.world.completed["garden_path_project"] = true
@@ -30,6 +30,24 @@ func _initialize() -> void:
 		for pid in Game.content.projects: Game.world.completed[pid] = true
 		main.go("page")
 		await shot("g2_full", 60)
+		quit()
+		return
+	if which == "deal":
+		for i in 2: Game.progression.record(Game.content.level_order["quiet_garden"][i], 5, 1)
+		main.go("page")
+		await shot("d1_page_nohist", 20)
+		var seq := []
+		for i in 6:
+			main._play_next()
+			await shot("d_play_%d" % i, 12)
+			seq.append(main.current_name + ":" + main.current.level_id)
+		print("SEQ ", seq)
+		var lid: String = main.current.level_id
+		main.go("page")
+		await shot("d2_page_hist", 20)
+		main._play_previous()
+		await shot("d3_previous", 12)
+		print("PREV_SAME ", main.current.level_id == lid, " ", main.current.level_id, " ", lid)
 		quit()
 		return
 	if which == "endow":

@@ -44,6 +44,8 @@
  "page.ready": "جاهز للتسليم! اضغط",
  "page.needs": "يحتاج:",
  "levels.endless": "لغز لا ينتهي",
+ "page.next_puzzle": "اللغز التالي",
+ "page.prev_puzzle": "اللغز السابق",
  "page.share": "مشاركة",
  "page.free_tip": "اضغط على الأرض لوضعها في أي مكان. اضغط على قطعة موضوعة لنقلها.",
  "share.done": "تم حفظ صورة حديقتك.",

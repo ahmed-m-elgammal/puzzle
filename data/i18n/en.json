@@ -44,6 +44,8 @@
  "page.ready": "Ready to deliver! Tap",
  "page.needs": "Needs:",
  "levels.endless": "Endless puzzle",
+ "page.next_puzzle": "Next puzzle",
+ "page.prev_puzzle": "Previous puzzle",
  "page.share": "Share",
  "page.free_tip": "Tap the ground to put it anywhere. Tap a placed item to move it.",
  "share.done": "Saved your garden picture.",

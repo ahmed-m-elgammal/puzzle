@@ -5,6 +5,7 @@ extends Control
 signal open_project(pid: String)
 signal open_resident(rid: String)
 signal play_requested
+signal previous_requested
 signal workbench_requested
 signal rename_requested(kind: String, id: String)
 
@@ -19,6 +20,7 @@ var hud: Control
 var progress_label: Label
 var deco_bar: HBoxContainer
 var play_btn: DButton
+var prev_btn: DButton
 var deco_btn: DButton
 var msg: Label
 var label_rects: Dictionary = {}
@@ -98,6 +100,9 @@ func _ready() -> void:
 	deco_btn = DButton.make(Loc.t("page.decorate"), "secondary", Vector2(250, 92))
 	deco_btn.pressed.connect(_toggle_deco)
 	bottom.add_child(deco_btn)
+	prev_btn = DButton.make(Loc.t("page.prev_puzzle"), "secondary", Vector2(300, 92))
+	prev_btn.pressed.connect(func(): previous_requested.emit())
+	bottom.add_child(prev_btn)
 	play_btn = DButton.make("", "primary", Vector2(340, 92))
 	play_btn.pressed.connect(func(): play_requested.emit())
 	bottom.add_child(play_btn)
@@ -119,11 +124,8 @@ func refresh() -> void:
 		if Game.world.completed.has(pid):
 			done += 1
 	progress_label.text = Loc.t("page.progress", {"done": done, "total": total})
-	var nxt := Game.progression.next_level(PAGE)
-	if nxt == "":
-		play_btn.text = Loc.t("page.replay")
-	else:
-		play_btn.text = Loc.t("page.play_level", {"n": Game.content.level_order[PAGE].find(nxt) + 1})
+	play_btn.text = Loc.t("page.next_puzzle")
+	prev_btn.visible = not Game.dealer.history.is_empty() and not deco_mode
 	title_label.text = Game.garden_title()
 	share_btn.visible = not deco_mode
 	deco_btn.visible = not Game.world.owned_decorations.is_empty()

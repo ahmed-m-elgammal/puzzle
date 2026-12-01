@@ -52,7 +52,7 @@ func _build_shell() -> void:
 	rail.add_child(ink_label)
 	rail.add_child(sticker_label)
 	rail.add_child(UI.spacer(Vector2(0, 8), false))
-	for tab in [["page", "nav.atlas", "leaf"], ["levels", "nav.puzzles", "star"], ["workbench", "nav.workbench", "stool"], ["collection", "nav.collection", "scroll"]]:
+	for tab in [["page", "nav.atlas", "leaf"], ["workbench", "nav.workbench", "stool"], ["collection", "nav.collection", "scroll"]]:
 		var b := DButton.make(Loc.t(tab[1]), "secondary", Vector2(200, 92))
 		b.pressed.connect(func(): go(tab[0]))
 		rail.add_child(b)
@@ -123,12 +123,9 @@ func go(screen: String, args: Dictionary = {}) -> void:
 			s.open_project.connect(open_project)
 			s.open_resident.connect(open_resident)
 			s.play_requested.connect(_play_next)
+			s.previous_requested.connect(_play_previous)
 			s.workbench_requested.connect(func(): go("workbench"))
 			s.rename_requested.connect(func(kind, id): _rename(kind, id))
-			current = s
-		"levels":
-			var s := LevelsScreen.new()
-			s.play.connect(start_level)
 			current = s
 		"workbench":
 			var s := WorkbenchScreen.new()
@@ -139,13 +136,13 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		"puzzle":
 			var s := PuzzleScreen.new()
 			s.setup(args.level_id)
-			s.exit_requested.connect(func(): go("levels"))
+			s.exit_requested.connect(func(): go("page"))
 			s.finished.connect(_on_puzzle_finished)
 			current = s
 		"job":
 			var s := JobScreen.new()
 			s.setup(args.level_id)
-			s.exit_requested.connect(func(): go("levels"))
+			s.exit_requested.connect(func(): go("page"))
 			s.finished.connect(_on_puzzle_finished)
 			current = s
 	holder.add_child(current)
@@ -159,11 +156,12 @@ func start_level(id: String) -> void:
 	go("job" if Game.is_job(id) else "puzzle", {"level_id": id})
 
 func _play_next() -> void:
-	var nxt := Game.progression.next_level("quiet_garden")
-	if nxt == "":
-		go("levels")
-	else:
-		start_level(nxt)
+	start_level(Game.deal_next())
+
+func _play_previous() -> void:
+	var id := Game.previous_puzzle()
+	if id != "":
+		start_level(id)
 
 # ---------- overlays ----------
 func _modal(child: Control) -> Control:
@@ -290,9 +288,8 @@ func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
 	var wbb := DButton.make(Loc.t("nav.workbench"), "primary" if steer_wb else "secondary", Vector2(260, 88))
 	wbb.pressed.connect(func(): _close(m); go("workbench"); if steer_wb: say("tut.workbench"))
 	row.add_child(wbb)
-	var nxt := Game.next_after(level_id)
-	var cont := DButton.make(Loc.t("results.next") if nxt != "" else Loc.t("nav.atlas"), "primary" if not steer_wb else "secondary", Vector2(260, 88))
-	cont.pressed.connect(func(): _close(m); if nxt != "": start_level(nxt) else: go("page"))
+	var cont := DButton.make(Loc.t("page.next_puzzle"), "primary" if not steer_wb else "secondary", Vector2(260, 88))
+	cont.pressed.connect(func(): _close(m); _play_next())
 	row.add_child(cont)
 	b.add_child(row)
 	if steer_wb:

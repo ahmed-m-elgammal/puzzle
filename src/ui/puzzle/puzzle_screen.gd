@@ -119,6 +119,7 @@ func _on_moved(res: Dictionary) -> void:
 	if res.completed_now and not done:
 		done = true
 		Game.set_flag("tut_sort")
+		Game.dealer.note_frustration(maxf(frustration.score, stats.undos * 0.12 + stats.restarts * 0.25 + stats.rejects * 0.08))
 		Game.track("puzzle_summary", {"level_id": level_id, "seconds": int(Time.get_ticks_msec() / 1000.0 - t_start), "moves": rt.moves,
 			"hints": stats.hints, "undos": stats.undos, "restarts": stats.restarts, "rejects": stats.rejects, "frustration": snappedf(frustration.score, 0.01)})
 		var result := Game.finish_puzzle(level_id, rt)
