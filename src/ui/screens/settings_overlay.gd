@@ -13,6 +13,11 @@ func _ready() -> void:
 	add_child(dim)
 	_build()
 
+func _fit_scroll(sc: ScrollContainer, p: Control) -> void:
+	if not is_instance_valid(sc) or not is_instance_valid(p):
+		return
+	sc.custom_minimum_size.y = minf(p.get_combined_minimum_size().y + 8.0, size.y - 24.0)
+
 func _build() -> void:
 	for c in get_children():
 		if c is DPanel or c is CenterContainer:
@@ -22,7 +27,13 @@ func _build() -> void:
 	add_child(cc)
 	var p := DPanel.new("card", 30)
 	p.custom_minimum_size = Vector2(900, 0)
-	cc.add_child(p)
+	# scrolls when the screen is short (small landscape phones), so every row stays reachable
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.add_child(p)
+	sc.custom_minimum_size = Vector2(940, 0)
+	cc.add_child(sc)
+	_fit_scroll.call_deferred(sc, p)
 	var b := p.body()
 	b.add_child(UI.label(Loc.t("settings.title"), "title"))
 	for key in ["music", "sfx", "haptics", "reduced_motion"]:

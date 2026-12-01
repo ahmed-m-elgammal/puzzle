@@ -94,6 +94,34 @@ func _initialize() -> void:
 		await shot("c5_done", 70)
 		quit()
 		return
+	if which == "screens":
+		Game.settings["time_of_day"] = "day"
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project"]: Game.world.completed[pid] = true
+		main.start_level("garden_001")
+		await shot("s1_sort", 20)
+		main.go("workbench")
+		await shot("s2_workbench", 20)
+		main.go("collection")
+		await shot("s3_collection", 20)
+		main.go("page")
+		main.open_settings()
+		await shot("s4_settings", 20)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.open_project("garden_bench_project")
+		await shot("s5_project_modal", 20)
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.start_level("tool_03")
+		await shot("s6_tool", 20)
+		main.start_level("route_03")
+		await shot("s7_route", 20)
+		main.start_level("spot_03")
+		await shot("s8_spot", 20)
+		main.start_level("chime_03")
+		await shot("s9_chime", 20)
+		quit()
+		return
 	if which == "place":
 		Game.settings["time_of_day"] = "day"
 		Game.world.completed.clear()
