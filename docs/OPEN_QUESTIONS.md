@@ -1,0 +1,3 @@
+- App name and package id (currently com.littlelines.game).
+- Repo license.
+- Pages: enable in Settings > Pages (gh-pages, root) or provide a token with Pages permission.
