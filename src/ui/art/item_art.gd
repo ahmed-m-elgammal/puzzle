@@ -90,8 +90,7 @@ static func draw(ci: CanvasItem, shape: String, color_token: String, c: Vector2,
 			sh.call(R.call(-0.38, -0.55, 0.45, 0.2), "card", 2)
 			for i in 5:
 				var y := -0.75 + i * 0.35
-				Doodle.circle(ci, c + Vector2(-0.6, y) * h, h * 0.07, "paper", seed + i, 3.0)
-			L.call(-0.25, -0.3, 0.3, -0.3, "pencil", 3.0)
+				L.call(-0.25, -0.3, 0.3, -0.3, "pencil", 3.0)
 		"stamp":
 			for r in 2:
 				for q in 2:
@@ -204,5 +203,28 @@ static func draw(ci: CanvasItem, shape: String, color_token: String, c: Vector2,
 			sh.call(P.call([[-0.45, -0.5], [0.45, -0.5], [0.5, 0.5], [-0.5, 0.5]]), fillc)
 			sh.call(E.call(0, 0.0, 0.2, 0.28), "sun", 2)
 			sh.call(R.call(-0.5, 0.5, 0.5, 0.65), "wood", 3)
+		"raincoat":
+			sh.call(P.call([[-0.8, 0.8], [-0.65, -0.1], [-0.3, -0.7], [0.3, -0.7], [0.65, -0.1], [0.8, 0.8]]), fillc)
+			sh.call(P.call([[-0.3, -0.7], [0.0, -0.2], [0.3, -0.7], [0.0, -0.95]]), "paper_dark", 2)
+			L.call(0, -0.2, 0, 0.8, "ink", 2.0)
+		"apron":
+			sh.call(P.call([[-0.35, -0.8], [0.35, -0.8], [0.3, -0.3], [0.7, 0.85], [-0.7, 0.85], [-0.3, -0.3]]), fillc)
+			sh.call(R.call(-0.3, 0.2, 0.3, 0.6), "card", 2)
+			L.call(-0.35, -0.8, -0.8, -0.95, "ink", 2.0)
+			L.call(0.35, -0.8, 0.8, -0.95, "ink", 2.0)
+		"vest":
+			sh.call(P.call([[-0.8, -0.7], [-0.15, -0.7], [0.0, -0.1], [0.15, -0.7], [0.8, -0.7], [0.7, 0.8], [-0.7, 0.8]]), fillc)
+			L.call(0, -0.1, 0, 0.8, "ink", 2.0)
+		"scarf":
+			sh.call(P.call([[-0.9, -0.4], [0.9, -0.4], [0.9, -0.05], [0.35, 0.0], [0.45, 0.9], [0.1, 0.9], [0.0, 0.0], [-0.9, -0.05]]), fillc)
+			L.call(-0.6, -0.4, -0.6, -0.05, "paper_dark", 2.0)
+			L.call(0.0, -0.4, 0.0, -0.02, "paper_dark", 2.0)
+			L.call(0.2, 0.55, 0.38, 0.55, "paper_dark", 2.0)
+		"ribbon":
+			sh.call(P.call([[0.0, 0.0], [-0.9, -0.55], [-0.9, 0.55]]), fillc)
+			sh.call(P.call([[0.0, 0.0], [0.9, -0.55], [0.9, 0.55]]), fillc, 2)
+			sh.call(E.call(0, 0, 0.2, 0.25), "sun", 3)
+			L.call(-0.1, 0.2, -0.4, 0.95, "ink", 2.0)
+			L.call(0.1, 0.2, 0.4, 0.95, "ink", 2.0)
 		_:
 			sh.call(E.call(0, 0, 0.8, 0.8), fillc)

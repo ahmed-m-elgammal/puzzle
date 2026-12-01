@@ -168,3 +168,4 @@ static func draw_resident(ci: CanvasItem, id: String, c: Vector2, t: float, redu
 			Doodle.stroke(ci, _P([[p.x + 60, p.y + 20], [p.x + 100, p.y + 10], [p.x + 110, p.y - 20]]), false, Doodle.col("ink"), 6.0, 7.0)
 			Doodle.line(ci, p + Vector2(-68, -16), p + Vector2(-56, -12), Doodle.col("ink"), 3.0, 1.0)
 			Doodle.line(ci, p + Vector2(-48, -16), p + Vector2(-38, -12), Doodle.col("ink"), 3.0, 2.0)
+	OutfitOverlay.draw(ci, id, p)

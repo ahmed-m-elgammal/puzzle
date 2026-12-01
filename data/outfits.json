@@ -4,35 +4,35 @@
    "id": "outfit_pip_raincoat",
    "name_key": "outfit.pip_raincoat",
    "resident_id": "pip",
-   "shape": "folded",
+   "shape": "raincoat",
    "color": "sky"
   },
   {
    "id": "outfit_wren_apron",
    "name_key": "outfit.wren_apron",
    "resident_id": "wren",
-   "shape": "folded",
+   "shape": "apron",
    "color": "leaf"
   },
   {
    "id": "outfit_bramble_vest",
    "name_key": "outfit.bramble_vest",
    "resident_id": "bramble",
-   "shape": "folded",
+   "shape": "vest",
    "color": "clay"
   },
   {
    "id": "outfit_quill_scarf",
    "name_key": "outfit.quill_scarf",
    "resident_id": "quill",
-   "shape": "folded",
+   "shape": "scarf",
    "color": "rose"
   },
   {
    "id": "outfit_marmalade_ribbon",
    "name_key": "outfit.marmalade_ribbon",
    "resident_id": "marmalade",
-   "shape": "folded",
+   "shape": "ribbon",
    "color": "sun"
   }
  ]

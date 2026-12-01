@@ -353,6 +353,43 @@ func _initialize() -> void:
 		await shot("c5_done", 70)
 		quit()
 		return
+	if which == "outfit_gallery":
+		for oid in Game.content.outfits: Game.world.owned_outfits[oid] = true
+		var g := Control.new()
+		g.set_script(load("res://tests/outfit_gallery_node.gd"))
+		g.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		main.overlay.add_child(g)
+		await shot("g1", 10)
+		quit()
+		return
+	if which == "reward":
+		main._on_puzzle_finished("tool_06", {"stamps": 3, "granted": [{"type": "outfit", "id": "outfit_pip_raincoat"}, {"type": "decoration", "id": "floor_lamp"}, {"type": "keepsake", "id": "market_keepsake"}, {"type": "ink", "amount": 8}]})
+		await shot("r1", 30)
+		quit()
+		return
+	if which == "place_new":
+		Game.settings["time_of_day"] = "day"
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project", "hedge_project"]: Game.world.completed[pid] = true
+		for d in ["floor_lamp", "reading_bench", "herb_tub", "brass_can"]: Game.world.owned_decorations[d] = true
+		print("PLACE ", Game.world.place_decoration("floor_lamp", "s1"), Game.world.place_decoration("herb_tub", "s2"), Game.world.place_decoration("brass_can", "s3"), Game.world.place_decoration("reading_bench", "s4"))
+		Game.world.current_place = "quiet_garden"
+		main.go("page")
+		await shot("pl1", 30)
+		quit()
+		return
+	if which == "outfits":
+		Game.settings["time_of_day"] = "day"
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project", "hedge_project"]: Game.world.completed[pid] = true
+		if OS.get_environment("OWN") != "0":
+			for oid in Game.content.outfits: Game.world.owned_outfits[oid] = true
+		Game.world.current_place = "quiet_garden"
+		main.go("page")
+		await shot("o1_garden", 30)
+		Game.world.current_place = "lantern_books"
+		main.go("page")
+		await shot("o2_shop", 30)
+		quit()
+		return
 	if which == "collection":
 		Game.merge.discover("seed_packet")
 		Game.merge.discover("sprout_pot")

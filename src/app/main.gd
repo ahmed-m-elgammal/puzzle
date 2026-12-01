@@ -325,6 +325,19 @@ func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
 			col.add_child(UI.label(Loc.t("results.ink", {"n": g.amount}), "body"))
 		elif g.type == "stickers":
 			col.add_child(UI.label(Loc.t("results.stickers", {"n": g.amount}), "body"))
+		elif g.type == "decoration":
+			var dic := ItemIcon.new().setup(g.id, true)
+			dic.custom_minimum_size = Vector2(80, 80)
+			col.add_child(dic)
+			col.add_child(UI.label(Loc.t("toast.deco_unlocked", {"name": Loc.t(Game.content.decorations[g.id].name_key)}), "small"))
+		elif g.type == "keepsake" or g.type == "outfit":
+			var kd: Dictionary = Game.content.keepsakes.get(g.id, {}) if g.type == "keepsake" else Game.content.outfits.get(g.id, {})
+			var kic := ItemIcon.new()
+			kic.shape = kd.get("shape", "heart")
+			kic.color_token = kd.get("color", "rose")
+			kic.custom_minimum_size = Vector2(80, 80)
+			col.add_child(kic)
+			col.add_child(UI.label(Loc.t("toast.keepsake_new" if g.type == "keepsake" else "toast.outfit_new", {"name": Loc.t(kd.get("name_key", ""))}), "small"))
 		rr.add_child(col)
 	if result.granted.is_empty():
 		rr.add_child(UI.label(Loc.t("results.no_new"), "body", "pencil"))

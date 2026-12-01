@@ -378,6 +378,8 @@
  "job.nono.hint_cell": "Fill the glowing square.",
  "hint.nono_first": "The numbers tell how many squares in a row to fill. Tap or drag to fill, and use Cross for squares you are sure are empty.",
  "hint.nono_plain": "Match each row and column to its numbers. A picture hides inside.",
+ "toast.keepsake_new": "New keepsake: {name}",
+ "toast.outfit_new": "New outfit: {name}",
  "item.golden_seed.name": "Golden sprout",
  "item.golden_plank.name": "Golden planks",
  "item.golden_sheet.name": "Golden paper",

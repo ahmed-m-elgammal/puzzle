@@ -378,6 +378,8 @@
  "job.nono.hint_cell": "املأ المربع المتوهج.",
  "hint.nono_first": "الأرقام تخبرك كم مربعاً متتالياً تملأ. المس أو اسحب لتملأ، واستعمل العلامة للمربعات التي تتأكد أنها فارغة.",
  "hint.nono_plain": "طابق كل صف وعمود مع أرقامه، فثمة صورة مخبأة هنا.",
+ "toast.keepsake_new": "تذكار جديد: {name}",
+ "toast.outfit_new": "زي جديد: {name}",
  "item.golden_seed.name": "برعم ذهبي",
  "item.golden_plank.name": "ألواح ذهبية",
  "item.golden_sheet.name": "ورق ذهبي",

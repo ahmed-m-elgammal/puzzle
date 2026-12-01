@@ -17,6 +17,8 @@ EXTRA_AR.update({
  "hint.nono_first": "الأرقام تخبرك كم مربعاً متتالياً تملأ. المس أو اسحب لتملأ، واستعمل العلامة للمربعات التي تتأكد أنها فارغة.",
  "hint.nono_plain": "طابق كل صف وعمود مع أرقامه، فثمة صورة مخبأة هنا.",
 })
+EXTRA_EN.update({"toast.keepsake_new": "New keepsake: {name}", "toast.outfit_new": "New outfit: {name}"})
+EXTRA_AR.update({"toast.keepsake_new": "تذكار جديد: {name}", "toast.outfit_new": "زي جديد: {name}"})
 EXTRA_EN.update({
  "item.golden_seed.name": "Golden sprout", "item.golden_plank.name": "Golden planks", "item.golden_sheet.name": "Golden paper",
  "keepsake.market": "Market ribbon spool", "keepsake.greenhouse": "Greenhouse glass shard", "keepsake.nook": "Reading nook button",

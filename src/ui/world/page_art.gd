@@ -270,6 +270,7 @@ static func draw_resident(ci: CanvasItem, id: String, c: Vector2, t: float, redu
 			Doodle.line(ci, p + Vector2(60, 0), p + Vector2(62, -30), Doodle.col("ink"), 3.5, 5.0)
 		"pip":
 			PipBubble.draw_pip(ci, p, 90.0, t)
+	OutfitOverlay.draw(ci, id, p)
 
 
 ## A traveller waiting at the edge of the garden, with a bubble showing what they hope for. Look comes from story.json.
