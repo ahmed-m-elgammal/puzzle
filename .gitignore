@@ -1,6 +1,6 @@
-.godot/
-build/
 *.idsig
 *.import
+.godot/
 build/
+store_shots/
 tools/__pycache__/

@@ -411,14 +411,18 @@ func _initialize() -> void:
 		return
 	if which == "store":
 		Game.settings["time_of_day"] = "day"
-		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project"]: Game.world.completed[pid] = true
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project", "hedge_project"]: Game.world.completed[pid] = true
+		for c in main.get_children():
+			if c is SplashOverlay: c.queue_free()
 		main.go("page")
 		await shot("01_home", 25)
+		# merge: mid-play board (deal pieces, then merge a few matching pairs)
 		main.start_level("merge_01")
+		for _w in 6: await process_frame
 		var mb = main.current.board
-		for k in 6:
+		for k in 7:
 			mb._deal()
-		for r in 2:
+		for r in 1:
 			var seen := {}
 			var merged := false
 			for ci in mb.board.size():
@@ -432,14 +436,55 @@ func _initialize() -> void:
 				seen[it] = ci
 			if not merged:
 				break
+		main.toast_label.modulate.a = 0.0
 		await shot("02_merge", 25)
-		main.start_level("word_01")
+		# word: one word found
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.start_level("word_02")
+		for _w in 6: await process_frame
+		var wb = main.current.board
+		if wb.wset.has("targets") and wb.wset.targets.size() > 0:
+			wb.found.append(0)
+			wb.changed.emit()
+			wb.queue_redraw()
 		await shot("03_word", 25)
-		main.start_level("nono_01")
-		# parked: NonoLogic.solution expects level.rows strings; nb.level dict differs. Static shot for now.
+		# nonogram: about 45% of the true cells filled
+		for ov in main.overlay.get_children():
+			if ov is Control and ov != main.toast_label: ov.queue_free()
+		main.start_level("nono_02")
+		for _w in 6: await process_frame
+		var nb = main.current.board
+		var nrows: Array = Game.content.jobs["nono_02"].rows
+		var want := 0
+		for rr in nrows: want += String(rr).count("#")
+		want = int(want * 0.45)
+		var cnt := 0
+		for y in nrows.size():
+			for x in String(nrows[y]).length():
+				if String(nrows[y])[x] == "#" and cnt < want:
+					nb.paint_value = 1
+					nb._apply(Vector2i(x, y))
+					cnt += 1
+		nb.queue_redraw()
 		await shot("04_nono", 25)
+		# collection with a spread of owned things, scrolled to the keepsake/decoration area
+		Game.merge.discover("seed_packet")
+		Game.merge.discover("sprout_pot")
+		Game.merge.discover("golden_seed")
+		for kid in ["garden_keepsake", "bookshop_keepsake", "market_keepsake"]: Game.world.keepsakes[kid] = true
+		for did in ["pinwheel", "lantern", "reading_bench", "floor_lamp", "herb_tub"]: Game.world.owned_decorations[did] = true
+		for oid in ["outfit_pip_raincoat", "outfit_wren_apron"]: Game.world.owned_outfits[oid] = true
 		main.go("collection")
-		await shot("05_collection", 25)
+		await shot("05_collection", 15)
+		var sc = _find_sc(main.current)
+		if sc != null:
+			sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value * 0.6)
+		await shot("05_collection", 8)
+		# reward drop
+		main.go("page")
+		main._on_puzzle_finished("tool_06", {"stamps": 3, "granted": [{"type": "outfit", "id": "outfit_pip_raincoat"}, {"type": "decoration", "id": "floor_lamp"}, {"type": "keepsake", "id": "market_keepsake"}, {"type": "ink", "amount": 8}]})
+		await shot("06_reward", 20)
 		quit()
 		return
 	if which == "screens":
