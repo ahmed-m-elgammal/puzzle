@@ -16,8 +16,8 @@ static func place_key(place: String) -> String:
 static func music_path(place: String, mode_name: String) -> String:
 	return "res://assets/audio/music_%s_%s.ogg" % [place_key(place), tod_key(mode_name)]
 
-static func ambience_path(mode_name: String) -> String:
-	return "res://assets/audio/amb_%s.ogg" % tod_key(mode_name)
+static func ambience_path(place: String, mode_name: String) -> String:
+	return "res://assets/audio/amb_%s_%s.ogg" % [place_key(place), tod_key(mode_name)]
 
 static func sfx_path(event: String) -> String:
 	return "res://assets/audio/sfx_%s.ogg" % event

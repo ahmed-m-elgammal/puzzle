@@ -18,18 +18,23 @@ def add(buf, sig, start, wrap=True):
     np.add.at(buf, idx, sig)
 
 def pluck(f, dur, kind="box", vel=1.0):
+    """Round, soft voices. No inharmonic sparkle partials; slower attack; the highs are rolled off."""
     t = np.arange(int(SR * dur)) / SR
-    if kind == "box":     # music box: bright bell partials
-        parts = [(1, 1.0, 3.0), (2.0, 0.35, 5.0), (2.76, 0.12, 7.0), (4.1, 0.05, 9.0)]
-    elif kind == "felt":  # soft felt piano
-        parts = [(1, 1.0, 1.6), (2, 0.45, 2.6), (3, 0.18, 3.6), (4, 0.06, 5.0)]
-    else:                 # warm, slow bell for night
-        parts = [(1, 1.0, 1.0), (2, 0.25, 1.8), (3.01, 0.08, 2.5)]
+    if kind == "box":     # warm music box: mostly the fundamental, a little second partial
+        parts = [(1, 1.0, 2.0), (2, 0.16, 3.2), (3, 0.03, 5.0)]
+        attack = 0.018
+    elif kind == "felt":  # felt piano: round, with a soft low body
+        parts = [(1, 1.0, 1.3), (2, 0.28, 2.0), (3, 0.07, 3.0), (0.5, 0.18, 1.5)]
+        attack = 0.014
+    else:                 # night: very soft, slow, hollow
+        parts = [(1, 1.0, 0.9), (2, 0.10, 1.6)]
+        attack = 0.05
     s = sum(a * np.sin(2 * np.pi * f * p * t) * np.exp(-d * t) for p, a, d in parts)
-    att = np.minimum(1.0, t / 0.006)
+    att = np.minimum(1.0, t / attack) ** 2
     return s * att * vel * 0.5
 
 def pad(freqs, dur, attack, release, amp=0.12):
+    freqs = [f / 2 if f > 520 else f for f in freqs]   # warm register, but not so low that phone speakers lose it
     t = np.arange(int(SR * dur)) / SR
     env = np.minimum(1.0, t / attack) * np.minimum(1.0, (dur - t) / release)
     env = np.clip(env, 0, 1) ** 1.5
@@ -81,12 +86,12 @@ def music(place, tod):
     else:
         scale = ["D4", "E4", "F4", "A4", "B4", "D5", "E5", "F5", "A5"]    # D dorian-ish, cosy and a little wistful
         chords = [["D3", "A3", "F4"], ["G2", "D3", "B3"], ["B2", "F3", "D4"], ["A2", "E3", "C4"]]
-    cfg = {"day": dict(kind="box" if place == "garden" else "felt", gap=(1.2, 2.4), oct=0, vel=0.75, padamp=0.10, wet=0.30),
-           "dusk": dict(kind="felt", gap=(1.8, 3.2), oct=-1, vel=0.7, padamp=0.14, wet=0.38),
-           "night": dict(kind="bell", gap=(3.5, 6.0), oct=-1, vel=0.55, padamp=0.12, wet=0.5)}[tod]
+    cfg = {"day": dict(kind="box" if place == "garden" else "felt", gap=(3.2, 5.5), oct=0, vel=0.6, padamp=0.16, wet=0.5, lp=2000),
+           "dusk": dict(kind="felt", gap=(4.0, 6.5), oct=0, vel=0.55, padamp=0.18, wet=0.55, lp=1700),
+           "night": dict(kind="bell", gap=(6.0, 9.5), oct=0, vel=0.45, padamp=0.16, wet=0.6, lp=1300)}[tod]
     seg = LEN / len(chords)
     for i, ch in enumerate(chords):
-        add(buf, pad([hz(midi(n)) for n in ch], seg + 3.0, 2.5, 3.0, cfg["padamp"]), i * seg - 0.5)
+        add(buf, pad([hz(midi(n)) for n in ch], seg + 4.0, 3.5, 4.0, cfg["padamp"]), i * seg - 0.8)
     t = 0.8; last = 3
     while t < LEN - 2.0:
         step = int(np.clip(last + rng.integers(-2, 3), 0, len(scale) - 1))
@@ -96,42 +101,63 @@ def music(place, tod):
         add(buf, pluck(hz(m), 3.2, cfg["kind"], cfg["vel"] * rng.uniform(0.7, 1.0)), t)
         last = step
         t += rng.uniform(*cfg["gap"])
-    buf = reverb(buf, 2.6, cfg["wet"], 3)
-    if tod == "night": buf = lowpass(buf, 2500)
-    return norm(buf, {"day": 0.5, "dusk": 0.45, "night": 0.38}[tod])
+    buf = reverb(buf, 3.6, cfg["wet"], 3)
+    buf = lowpass(buf, cfg["lp"])
+    return norm(buf, {"day": 0.34, "dusk": 0.30, "night": 0.26}[tod])
 
 # ---------------- ambience ----------------
 def chirp(base, dur, rng):
     t = np.arange(int(SR * dur)) / SR
-    sweep = base * (1 + 0.35 * np.sin(2 * np.pi * rng.uniform(8, 18) * t) * np.exp(-t * 6) + rng.uniform(-0.2, 0.2) * t / dur)
+    sweep = base * (1 + 0.18 * np.sin(2 * np.pi * rng.uniform(5, 10) * t) * np.exp(-t * 5) + rng.uniform(-0.1, 0.1) * t / dur)
     return np.sin(2 * np.pi * np.cumsum(sweep) / SR) * np.sin(np.pi * t / dur) ** 2 * 0.5
 
-def ambience(tod, L=20.0):
-    rng = np.random.default_rng({"day": 11, "dusk": 12, "night": 13}[tod])
+def put(out, sig, start):
+    idx = (np.arange(len(sig)) + int(start * SR)) % len(out)
+    np.add.at(out, idx, sig)
+
+def breeze(N, L, rng, cutoff, depth):
+    b = lowpass(rng.standard_normal(N), cutoff)
+    b = highpass(b, 60)
+    t = np.arange(N) / SR
+    lfo = 1 - depth + depth * (0.5 + 0.5 * np.sin(2 * np.pi * 2 * t / L + 1.0)) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t / L))
+    return b / np.abs(b).max() * lfo
+
+def ambience(place, tod, L=20.0):
+    rng = np.random.default_rng(sum(map(ord, place + tod)) + 7)
     N = int(SR * L); t = np.arange(N) / SR
-    breeze = lowpass(rng.standard_normal(N), 500)
-    breeze = highpass(breeze, 80)
-    lfo = 0.6 + 0.4 * np.sin(2 * np.pi * 3 * t / L + 1.0) * np.sin(2 * np.pi * 5 * t / L)
-    out = breeze / np.abs(breeze).max() * lfo * {"day": 0.30, "dusk": 0.34, "night": 0.18}[tod]
-    if tod in ("day", "dusk"):
-        count = 14 if tod == "day" else 5
-        for _ in range(count):
-            start = rng.uniform(0, L); base = rng.uniform(2300, 3600)
-            for k in range(rng.integers(1, 4)):
-                add(out, chirp(base * rng.uniform(0.9, 1.1), rng.uniform(0.08, 0.16), rng), start + k * 0.17) if False else None
-                c = chirp(base * rng.uniform(0.9, 1.1), rng.uniform(0.08, 0.16), rng)
-                idx = (np.arange(len(c)) + int((start + k * 0.17) * SR)) % N
-                np.add.at(out, idx, c * 0.18)
-    else:
-        for voice, f0 in enumerate((4300, 4700, 3900)):   # crickets: pulse trains in slow bursts
-            rate = 28 + voice * 3
-            burst_rate = 0.35 + voice * 0.07          # bursts per second
-            cyc = round(burst_rate * L) / L          # whole cycles per loop keeps it seamless
-            gate = np.clip(np.sin(2 * np.pi * cyc * t + voice * 2.0) * 3, 0, 1)
-            pulse = (np.sin(2 * np.pi * rate * t) > 0.2).astype(float)
-            pulse = lowpass(pulse, 120)
-            out += np.sin(2 * np.pi * f0 * t) * pulse * gate * 0.06
-    return norm(out, {"day": 0.5, "dusk": 0.45, "night": 0.4}[tod])
+    if place == "garden":
+        out = breeze(N, L, rng, 380, 0.5) * {"day": 0.34, "dusk": 0.36, "night": 0.22}[tod]   # warm, low breeze
+        if tod in ("day", "dusk"):
+            count = 7 if tod == "day" else 3
+            birds = np.zeros(N)
+            for _ in range(count):
+                start = rng.uniform(0, L); base = rng.uniform(1700, 2700)
+                for k in range(rng.integers(1, 3)):
+                    put(birds, chirp(base * rng.uniform(0.92, 1.08), rng.uniform(0.12, 0.2), rng) * 0.2, start + k * 0.25)
+            out += lowpass(birds, 3200)
+        else:
+            for voice, f0 in enumerate((3600, 3900, 3300)):   # soft crickets, lowered and rolled off
+                rate = 24 + voice * 2
+                cyc = round((0.28 + voice * 0.05) * L) / L
+                gate = np.clip(np.sin(2 * np.pi * cyc * t + voice * 2.0) * 2.5, 0, 1)
+                pulse = lowpass((np.sin(2 * np.pi * rate * t) > 0.3).astype(float), 90)
+                out += np.sin(2 * np.pi * f0 * t) * pulse * gate * 0.04
+            out = lowpass(out, 3800)
+    else:   # bookshop: room tone, a soft fireplace, and rain on the window at night
+        out = breeze(N, L, rng, 160, 0.25) * 0.28        # low room tone
+        crackle = np.zeros(N)
+        rate = {"day": 3.0, "dusk": 5.0, "night": 4.0}[tod]
+        for _ in range(int(rate * L)):
+            n = int(SR * rng.uniform(0.004, 0.02))
+            click = rng.standard_normal(n) * np.exp(-np.arange(n) / n * 5) * rng.uniform(0.05, 0.5) ** 2
+            put(crackle, click, rng.uniform(0, L))
+        crackle = lowpass(highpass(crackle, 400), 2600)
+        glow = lowpass(rng.standard_normal(N), 220) * (0.6 + 0.4 * np.sin(2 * np.pi * 4 * t / L))
+        out += crackle / (np.abs(crackle).max() + 1e-9) * 0.35 + glow / np.abs(glow).max() * 0.12
+        if tod == "night":
+            rain = lowpass(highpass(rng.standard_normal(N), 1400), 5200) * (0.8 + 0.2 * np.sin(2 * np.pi * 3 * t / L))
+            out += rain / np.abs(rain).max() * 0.17
+    return norm(out, {"day": 0.34, "dusk": 0.32, "night": 0.28}[tod])
 
 # ---------------- SFX ----------------
 def env_note(f, dur, kind="box", vel=1.0): return pluck(f, dur, kind, vel)
@@ -157,14 +183,15 @@ def sfx(name):
     x = table[name]()
     x = reverb(np.pad(x, (0, int(SR * 0.6))), 0.9, 0.25, 5) if name not in ("button", "tap") else np.pad(x, (0, 200))
     fade = int(SR * 0.02); x[-fade:] *= np.linspace(1, 0, fade)
-    return norm(x, {"button": 0.3, "invalid": 0.25}.get(name, 0.5))
+    return norm(lowpass(x, 3200), {"button": 0.22, "invalid": 0.2}.get(name, 0.36))
 
 if __name__ == "__main__":
     for place in ("garden", "bookshop"):
         for tod in ("day", "dusk", "night"):
             save(f"music_{place}_{tod}", music(place, tod), 2)
-    for tod in ("day", "dusk", "night"):
-        save(f"amb_{tod}", ambience(tod), 2)
+    for place in ("garden", "bookshop"):
+        for tod in ("day", "dusk", "night"):
+            save(f"amb_{place}_{tod}", ambience(place, tod), 2)
     for n in ("button", "select", "place", "invalid", "reveal", "merge", "discover", "restore", "complete"):
         save(f"sfx_{n}", sfx(n), 3)
     print(sorted(os.listdir(OUT)))

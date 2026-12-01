@@ -15,7 +15,7 @@ var rewards: RewardService
 var dealer: PuzzleDealer
 var deal_rng := RandomNumberGenerator.new()
 var saver := SaveService.new()
-var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "music_vol": 0.7, "sfx_vol": 0.9, "locale": "en", "time_of_day": "auto"}
+var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "music_vol": 0.5, "audio_v": 2, "sfx_vol": 0.9, "locale": "en", "time_of_day": "auto"}
 var tutorial: Dictionary = {}
 var puzzle_in_progress: Dictionary = {}
 var analytics_log: Array = []   # local only, never transmitted
@@ -63,6 +63,9 @@ func profile() -> Dictionary:
 func _apply_profile(p: Dictionary) -> void:
 	for k in p.get("settings", {}):
 		settings[k] = p.settings[k]
+	if int(settings.get("audio_v", 1)) < 2:   # one-time: the retuned audio starts at the new, lower default
+		settings["music_vol"] = 0.5
+		settings["audio_v"] = 2
 	tutorial = p.get("tutorial", {})
 	inventory.from_dict(p.get("inventory", {}))
 	merge.from_dict(p.get("merge", {}))

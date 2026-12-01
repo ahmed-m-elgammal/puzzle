@@ -8,9 +8,10 @@ func run() -> void:
 			t.check(ResourceLoader.exists(mp), "music exists: " + mp)
 			var s = load(mp)
 			t.check(s is AudioStreamOggVorbis and s.get_length() > 20.0, "music loads and is a long loop: " + mp)
-	for mode in ["dawn", "day", "dusk", "night"]:
-		var ap: String = AudioPlan.ambience_path(mode)
-		t.check(ResourceLoader.exists(ap) and load(ap) is AudioStreamOggVorbis, "ambience loads: " + ap)
+	for place in AudioPlan.PLACES:
+		for mode in ["dawn", "day", "dusk", "night"]:
+			var ap: String = AudioPlan.ambience_path(place, mode)
+			t.check(ResourceLoader.exists(ap) and load(ap) is AudioStreamOggVorbis, "ambience loads: " + ap)
 	t.check(AudioPlan.music_path("quiet_garden", "dawn") == AudioPlan.music_path("quiet_garden", "day"), "dawn shares the day loop")
 	t.check(AudioPlan.music_path("lantern_books", "night") != AudioPlan.music_path("quiet_garden", "night"), "places sound different")
 	t.check(AudioPlan.music_path("unknown", "bogus").ends_with("music_garden_day.ogg"), "unknown falls back to garden day")

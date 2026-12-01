@@ -47,13 +47,13 @@ func target_music_db() -> float:
 	var s := _settings()
 	if not s.get("music", true):
 		return -80.0
-	return AudioPlan.vol_db(float(s.get("music_vol", 0.7))) - 6.0
+	return AudioPlan.vol_db(float(s.get("music_vol", 0.5))) - 6.0
 
 func target_amb_db() -> float:
 	var s := _settings()
 	if not s.get("music", true):
 		return -80.0
-	return AudioPlan.vol_db(float(s.get("music_vol", 0.7))) - (14.0 if s.get("reduced_motion", false) else 10.0)
+	return AudioPlan.vol_db(float(s.get("music_vol", 0.5))) - (14.0 if s.get("reduced_motion", false) else 10.0)
 
 func refresh() -> void:
 	if not started:
@@ -64,7 +64,7 @@ func refresh() -> void:
 		place = g.world.current_place
 	var mode: String = Lighting.current(Lighting.mode_setting()).name
 	var mp := AudioPlan.music_path(place, mode)
-	var ap := AudioPlan.ambience_path(mode)
+	var ap := AudioPlan.ambience_path(place, mode)
 	if mp != cur_music:
 		cur_music = mp
 		_front_music = not _front_music

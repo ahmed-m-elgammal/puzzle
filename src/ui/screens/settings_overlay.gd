@@ -57,7 +57,7 @@ func _build() -> void:
 		sl.min_value = 0.0
 		sl.max_value = 1.0
 		sl.step = 0.1
-		sl.value = float(Game.settings.get(vkey, 0.7))
+		sl.value = float(Game.settings.get(vkey, 0.5 if vkey == "music_vol" else 0.9))
 		sl.custom_minimum_size = Vector2(380, 64)
 		_style_slider(sl)
 		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
