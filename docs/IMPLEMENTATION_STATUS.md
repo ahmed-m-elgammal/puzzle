@@ -30,3 +30,9 @@ Built and run: 6 levels (4 letters up to 7) in English and Arabic, each with its
 
 ## Merge basket, new puzzle type
 Built and run: 6 levels on a 4x3 board, goals from the three existing merge chains (seeds, wood, paper): grow a flower pot, a garden basket, a sketch map, mixed baskets up to a garden basket plus an illustrated sign. The basket deals one piece at a time (it waits when the board is full, nothing is ever deleted), drag or tap-select/tap-target to merge two matching pieces into the next tier, tier pips on every piece, new-discovery flash, undo (60 steps), restart, goals panel with have/need, hints (glowing pair or glowing basket). Dealer plug-in row, JobScreen board, content validator hook (chains known, goals growable, greedy-play solvability proof per level), rewards, en and ar strings. Tests: tests/test_merge.gd; headless play finishes levels with 0 misses in exactly min_moves steps. Not verified: real finger dragging on a phone (headless input events only).
+
+## Release plumbing (added 2026-12-01), all UNTESTED on devices and with real keys
+- Content estimate: docs/CONTENT_ESTIMATE.md (estimate, not measured on players).
+- OTA content packs (data only): src/core/content/content_pack.gd, src/services/pack_service.gd, docs/OTA.md. Headless logic tests pass; live download from a real manifest not exercised.
+- Purchases service (RevenueCat adapter, off by default, no UI, nothing gated): src/services/purchases.gd, docs/REVENUECAT.md. Native plugin not installed; Godot 4.3 compatibility unverified.
+- Manual GitHub workflows for Android AAB and iOS TestFlight: never run. See docs/RELEASE_SECRETS.md.
