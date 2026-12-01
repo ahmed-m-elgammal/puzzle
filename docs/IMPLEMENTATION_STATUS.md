@@ -1,14 +1,18 @@
 # Status (only items that were run are marked done)
 
-Done and run (headless, 1278 tests passing; screenshots at 800x360 landscape):
+Done and run (headless, 1675 tests passing; screenshots at 800x360, 2400x1080 and 2048x1536 landscape):
 - Core: content data (10 solver-verified sort levels), puzzle/merge/economy/world/save cores, adaptive features (reverse-scramble generator, frustration-based hint offers, need-aware drops, adaptive touch tolerance, local event log).
 - Garden jobs: Watering paths (8), Tool repair (6, A* solver), Pattern planting (6), all data-driven with solvers/verifiers and hint integration. Tool repair pays tools that unlock 3 extra garden spots (flower bed, herb patch, hedge).
 - Endowment: rename the garden and residents (20 chars), place decorations anywhere on the ground or in slots, Share button that exports the garden as a PNG (capture tested headless; the browser download itself is not).
 - Random puzzle dealer (src/core/dealer/puzzle_dealer.gd): one registry table (TYPES), no 3 in a row, sorting first for 2 puzzles, garden-need weighting, frustration-aware. Puzzles tab removed; Next puzzle / Previous puzzle (replays the most recent puzzle, same seed).
 - Time-of-day lighting: dawn/day/dusk/night from the local clock with a settings override, fireflies, shadows, reduced-motion variant.
+- More puzzle types: Route and connect, Spot and find, Wind chimes (6 levels each, solvers/verifiers, hint integration).
+- Story: 13 letters and memories, 3 visitors who ask for one item (no deadline), rotating resident dialogue, all EN and AR.
+- Places: Lantern Lane Books (4 jobs, 2 residents, 3 tools with their own puzzles), a gate in the garden fence and a door in the shop, a hand-drawn map with faded places to come. Decorating and visitors are garden-only.
+- Responsive: margins filled on wide and tall screens, safe-area insets on native builds (not run on a device).
 - Web build on GitHub Pages with versioned asset names (cache busting). Android debug APK export existed for an earlier UI and has not been rebuilt since.
 
-Not verified: real phone touch, fullscreen and orientation lock on a phone (iOS Safari has no fullscreen API), Arabic/RTL visuals, audio on device, the share download in a real browser, need-aware drops over a full playthrough, lighting over a real day.
+Not verified: touch targets are about 37 to 41 dp at 800x360 (under 48 dp), 2778x1284 was not reviewed, real phone touch, fullscreen and orientation lock on a phone (iOS Safari has no fullscreen API), Arabic/RTL visuals, audio on device, the share download in a real browser, need-aware drops over a full playthrough, lighting over a real day.
 
 Known gaps: deal history and the last frustration score are in memory only (reset on reload). Endless generated puzzles pay rewards on every play. Dawn and dusk look alike. The herb patch name card overlaps its art at 800x360. Watering paths 3-stamp threshold is strict (exact shortest).
 Skipped by decision: Elo rating, Bayesian tracing, bandit, resident utility AI, layered music. The Music toggle exists but there is no music.
