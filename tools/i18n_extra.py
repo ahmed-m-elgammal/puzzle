@@ -1,6 +1,6 @@
 # Strings added after the first dictionaries. Merged in gen_i18n.py before the parity check.
-EXTRA_EN = {"settings.music_vol": "Music volume", "settings.sfx_vol": "Effects volume"}
-EXTRA_AR = {"settings.music_vol": "مستوى الموسيقى", "settings.sfx_vol": "مستوى المؤثرات"}
+EXTRA_EN = {"settings.music_vol": "Music volume", "settings.sfx_vol": "Effects volume", "game.name_en": "Little Lines", "game.name_ar": "خطوط صغيرة"}
+EXTRA_AR = {"settings.music_vol": "مستوى الموسيقى", "settings.sfx_vol": "مستوى المؤثرات", "game.name_en": "Little Lines", "game.name_ar": "خطوط صغيرة"}
 EXTRA_EN.update({
  "job.nonogram.title": "Picture by numbers {n}", "job.nonogram.btn": "Picture by numbers {done}/{total}",
  "job.nono.status": "{n} of {total} filled right", "job.nono.fill": "Fill", "job.nono.cross": "Cross",

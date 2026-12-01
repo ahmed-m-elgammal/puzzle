@@ -365,6 +365,8 @@
  "item.illustrated_sign.name": "لافتة مرسومة",
  "settings.music_vol": "مستوى الموسيقى",
  "settings.sfx_vol": "مستوى المؤثرات",
+ "game.name_en": "Little Lines",
+ "game.name_ar": "خطوط صغيرة",
  "job.nonogram.title": "صورة بالأرقام {n}",
  "job.nonogram.btn": "صورة بالأرقام {done}/{total}",
  "job.nono.status": "ملأت {n} من {total} بشكل صحيح",

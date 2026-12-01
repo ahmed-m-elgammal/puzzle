@@ -23,6 +23,7 @@ func _ready() -> void:
 	Game.toast.connect(show_toast)
 	Loc.locale_changed.connect(_apply_layout_direction)
 	_build_shell()
+	add_child(SplashOverlay.new())
 	if Game.save_notice == "corrupt_recovered":
 		show_toast("toast.save_recovered")
 	elif Game.save_notice == "corrupt_reset":
@@ -38,6 +39,8 @@ func _apply_layout_direction() -> void:
 
 func _build_shell() -> void:
 	for c in get_children():
+		if c is SplashOverlay:
+			continue
 		c.queue_free()
 	var bg := ColorRect.new()
 	bg.color = Doodle.col("paper")

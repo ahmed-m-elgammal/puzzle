@@ -15,6 +15,13 @@ func _initialize() -> void:
 	var scene: PackedScene = load("res://src/app/main.tscn")
 	main = scene.instantiate()
 	root.add_child(main)
+	if OS.get_environment("JOB") == "splash":
+		await shot("s1_show", 2)
+		await shot("s2_hold", 5)
+		await shot("s3_after", 45)
+		print("SPLASH done")
+		quit()
+		return
 	await shot("j_boot", 12)
 	var Game = root.get_node("Game")
 	Game.set_flag("tut_welcome")
@@ -133,6 +140,20 @@ func _initialize() -> void:
 			if ov is Control and ov != main.toast_label: ov.queue_free()
 		main.open_visitor("juniper")
 		await shot("m5_visitor", 30)
+		quit()
+		return
+	if which == "splash":
+		await shot("s1_show", 5)
+		await shot("s2_hold", 20)
+		await shot("s3_after", 90)
+		print("SPLASH done")
+		quit()
+		return
+	if which == "splash":
+		await shot("s1_show", 5)
+		await shot("s2_hold", 20)
+		await shot("s3_after", 90)
+		print("SPLASH done")
 		quit()
 		return
 	if which.begins_with("merge"):
