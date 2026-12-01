@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.3"
+  GODOT_VERSION: "4.3.0"
   PACKAGE_ID: ${{ vars.PACKAGE_ID }}
 
 jobs:
@@ -96,11 +96,11 @@ jobs:
       - name: Install Godot Android build template and editor settings
         run: |
           set -eu
-          T="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          T="$HOME/.local/share/godot/export_templates/${GODOT_VERSION%.0}.stable"
           [ -d "$T" ] || T="$(find "$HOME" -type d -path '*export_templates/4.3*' -prune | head -n1)"
           mkdir -p android/build
           unzip -q -o "$T/android_source.zip" -d android/build
-          echo "${GODOT_VERSION}.stable" > android/.build_version
+          echo "${GODOT_VERSION%.0}.stable" > android/.build_version
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<SETTINGS
           [gd_resource type="EditorSettings" format=3]

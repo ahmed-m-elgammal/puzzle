@@ -22,13 +22,14 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.3"
+  GODOT_VERSION: "4.3.0"
   PACKAGE_ID: ${{ vars.PACKAGE_ID }}
   TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
 
 jobs:
   build:
-    runs-on: macos-15
+    # App Store Connect rejects uploads built with an SDK older than iOS 26 (since 2026-04-28).
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - name: Check inputs and configuration
