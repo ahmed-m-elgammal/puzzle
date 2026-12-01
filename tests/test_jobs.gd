@@ -90,3 +90,13 @@ func run() -> void:
 	t.check(PlantLogic.target(mr) == [2, 0, 1], "mirror flips left to right")
 	t.check(PlantLogic.plant([1, 0], 0, 1) == [0, 0], "planting the same flower again clears the square")
 	t.check(PlantLogic.hint(mr, [2, 1, 1]).clear == true or PlantLogic.hint(mr, [2, 1, 1]).cell == 1, "hint finds the stray flower")
+	# --- tools gate the new garden spots ---
+	var tool_given := {}
+	for id in c.job_order.tool_repair:
+		for rw in c.jobs[id].rewards:
+			if rw.type == "item":
+				tool_given[rw.id] = true
+	for pid in ["flower_bed_project", "herb_patch_project", "hedge_project"]:
+		for rq in c.projects[pid].requirements:
+			var base_ok: bool = tool_given.has(rq.item_id) or c.item(rq.item_id).get("category", "") == "crafted" or rq.item_id in ["twig_bundle", "sprout_pot"]
+			t.check(base_ok, "%s requirement %s can be earned" % [pid, rq.item_id])

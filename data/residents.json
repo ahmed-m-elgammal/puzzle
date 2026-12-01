@@ -8,7 +8,8 @@
     "dialog.pip.welcome"
    ],
    "reacts_to": [
-    "garden_bench_project"
+    "garden_bench_project",
+    "hedge_project"
    ]
   },
   {
@@ -19,7 +20,8 @@
     "dialog.wren.intro"
    ],
    "reacts_to": [
-    "garden_path_project"
+    "garden_path_project",
+    "flower_bed_project"
    ]
   },
   {
@@ -30,7 +32,8 @@
     "dialog.bramble.intro"
    ],
    "reacts_to": [
-    "greenhouse_roof_project"
+    "greenhouse_roof_project",
+    "herb_patch_project"
    ]
   }
  ]

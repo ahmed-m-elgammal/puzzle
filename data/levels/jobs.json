@@ -965,6 +965,11 @@
    "rewards": [
     {
      "type": "item",
+     "id": "rake",
+     "amount": 1
+    },
+    {
+     "type": "item",
      "id": "twig_bundle",
      "amount": 1
     },
@@ -997,8 +1002,13 @@
    "rewards": [
     {
      "type": "item",
+     "id": "trowel",
+     "amount": 1
+    },
+    {
+     "type": "item",
      "id": "twig_bundle",
-     "amount": 2
+     "amount": 1
     },
     {
      "type": "ink",
@@ -1027,6 +1037,11 @@
    ],
    "min_moves": 12,
    "rewards": [
+    {
+     "type": "item",
+     "id": "watering_can",
+     "amount": 1
+    },
     {
      "type": "item",
      "id": "twig_bundle",
@@ -1064,6 +1079,11 @@
    ],
    "min_moves": 15,
    "rewards": [
+    {
+     "type": "item",
+     "id": "garden_gloves",
+     "amount": 1
+    },
     {
      "type": "item",
      "id": "plank_stack",
@@ -1133,6 +1153,11 @@
    ],
    "min_moves": 24,
    "rewards": [
+    {
+     "type": "item",
+     "id": "rake",
+     "amount": 1
+    },
     {
      "type": "item",
      "id": "plank_stack",

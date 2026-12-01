@@ -102,12 +102,12 @@ def bfs_min(state, n):
     return None
 
 TOOLS = [  # id, tool item, n, wanted min moves range, rewards
-    ("tool_01", "rake", 2, (3, 8), [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 8}]),
-    ("tool_02", "trowel", 3, (6, 10), [{"type": "item", "id": "twig_bundle", "amount": 2}, {"type": "ink", "amount": 10}]),
-    ("tool_03", "watering_can", 3, (10, 14), [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 1}, {"type": "ink", "amount": 10}]),
-    ("tool_04", "garden_gloves", 3, (14, 18), [{"type": "item", "id": "plank_stack", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 12}]),
+    ("tool_01", "rake", 2, (3, 8), [{"type": "item", "id": "rake", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 8}]),
+    ("tool_02", "trowel", 3, (6, 10), [{"type": "item", "id": "trowel", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 10}]),
+    ("tool_03", "watering_can", 3, (10, 14), [{"type": "item", "id": "watering_can", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 1}, {"type": "ink", "amount": 10}]),
+    ("tool_04", "garden_gloves", 3, (14, 18), [{"type": "item", "id": "garden_gloves", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 1}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 12}]),
     ("tool_05", "clay_pot", 3, (18, 22), [{"type": "item", "id": "plank_stack", "amount": 2}, {"type": "ink", "amount": 15}]),
-    ("tool_06", "rake", 3, (22, 26), [{"type": "item", "id": "plank_stack", "amount": 2}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 15}]),
+    ("tool_06", "rake", 3, (22, 26), [{"type": "item", "id": "rake", "amount": 1}, {"type": "item", "id": "plank_stack", "amount": 2}, {"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 15}]),
 ]
 
 def make_tools():

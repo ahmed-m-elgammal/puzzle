@@ -97,6 +97,90 @@
    ],
    "resident": "pip",
    "reaction_key": "dialog.pip.bench"
+  },
+  {
+   "id": "flower_bed_project",
+   "page_id": "quiet_garden",
+   "title_key": "project.bed.title",
+   "desc_key": "project.bed.desc",
+   "node": "bed",
+   "requirements": [
+    {
+     "item_id": "rake",
+     "amount": 1
+    },
+    {
+     "item_id": "trowel",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "garden_path_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "resident": "wren",
+   "reaction_key": "dialog.wren.bed"
+  },
+  {
+   "id": "herb_patch_project",
+   "page_id": "quiet_garden",
+   "title_key": "project.herbs.title",
+   "desc_key": "project.herbs.desc",
+   "node": "herbs",
+   "requirements": [
+    {
+     "item_id": "watering_can",
+     "amount": 1
+    },
+    {
+     "item_id": "sprout_pot",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "flower_bed_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "resident": "bramble",
+   "reaction_key": "dialog.bramble.herbs"
+  },
+  {
+   "id": "hedge_project",
+   "page_id": "quiet_garden",
+   "title_key": "project.hedge.title",
+   "desc_key": "project.hedge.desc",
+   "node": "hedge",
+   "requirements": [
+    {
+     "item_id": "garden_gloves",
+     "amount": 1
+    },
+    {
+     "item_id": "twig_bundle",
+     "amount": 2
+    }
+   ],
+   "prerequisites": [
+    "herb_patch_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "resident": "pip",
+   "reaction_key": "dialog.pip.hedge"
   }
  ]
 }

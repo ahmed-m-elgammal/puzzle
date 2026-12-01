@@ -8,9 +8,12 @@ const NODES := {
 	"path": Rect2(520, 640, 620, 400),
 	"greenhouse": Rect2(1000, 250, 560, 430),
 	"bench": Rect2(110, 520, 440, 300),
+	"bed": Rect2(560, 300, 380, 240),
+	"herbs": Rect2(1090, 700, 420, 240),
+	"hedge": Rect2(40, 160, 420, 250),
 }
-const LABEL_AT := {"path": Vector2(830, 790), "greenhouse": Vector2(1280, 690), "bench": Vector2(330, 790)}
-const RESIDENT_POS := {"wren": Vector2(470, 330), "bramble": Vector2(930, 560), "pip": Vector2(300, 880)}
+const LABEL_AT := {"path": Vector2(830, 790), "greenhouse": Vector2(1280, 690), "bench": Vector2(330, 790), "bed": Vector2(750, 480), "herbs": Vector2(1230, 985), "hedge": Vector2(250, 420)}
+const RESIDENT_POS := {"wren": Vector2(520, 220), "bramble": Vector2(930, 560), "pip": Vector2(300, 880)}
 
 static func _P(arr: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -81,6 +84,8 @@ static func draw_scene(ci: CanvasItem, reveal: Dictionary, t: float, reduced: bo
 	_node(ci, "path", reveal.get("path", 0.0), t, reduced)
 	_node(ci, "greenhouse", reveal.get("greenhouse", 0.0), t, reduced)
 	_node(ci, "bench", reveal.get("bench", 0.0), t, reduced)
+	for extra in ["bed", "herbs", "hedge"]:
+		_node(ci, extra, reveal.get(extra, 0.0), t, reduced)
 	# foreground bushes frame the scene
 	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(40, 1060), 190, 110, 22), "leaf_dark", 11.0, 4.0)
 	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(210, 1075), 130, 80, 18), "leaf", 12.0, 4.0)
@@ -133,6 +138,9 @@ static func _node(ci: CanvasItem, id: String, rv: float, t: float, reduced: bool
 			Doodle.shape(ci, Doodle.star_pts(c + Vector2(cos(a), sin(a)) * rad * 0.9, 14.0), "sun", float(i), 3.0, "ink", 1.0 - rv)
 
 static func _draw_stage(ci: CanvasItem, id: String, r: Rect2, restored: bool, a: float) -> void:
+	if id in ["bed", "herbs", "hedge"]:
+		_draw_tool_stage(ci, id, r, restored, a)
+		return
 	var ink := "ink" if restored else "pencil"
 	var f := func(tok: String) -> String: return tok if restored else ""
 	match id:
@@ -177,6 +185,55 @@ static func _draw_stage(ci: CanvasItem, id: String, r: Rect2, restored: bool, a:
 				Doodle.stroke(ci, _P([[o.x + 40, o.y + 220], [o.x + 190, o.y + 190], [o.x + 200, o.y + 215], [o.x + 50, o.y + 245]]), true, Doodle.col("pencil", a), 3.0, 1.0)
 				Doodle.stroke(ci, _P([[o.x + 230, o.y + 200], [o.x + 400, o.y + 150], [o.x + 410, o.y + 180], [o.x + 240, o.y + 230]]), true, Doodle.col("pencil", a), 3.0, 2.0)
 				Doodle.stroke(ci, _P([[o.x + 120, o.y + 120], [o.x + 140, o.y + 20], [o.x + 165, o.y + 25], [o.x + 150, o.y + 125]]), true, Doodle.col("pencil", a), 3.0, 3.0)
+
+## Stages for the tool-unlocked spots. Unrestored = pencil scribbles; restored = inked and coloured.
+static func _draw_tool_stage(ci: CanvasItem, id: String, r: Rect2, restored: bool, a: float) -> void:
+	var o := r.position
+	match id:
+		"bed":
+			var soil := Rect2(o + Vector2(30, 70), Vector2(320, 140))
+			if restored:
+				Doodle.shape(ci, Doodle.round_rect_pts(soil, 26), "wood", 3.0, 4.0, "ink", a)
+				for i in 5:
+					ItemArt.draw(ci, "flower", ["rose", "sun", "sky", "rose", "sun"][i], o + Vector2(70 + i * 62, 120 + (i % 2) * 36), 78, float(i), a)
+				for i in 6:
+					Doodle.shape(ci, Doodle.ellipse_pts(o + Vector2(30 + i * 64, 218), 22, 12, 10), "pencil", float(i), 3.0, "ink", a)
+			else:
+				Doodle.stroke(ci, Doodle.round_rect_pts(soil, 26), true, Doodle.col("pencil", a), 3.0, 3.0)
+				for i in 7:
+					var b := o + Vector2(60 + i * 42, 190 - (i % 3) * 36)
+					Doodle.line(ci, b, b + Vector2(-14, -52), Doodle.col("pencil", a), 3.0, float(i))
+					Doodle.line(ci, b, b + Vector2(18, -44), Doodle.col("pencil", a), 3.0, float(i) + 4.0)
+					Doodle.line(ci, b, b + Vector2(2, -60), Doodle.col("pencil", a), 3.0, float(i) + 8.0)
+		"herbs":
+			if restored:
+				for i in 4:
+					var p := o + Vector2(70 + i * 95, 150 + (i % 2) * 40)
+					ItemArt.draw(ci, "pot", "clay", p, 110, float(i), a)
+					ItemArt.draw(ci, "leaf", "leaf", p + Vector2(0, -70), 70, float(i) + 3.0, a)
+				ItemArt.draw(ci, "can", "sky", o + Vector2(360, 110), 90, 4.0, a)
+			else:
+				for i in 4:
+					var p := o + Vector2(70 + i * 95, 170 + (i % 2) * 40)
+					Doodle.stroke(ci, _P([[p.x - 40, p.y - 30], [p.x + 40, p.y - 30], [p.x + 28, p.y + 40], [p.x - 28, p.y + 40]]), true, Doodle.col("pencil", a), 3.0, float(i))
+					Doodle.line(ci, p + Vector2(0, -30), p + Vector2(-8, -75), Doodle.col("pencil", a), 3.0, float(i) + 2.0)
+		"hedge":
+			var hb := Rect2(o + Vector2(30, 80), Vector2(360, 150))
+			if restored:
+				Doodle.shape(ci, Doodle.round_rect_pts(hb, 40, 6), "leaf_dark", 5.0, 4.0, "ink", a)
+				for i in 9:
+					Doodle.shape(ci, Doodle.ellipse_pts(hb.position + Vector2(40 + (i % 5) * 70, 40 + (i / 5) * 70 + (i % 2) * 8), 22, 16, 10), "leaf", float(i), 3.0, "ink", a)
+				ItemArt.draw(ci, "bird", "rose", hb.position + Vector2(310, -20), 60, 6.0, a)
+			else:
+				var pts := PackedVector2Array()
+				for i in 18:
+					var ang := TAU * i / 18.0
+					var rad := 1.0 + 0.18 * sin(i * 2.7) + (0.14 if i % 3 == 0 else 0.0)
+					pts.append(hb.get_center() + Vector2(cos(ang) * hb.size.x * 0.5 * rad, sin(ang) * hb.size.y * 0.5 * rad))
+				Doodle.stroke(ci, pts, true, Doodle.col("pencil", a), 3.0, 4.0)
+				for i in 8:
+					var q := hb.position + Vector2(40 + i * 40, 40 + (i * 37) % 80)
+					Doodle.line(ci, q, q + Vector2(14, -24), Doodle.col("pencil", a), 2.5, float(i))
 
 static func draw_resident(ci: CanvasItem, id: String, c: Vector2, t: float, reduced: bool, happy: bool) -> void:
 	var bob := 0.0 if reduced else sin(t * 2.5 + c.x) * 4.0

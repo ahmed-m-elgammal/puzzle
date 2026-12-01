@@ -23,6 +23,15 @@ func _initialize() -> void:
 	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
 	main.go("levels")
 	await shot("j0_levels", 10)
+	if which == "garden":
+		Game.world.completed["garden_path_project"] = true
+		main.go("page")
+		await shot("g1_partial", 40)
+		for pid in Game.content.projects: Game.world.completed[pid] = true
+		main.go("page")
+		await shot("g2_full", 60)
+		quit()
+		return
 	if which.begins_with("plant"):
 		main.start_level(which)
 		await shot("j1_start", 14)
