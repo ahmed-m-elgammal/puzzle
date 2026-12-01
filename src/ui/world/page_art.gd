@@ -9,6 +9,7 @@ const NODES := {
 	"greenhouse": Rect2(1000, 250, 560, 430),
 	"bench": Rect2(110, 520, 440, 300),
 }
+const LABEL_AT := {"path": Vector2(830, 790), "greenhouse": Vector2(1280, 690), "bench": Vector2(330, 790)}
 const RESIDENT_POS := {"wren": Vector2(470, 330), "bramble": Vector2(930, 560), "pip": Vector2(300, 880)}
 
 static func _P(arr: Array) -> PackedVector2Array:
@@ -17,33 +18,94 @@ static func _P(arr: Array) -> PackedVector2Array:
 		out.append(Vector2(a[0], a[1]))
 	return out
 
+static func _rnd(n: float) -> float:
+	return fposmod(sin(n * 12.9898) * 43758.5453, 1.0)
+
 static func draw_scene(ci: CanvasItem, reveal: Dictionary, t: float, reduced: bool) -> void:
 	Doodle.draw_paper(ci, Rect2(Vector2.ZERO, BASE))
-	# faint ruled lines
-	for i in 14:
-		Doodle.line(ci, Vector2(0, 80 + i * 80), Vector2(BASE.x, 80 + i * 80), Doodle.col("sky", 0.18), 2.0, float(i))
 	var done_count := 0
 	for k in reveal:
 		done_count += 1 if reveal[k] > 0.5 else 0
-	# sun and cloud
-	var sun_a := 0.35 + 0.65 * (float(done_count) / 3.0)
-	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(1560, 130), 70, 70, 18), "sun", 3.0, 4.0, "ink", sun_a)
-	Doodle.shape(ci, _P([[200, 150], [250, 110], [320, 120], [360, 90], [430, 120], [470, 160], [380, 180], [270, 180]]), "card", 9.0, 4.0)
-	# ground
-	var ground := _P([[0, 520], [300, 470], [700, 500], [1100, 450], [1450, 490], [1720, 460], [1720, 1080], [0, 1080]])
-	Doodle.shape(ci, ground, "leaf", 4.0, 4.0, "ink", 0.35 + 0.4 * float(done_count) / 3.0)
-	# fence
-	for i in 14:
-		var x := 60.0 + i * 120.0
-		Doodle.shape(ci, _P([[x, 450], [x + 40, 450], [x + 40, 540], [x, 540]]), "card", float(i), 3.5)
-	Doodle.line(ci, Vector2(40, 485), Vector2(1700, 485), Doodle.col("ink"), 4.0, 4.0)
+	var life := 0.45 + 0.55 * float(done_count) / 3.0
+	# sky wash
+	Doodle.fill(ci, Doodle.rect_pts(Rect2(0, 0, BASE.x, 520)), Doodle.col("sky", 0.38), 2.0)
+	# sun with rays
+	var sc := Vector2(1560, 150)
+	for i in 12:
+		var a := TAU * i / 12.0 + (0.0 if reduced else t * 0.15)
+		Doodle.line(ci, sc + Vector2(cos(a), sin(a)) * 92, sc + Vector2(cos(a), sin(a)) * 128, Doodle.col("sun", 0.5 + 0.5 * life), 5.0, float(i))
+	Doodle.shape(ci, Doodle.ellipse_pts(sc, 72, 72, 18), "sun", 3.0, 4.0, "ink", 0.6 + 0.4 * life)
+	# drifting clouds
+	for i in 3:
+		var cx := fposmod(260.0 + i * 600.0 + (0.0 if reduced else t * 14.0), BASE.x + 400.0) - 200.0
+		var cy := 120.0 + i * 55.0
+		Doodle.shape(ci, _P([[cx - 110, cy + 30], [cx - 70, cy - 10], [cx - 20, cy - 24], [cx + 30, cy - 40], [cx + 85, cy - 8], [cx + 120, cy + 30], [cx + 30, cy + 44]]), "card", 9.0 + i, 3.5)
+	# far hills (depth layer 1 and 2)
+	Doodle.shape(ci, _P([[0, 470], [180, 340], [420, 410], [700, 300], [980, 400], [1240, 330], [1500, 420], [1720, 360], [1720, 540], [0, 540]]), "leaf_dark", 1.0, 3.5, "ink", 0.35)
+	Doodle.shape(ci, _P([[0, 520], [260, 430], [560, 480], [900, 410], [1240, 480], [1500, 440], [1720, 490], [1720, 600], [0, 600]]), "leaf", 2.0, 3.5, "ink", 0.55)
+	# fence behind the meadow
+	for i in 15:
+		var x := 40.0 + i * 118.0
+		var top := 470.0 - 6.0 * sin(i * 0.7)
+		Doodle.shape(ci, _P([[x, top], [x + 22, top - 14], [x + 44, top], [x + 44, top + 92], [x, top + 92]]), "card", float(i), 3.5)
+	Doodle.line(ci, Vector2(30, 505), Vector2(1700, 505), Doodle.col("ink"), 4.0, 4.0)
+	Doodle.line(ci, Vector2(30, 540), Vector2(1700, 540), Doodle.col("ink"), 4.0, 5.0)
+	# meadow
+	var ground := _P([[0, 560], [260, 530], [620, 556], [1000, 520], [1360, 550], [1720, 524], [1720, 1080], [0, 1080]])
+	Doodle.shape(ci, ground, "leaf", 4.0, 4.0, "ink", 0.7 + 0.3 * life)
+	# lawn stripes for depth
+	for i in 6:
+		var y := 620.0 + i * 80.0
+		Doodle.line(ci, Vector2(20 + i * 18, y), Vector2(BASE.x - 20 - i * 18, y + 6), Doodle.col("leaf_dark", 0.25), 4.0 + i, float(i) * 3.1)
 	# trees
 	_tree(ci, Vector2(140, 330), 1.0)
 	_tree(ci, Vector2(1640, 340), 0.9)
+	# grass tufts and little flowers (more of them as the garden wakes up)
+	for i in 46:
+		var gx := 40.0 + _rnd(i * 1.7) * 1640.0
+		var gy := 600.0 + _rnd(i * 3.3) * 440.0
+		if _in_nodes(Vector2(gx, gy)):
+			continue
+		var sz := 14.0 + gy / 1080.0 * 18.0
+		for k in 3:
+			Doodle.line(ci, Vector2(gx, gy), Vector2(gx + (k - 1) * sz * 0.5, gy - sz), Doodle.col("leaf_dark", 0.8), 3.0, float(i * 3 + k))
+	for i in 16:
+		var fx := 60.0 + _rnd(i * 5.1 + 2.0) * 1600.0
+		var fy := 640.0 + _rnd(i * 7.7 + 1.0) * 380.0
+		if _in_nodes(Vector2(fx, fy)):
+			continue
+		if _rnd(i * 2.2) > life:
+			continue
+		ItemArt.draw(ci, "flower", ["rose", "sun", "sky"][i % 3], Vector2(fx, fy), 46.0 + fy / 1080.0 * 20.0, float(i), 0.9)
 	# landmarks
 	_node(ci, "path", reveal.get("path", 0.0), t, reduced)
 	_node(ci, "greenhouse", reveal.get("greenhouse", 0.0), t, reduced)
 	_node(ci, "bench", reveal.get("bench", 0.0), t, reduced)
+	# foreground bushes frame the scene
+	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(40, 1060), 190, 110, 22), "leaf_dark", 11.0, 4.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(210, 1075), 130, 80, 18), "leaf", 12.0, 4.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(1700, 1065), 200, 110, 22), "leaf_dark", 13.0, 4.0)
+	Doodle.shape(ci, Doodle.ellipse_pts(Vector2(1520, 1080), 120, 70, 18), "leaf", 14.0, 4.0)
+
+static func _in_nodes(p: Vector2) -> bool:
+	for k in NODES:
+		if (NODES[k] as Rect2).grow(30).has_point(p):
+			return true
+	return false
+
+## Pencil hatching on a faded patch: shows "this spot is waiting to be restored".
+static func _needs_patch(ci: CanvasItem, r: Rect2, a: float) -> void:
+	var c := r.get_center()
+	var rx := r.size.x * 0.5
+	var ry := r.size.y * 0.42
+	Doodle.shape(ci, Doodle.ellipse_pts(c, rx, ry, 26), "paper_dark", 21.0, 3.0, "pencil", 0.6 * a)
+	var y := -ry * 0.85
+	var i := 0
+	while y < ry * 0.9:
+		var hw := rx * sqrt(maxf(0.0, 1.0 - (y / ry) * (y / ry))) * 0.92
+		Doodle.line(ci, c + Vector2(-hw, y), c + Vector2(hw, y + 10), Doodle.col("pencil", 0.3 * a), 2.5, float(i))
+		y += 26.0
+		i += 1
 
 static func _tree(ci: CanvasItem, c: Vector2, s: float) -> void:
 	Doodle.shape(ci, _P([[c.x - 22 * s, c.y + 200 * s], [c.x - 14 * s, c.y + 40 * s], [c.x + 14 * s, c.y + 40 * s], [c.x + 22 * s, c.y + 200 * s]]), "wood", c.x, 4.0)
@@ -53,6 +115,11 @@ static func _tree(ci: CanvasItem, c: Vector2, s: float) -> void:
 
 static func _node(ci: CanvasItem, id: String, rv: float, t: float, reduced: bool) -> void:
 	var r: Rect2 = NODES[id]
+	if rv < 1.0:
+		_needs_patch(ci, r, 1.0 - rv)
+	else:
+		# soft shadow under a restored landmark
+		Doodle.fill(ci, Doodle.ellipse_pts(r.get_center() + Vector2(0, r.size.y * 0.38), r.size.x * 0.5, 30, 20), Doodle.col("ink", 0.14), 2.0)
 	if rv < 1.0:
 		_draw_stage(ci, id, r, false, 1.0 - rv * 0.7 if rv > 0.0 else 1.0)
 	if rv > 0.0:

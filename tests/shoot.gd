@@ -5,11 +5,11 @@ func shot(n: String, frames: int = 8) -> void:
 	print("shot ", n)
 	for i in frames:
 		await process_frame
-	root.get_texture().get_image().save_png("/tmp/shots/%s.png" % n)
+	root.get_texture().get_image().save_png(("/tmp/shots%s/%s.png" % [OS.get_environment("SHOT_DIR"), n]))
 func _initialize() -> void:
-	DirAccess.make_dir_recursive_absolute("/tmp/shots")
-	root.size = Vector2i(960, 540)
-	root.content_scale_size = Vector2i(1920, 1080)
+	DirAccess.make_dir_recursive_absolute("/tmp/shots" + OS.get_environment("SHOT_DIR"))
+	root.size = Vector2i(int(OS.get_environment("SHOT_W") if OS.get_environment("SHOT_W") != "" else "960"), int(OS.get_environment("SHOT_H") if OS.get_environment("SHOT_H") != "" else "540"))
+	root.content_scale_size = Vector2i(1440, 810)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	var scene: PackedScene = load("res://src/app/main.tscn")

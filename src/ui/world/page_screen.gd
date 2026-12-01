@@ -20,6 +20,7 @@ var deco_bar: HBoxContainer
 var play_btn: DButton
 var deco_btn: DButton
 var msg: Label
+var label_rects: Dictionary = {}
 
 class Scene extends Control:
 	var screen: PageScreen
@@ -30,6 +31,7 @@ class Scene extends Control:
 		draw_set_transform(off, 0.0, Vector2(k, k))
 		screen._draw_world(self)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		screen._draw_labels(self, off, k)
 	func to_base(p: Vector2) -> Vector2:
 		var sc := size / PageArt.BASE
 		var k: float = min(sc.x, sc.y)
@@ -37,6 +39,10 @@ class Scene extends Control:
 		return (p - off) / k
 	func _gui_input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			for pid in screen.label_rects:
+				if (screen.label_rects[pid] as Rect2).has_point(e.position) and not screen.deco_mode:
+					screen.open_project.emit(pid)
+					return
 			screen._tap(to_base(e.position))
 		elif e is InputEventMouseMotion:
 			screen._hover(to_base(e.position))
@@ -200,6 +206,47 @@ func _draw_world(ci: CanvasItem) -> void:
 				"done":
 					Doodle.circle(ci, c, 30, "leaf", 3.0, 4.0)
 					Doodle.stroke(ci, PackedVector2Array([c + Vector2(-13, 2), c + Vector2(-3, 13), c + Vector2(15, -11)]), false, Doodle.col("ink"), 5.0, 3.0)
+
+## Readable name cards drawn in screen space so text stays legible on small phones.
+func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
+	label_rects.clear()
+	if deco_mode:
+		return
+	var f := get_theme_default_font()
+	for pid in Game.content.project_order:
+		var proj: Dictionary = Game.content.projects[pid]
+		var r: Rect2 = PageArt.NODES[proj.node]
+		var anchor := off + (PageArt.LABEL_AT[proj.node] as Vector2) * k
+		var st := Game.world.project_state(pid)
+		var title := Loc.t(proj.title_key)
+		var sub := ""
+		var tok := "card"
+		match st:
+			"completed":
+				sub = Loc.t("page.restored")
+				tok = "leaf"
+			"locked":
+				sub = Loc.t("page.locked")
+				tok = "paper_dark"
+			_:
+				if Game.world.can_deliver(pid, Game.owned):
+					sub = Loc.t("page.ready")
+					tok = "highlight"
+				else:
+					var parts := []
+					for rq in proj.requirements:
+						parts.append("%d x %s" % [rq.amount, UI.item_name(rq.item_id)])
+					sub = Loc.t("page.needs") + " " + ", ".join(parts)
+		var fs := 30
+		var w := minf(maxf(f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 6).x) + 40.0, size.x * 0.4)
+		var rect := Rect2(anchor - Vector2(w / 2.0, 0), Vector2(w, 92))
+		rect.position.x = clampf(rect.position.x, 8.0, size.x - w - 8.0)
+		rect.position.y = minf(rect.position.y, size.y - 190.0)
+		Doodle.fill(ci, Doodle.round_rect_pts(Rect2(rect.position + Vector2(0, 6), rect.size), 16), Doodle.col("ink", 0.14), 3.0)
+		Doodle.shape(ci, Doodle.round_rect_pts(rect, 16), tok, 4.0, 3.5)
+		ci.draw_string(f, rect.position + Vector2(0, 38), title, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Doodle.col("ink"))
+		ci.draw_string(f, rect.position + Vector2(0, 74), sub, HORIZONTAL_ALIGNMENT_CENTER, w, fs - 6, Doodle.col("ink" if st != "locked" else "pencil"))
+		label_rects[pid] = rect
 
 func _hover(p: Vector2) -> void:
 	if not deco_mode:
