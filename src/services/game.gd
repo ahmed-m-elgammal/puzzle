@@ -15,7 +15,7 @@ var rewards: RewardService
 var dealer: PuzzleDealer
 var deal_rng := RandomNumberGenerator.new()
 var saver := SaveService.new()
-var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "locale": "en"}
+var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "locale": "en", "time_of_day": "auto"}
 var tutorial: Dictionary = {}
 var puzzle_in_progress: Dictionary = {}
 var analytics_log: Array = []   # local only, never transmitted

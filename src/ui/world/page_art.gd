@@ -30,14 +30,28 @@ static func draw_scene(ci: CanvasItem, reveal: Dictionary, t: float, reduced: bo
 	for k in reveal:
 		done_count += 1 if reveal[k] > 0.5 else 0
 	var life := 0.45 + 0.55 * float(done_count) / 3.0
-	# sky wash
-	Doodle.fill(ci, Doodle.rect_pts(Rect2(0, 0, BASE.x, 520)), Doodle.col("sky", 0.38), 2.0)
-	# sun with rays
-	var sc := Vector2(1560, 150)
-	for i in 12:
-		var a := TAU * i / 12.0 + (0.0 if reduced else t * 0.15)
-		Doodle.line(ci, sc + Vector2(cos(a), sin(a)) * 92, sc + Vector2(cos(a), sin(a)) * 128, Doodle.col("sun", 0.5 + 0.5 * life), 5.0, float(i))
-	Doodle.shape(ci, Doodle.ellipse_pts(sc, 72, 72, 18), "sun", 3.0, 4.0, "ink", 0.6 + 0.4 * life)
+	# sky wash, sun / moon, stars follow the time of day
+	var L := Lighting.current(Lighting.mode_setting())
+	Doodle.fill(ci, Doodle.rect_pts(Rect2(0, 0, BASE.x, 520)), Lighting.sky_color(L), 2.0)
+	if L.dark > 0.4:
+		for i in 40:
+			var sp := Vector2(40.0 + _rnd(i * 1.3) * 1640.0, 30.0 + _rnd(i * 2.9 + 4.0) * 330.0)
+			var tw := 1.0 if reduced else 0.6 + 0.4 * sin(t * 1.5 + i)
+			ci.draw_circle(sp, 3.0 + _rnd(i * 6.1) * 3.0, Color(1.0, 0.97, 0.8, clampf((L.dark - 0.4) * 1.6, 0.0, 1.0) * tw))
+	if L.sun_h > -0.12:
+		var sc := Lighting.arc(L.sun_t)
+		var vis := clampf((L.sun_h + 0.12) * 4.0, 0.0, 1.0)
+		for i in 12:
+			var a := TAU * i / 12.0 + (0.0 if reduced else t * 0.15)
+			Doodle.line(ci, sc + Vector2(cos(a), sin(a)) * 92, sc + Vector2(cos(a), sin(a)) * 128, Doodle.col("sun", (0.5 + 0.5 * life) * vis), 5.0, float(i))
+		Doodle.shape(ci, Doodle.ellipse_pts(sc, 72, 72, 18), "sun", 3.0, 4.0, "ink", (0.6 + 0.4 * life) * vis)
+	if L.dark > 0.5:
+		var mc := Lighting.arc(L.moon_t)
+		var ma := clampf((L.dark - 0.5) * 2.0, 0.0, 1.0)
+		Doodle.fill(ci, Doodle.ellipse_pts(mc, 62, 62, 18), Color(0.96, 0.95, 0.85, ma), 3.0)
+		Doodle.stroke(ci, Doodle.ellipse_pts(mc, 62, 62, 18), true, Color(0.2, 0.22, 0.35, ma), 4.0, 4.0)
+		Doodle.fill(ci, Doodle.ellipse_pts(mc + Vector2(-18, -10), 12, 11, 8), Color(0.8, 0.8, 0.72, ma), 5.0)
+		Doodle.fill(ci, Doodle.ellipse_pts(mc + Vector2(20, 16), 9, 8, 8), Color(0.8, 0.8, 0.72, ma), 6.0)
 	# drifting clouds
 	for i in 3:
 		var cx := fposmod(260.0 + i * 600.0 + (0.0 if reduced else t * 14.0), BASE.x + 400.0) - 200.0
@@ -61,6 +75,9 @@ static func draw_scene(ci: CanvasItem, reveal: Dictionary, t: float, reduced: bo
 		var y := 620.0 + i * 80.0
 		Doodle.line(ci, Vector2(20 + i * 18, y), Vector2(BASE.x - 20 - i * 18, y + 6), Doodle.col("leaf_dark", 0.25), 4.0 + i, float(i) * 3.1)
 	# trees
+	for tp in [[Vector2(140, 330), 1.0], [Vector2(1640, 340), 0.9]]:
+		var tb: Vector2 = tp[0] + Vector2(0, 205.0 * tp[1])
+		Doodle.fill(ci, Doodle.ellipse_pts(tb + L.shadow * 1.1 * tp[1], 120.0 * tp[1] + absf(L.shadow.x) * 0.5, 22.0, 16), Color(0.1, 0.12, 0.2, L.shadow_a * 1.4), 7.0)
 	_tree(ci, Vector2(140, 330), 1.0)
 	_tree(ci, Vector2(1640, 340), 0.9)
 	# grass tufts and little flowers (more of them as the garden wakes up)

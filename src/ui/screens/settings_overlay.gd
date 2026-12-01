@@ -34,6 +34,18 @@ func _build() -> void:
 		tb.pressed.connect(func(): Game.set_setting(key, not Game.settings[key]); _build())
 		row.add_child(tb)
 		b.add_child(row)
+	var tr := HBoxContainer.new()
+	var tl := UI.label(Loc.t("settings.time_of_day"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tr.add_child(tl)
+	var cur := Lighting.mode_setting()
+	var tb2 := DButton.make(Loc.t("tod." + cur), "primary" if cur != "auto" else "secondary", Vector2(260, 76))
+	tb2.pressed.connect(func():
+		var nxt: String = Lighting.MODES[(Lighting.MODES.find(cur) + 1) % Lighting.MODES.size()]
+		Game.set_setting("time_of_day", nxt)
+		_build())
+	tr.add_child(tb2)
+	b.add_child(tr)
 	var lr := HBoxContainer.new()
 	var ll := UI.label(Loc.t("settings.language"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

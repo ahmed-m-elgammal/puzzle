@@ -32,6 +32,17 @@ func _initialize() -> void:
 		await shot("g2_full", 60)
 		quit()
 		return
+	if which == "light":
+		for pid in Game.content.projects: Game.world.completed[pid] = true
+		for m in ["dawn", "day", "dusk", "night"]:
+			Game.settings["time_of_day"] = m
+			main.go("page")
+			await shot("l_" + m, 40)
+		Game.settings["reduced_motion"] = true
+		main.go("page")
+		await shot("l_night_reduced", 20)
+		quit()
+		return
 	if which == "deal":
 		for i in 2: Game.progression.record(Game.content.level_order["quiet_garden"][i], 5, 1)
 		main.go("page")

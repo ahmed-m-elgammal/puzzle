@@ -210,13 +210,16 @@ func _draw_world(ci: CanvasItem) -> void:
 	for did in order:
 		var fp: Vector2 = Game.world.free_placed[did] * PageArt.BASE
 		var fd: Dictionary = Game.content.decorations[did]
-		Doodle.fill(ci, Doodle.ellipse_pts(fp + Vector2(0, 52), 60, 16, 14), Doodle.col("ink", 0.16), 2.0)
+		var Ls := Lighting.current(Lighting.mode_setting())
+		Doodle.fill(ci, Doodle.ellipse_pts(fp + Vector2(0, 52) + Ls.shadow * 0.5, 60 + absf(Ls.shadow.x) * 0.3, 16, 14), Doodle.col("ink", Ls.shadow_a), 2.0)
 		ItemArt.draw(ci, fd.shape, fd.color, fp, 130, 3.0)
 		if deco_mode and sel_deco == did:
 			Doodle.stroke(ci, Doodle.ellipse_pts(fp, 80, 80, 18), true, Doodle.col("rose"), 6.0, 3.0)
 	if deco_mode and sel_deco != "" and hover_free.y > 0.0:
 		var hd: Dictionary = Game.content.decorations[sel_deco]
 		ItemArt.draw(ci, hd.shape, hd.color, hover_free * PageArt.BASE, 130, 3.0, 0.5)
+	# light of the hour over the whole garden (name cards and buttons stay readable)
+	Lighting.draw_overlay(ci, Lighting.current(Lighting.mode_setting()), t, UI.reduced_motion())
 	# node badges
 	if not deco_mode:
 		for pid in Game.content.project_order:
