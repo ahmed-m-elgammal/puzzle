@@ -1,0 +1,2534 @@
+{
+ "memory_sequence": [
+  {
+   "difficulty": 2,
+   "hint_key": "hint.chime_plain",
+   "id": "mk_06_memory_sequence",
+   "min_moves": 6,
+   "pads": 4,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "paper_bag",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "sequence": [
+    2,
+    2,
+    3,
+    3,
+    0,
+    1
+   ],
+   "twist": 0,
+   "type": "memory_sequence"
+  },
+  {
+   "difficulty": 3,
+   "hint_key": "hint.chime_plain",
+   "id": "mk_15_memory_sequence",
+   "min_moves": 7,
+   "pads": 4,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "paper_bag",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "sequence": [
+    0,
+    3,
+    1,
+    0,
+    0,
+    2,
+    0
+   ],
+   "twist": 0,
+   "type": "memory_sequence"
+  }
+ ],
+ "merge_board": [
+  {
+   "cols": 5,
+   "difficulty": 2,
+   "goals": {
+    "flower_pot": 1
+   },
+   "hint_key": "hint.merge_plain",
+   "id": "mk_09_merge_board",
+   "min_moves": 8,
+   "next": {
+    "flower_pot": "garden_basket",
+    "folded_note": "sketch_map",
+    "paper_scraps": "folded_note",
+    "plank_stack": "small_stool",
+    "seed_packet": "sprout_pot",
+    "sketch_map": "illustrated_sign",
+    "small_stool": "garden_bench",
+    "sprout_pot": "flower_pot",
+    "twig_bundle": "plank_stack"
+   },
+   "place": "buttonbrook_market",
+   "queue": [
+    "seed_packet",
+    "seed_packet",
+    "twig_bundle",
+    "seed_packet",
+    "seed_packet"
+   ],
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "twine_spool",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "rows": 3,
+   "twist": 0,
+   "type": "merge_board"
+  },
+  {
+   "cols": 5,
+   "difficulty": 3,
+   "goals": {
+    "garden_basket": 1,
+    "sketch_map": 1
+   },
+   "hint_key": "hint.merge_plain",
+   "id": "mk_18_merge_board",
+   "min_moves": 23,
+   "next": {
+    "flower_pot": "garden_basket",
+    "folded_note": "sketch_map",
+    "paper_scraps": "folded_note",
+    "plank_stack": "small_stool",
+    "seed_packet": "sprout_pot",
+    "sketch_map": "illustrated_sign",
+    "small_stool": "garden_bench",
+    "sprout_pot": "flower_pot",
+    "twig_bundle": "plank_stack"
+   },
+   "place": "buttonbrook_market",
+   "queue": [
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "twig_bundle",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "paper_scraps",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet"
+   ],
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "twine_spool",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "rows": 3,
+   "twist": 1,
+   "type": "merge_board"
+  }
+ ],
+ "nonogram": [
+  {
+   "color": "clay",
+   "difficulty": 2,
+   "hint_key": "hint.nono_plain",
+   "id": "mk_07_nonogram",
+   "min_moves": 16,
+   "place": "buttonbrook_market",
+   "resident": "marmalade",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "paper_bag",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "rows": [
+    "##..##",
+    ".####.",
+    "#....#",
+    "#....#",
+    "......",
+    "#.##.#"
+   ],
+   "twist": 0,
+   "type": "nonogram"
+  },
+  {
+   "color": "ink",
+   "difficulty": 3,
+   "hint_key": "hint.nono_plain",
+   "id": "mk_16_nonogram",
+   "min_moves": 29,
+   "place": "buttonbrook_market",
+   "resident": "wren",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "chalk_sign",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "rows": [
+    "#######",
+    ".##.##.",
+    "#######",
+    ".#...#.",
+    ".#...#.",
+    ".##.##.",
+    "..###.."
+   ],
+   "twist": 0,
+   "type": "nonogram"
+  }
+ ],
+ "pattern_plant": [
+  {
+   "cols": 3,
+   "difficulty": 2,
+   "hint_key": "hint.plant_copy",
+   "id": "mk_02_pattern_plant",
+   "memory": false,
+   "min_moves": 6,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "awning_cloth",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "rows": 3,
+   "rule": "copy",
+   "sketch": [
+    0,
+    2,
+    2,
+    1,
+    3,
+    1,
+    0,
+    0,
+    1
+   ],
+   "twist": 0,
+   "type": "pattern_plant",
+   "types": 3
+  },
+  {
+   "cols": 4,
+   "difficulty": 3,
+   "hint_key": "hint.plant_mirror",
+   "id": "mk_12_pattern_plant",
+   "memory": false,
+   "min_moves": 6,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "button_jar",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "rows": 3,
+   "rule": "mirror",
+   "sketch": [
+    0,
+    3,
+    1,
+    0,
+    1,
+    0,
+    2,
+    0,
+    0,
+    2,
+    1,
+    0
+   ],
+   "twist": 1,
+   "type": "pattern_plant",
+   "types": 4
+  }
+ ],
+ "route_connect": [
+  {
+   "cols": 5,
+   "difficulty": 2,
+   "hint_key": "hint.route_plain",
+   "id": "mk_04_route_connect",
+   "min_moves": 4,
+   "pairs": [
+    {
+     "a": [
+      3,
+      3
+     ],
+     "b": [
+      1,
+      3
+     ],
+     "color": 1
+    },
+    {
+     "a": [
+      1,
+      1
+     ],
+     "b": [
+      4,
+      1
+     ],
+     "color": 2
+    },
+    {
+     "a": [
+      2,
+      3
+     ],
+     "b": [
+      0,
+      2
+     ],
+     "color": 3
+    },
+    {
+     "a": [
+      2,
+      1
+     ],
+     "b": [
+      4,
+      4
+     ],
+     "color": 4
+    }
+   ],
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "market_crate",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "rows": 5,
+   "solution": {
+    "1": [
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "2": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "3": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "4": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   },
+   "twist": 0,
+   "type": "route_connect"
+  },
+  {
+   "cols": 6,
+   "difficulty": 3,
+   "hint_key": "hint.route_plain",
+   "id": "mk_13_route_connect",
+   "min_moves": 5,
+   "pairs": [
+    {
+     "a": [
+      2,
+      5
+     ],
+     "b": [
+      0,
+      4
+     ],
+     "color": 1
+    },
+    {
+     "a": [
+      3,
+      0
+     ],
+     "b": [
+      4,
+      1
+     ],
+     "color": 2
+    },
+    {
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      0,
+      3
+     ],
+     "color": 3
+    },
+    {
+     "a": [
+      4,
+      0
+     ],
+     "b": [
+      5,
+      3
+     ],
+     "color": 4
+    },
+    {
+     "a": [
+      3,
+      5
+     ],
+     "b": [
+      2,
+      0
+     ],
+     "color": 5
+    }
+   ],
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "ribbon_bolt",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "rows": 6,
+   "solution": {
+    "1": [
+     [
+      2,
+      5
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "2": [
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "3": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "4": [
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "5": [
+     [
+      3,
+      5
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ]
+   },
+   "twist": 0,
+   "type": "route_connect"
+  }
+ ],
+ "spot_find": [
+  {
+   "aspect": 2.2,
+   "clutter": [
+    {
+     "color": "pencil",
+     "pos": [
+      0.119,
+      0.821
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.572,
+      0.085
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.441,
+      0.533
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.081,
+      0.062
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.454,
+      0.207
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.444,
+      0.552
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.509,
+      0.818
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.946,
+      0.682
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.426,
+      0.533
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.756,
+      0.438
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.941,
+      0.768
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.607,
+      0.24
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.579,
+      0.545
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.401,
+      0.64
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.414,
+      0.43
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.202,
+      0.13
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.586,
+      0.364
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.786,
+      0.236
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.724,
+      0.804
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.425,
+      0.86
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.495,
+      0.363
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.94,
+      0.31
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.786,
+      0.74
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.495,
+      0.686
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.738,
+      0.405
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.742,
+      0.842
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.922,
+      0.345
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.824,
+      0.386
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.365,
+      0.476
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.952,
+      0.1
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.892,
+      0.486
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.931,
+      0.645
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.671,
+      0.701
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.296,
+      0.461
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.495,
+      0.457
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.047,
+      0.638
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.758,
+      0.743
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.793,
+      0.3
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.906,
+      0.764
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.807,
+      0.707
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.351,
+      0.178
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.144,
+      0.891
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.712,
+      0.561
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.041,
+      0.326
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.892,
+      0.194
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.579,
+      0.307
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.727,
+      0.228
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.57,
+      0.721
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.346,
+      0.656
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.1,
+      0.819
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.233,
+      0.12
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.173,
+      0.288
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.573,
+      0.32
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.203,
+      0.125
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.76,
+      0.491
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.917,
+      0.687
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.34,
+      0.586
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.743,
+      0.53
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.608,
+      0.667
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.904,
+      0.548
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.924,
+      0.252
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.24,
+      0.546
+     ],
+     "shape": "flower",
+     "z": 1
+    }
+   ],
+   "difficulty": 2,
+   "hint_key": "hint.spot_plain",
+   "id": "mk_05_spot_find",
+   "min_moves": 4,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "market_crate",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "targets": [
+    {
+     "color": "clay",
+     "pos": [
+      0.186,
+      0.506
+     ],
+     "shape": "bird"
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.28,
+      0.162
+     ],
+     "shape": "pencil"
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.894,
+      0.86
+     ],
+     "shape": "stamp"
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.554,
+      0.473
+     ],
+     "shape": "card"
+    }
+   ],
+   "twist": 0,
+   "type": "spot_find"
+  },
+  {
+   "aspect": 2.2,
+   "clutter": [
+    {
+     "color": "clay",
+     "pos": [
+      0.158,
+      0.161
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.072,
+      0.684
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.825,
+      0.131
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.442,
+      0.883
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.898,
+      0.151
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.302,
+      0.094
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.05,
+      0.474
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.149,
+      0.577
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.232,
+      0.204
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.251,
+      0.526
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.56,
+      0.62
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.377,
+      0.591
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.107,
+      0.831
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.925,
+      0.623
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.207,
+      0.778
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.707,
+      0.873
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.265,
+      0.372
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.269,
+      0.189
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.564,
+      0.767
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.695,
+      0.882
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.572,
+      0.349
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.442,
+      0.307
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.539,
+      0.88
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.904,
+      0.69
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.567,
+      0.283
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.873,
+      0.175
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.408,
+      0.896
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.361,
+      0.126
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.485,
+      0.256
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.935,
+      0.586
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.5,
+      0.757
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.228,
+      0.308
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.252,
+      0.111
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.593,
+      0.126
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.63,
+      0.232
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.058,
+      0.68
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.751,
+      0.506
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.289,
+      0.727
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.419,
+      0.281
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.624,
+      0.776
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.438,
+      0.184
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.259,
+      0.784
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.391,
+      0.735
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.647,
+      0.42
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.136,
+      0.936
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.805,
+      0.708
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.506,
+      0.757
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.476,
+      0.397
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.573,
+      0.726
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.873,
+      0.321
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.383,
+      0.807
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.232,
+      0.335
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.28,
+      0.347
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.586,
+      0.093
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.1,
+      0.777
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.594,
+      0.231
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.412,
+      0.618
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.187,
+      0.417
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.569,
+      0.147
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.746,
+      0.813
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.888,
+      0.508
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.438,
+      0.937
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.528,
+      0.063
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.717,
+      0.899
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.571,
+      0.894
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.243,
+      0.159
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.409,
+      0.353
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.956,
+      0.69
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.652,
+      0.597
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.668,
+      0.817
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "leaf",
+     "pos": [
+      0.933,
+      0.918
+     ],
+     "shape": "leaf",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.472,
+      0.152
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.087,
+      0.08
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.405,
+      0.775
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.863,
+      0.139
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sky",
+     "pos": [
+      0.293,
+      0.393
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "wood",
+     "pos": [
+      0.329,
+      0.8
+     ],
+     "shape": "twigs",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.535,
+      0.073
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.607,
+      0.862
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.042,
+      0.372
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "pencil",
+     "pos": [
+      0.049,
+      0.264
+     ],
+     "shape": "scraps",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.071,
+      0.893
+     ],
+     "shape": "flower",
+     "z": 1
+    },
+    {
+     "color": "clay",
+     "pos": [
+      0.598,
+      0.637
+     ],
+     "shape": "mushroom",
+     "z": 1
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.614,
+      0.372
+     ],
+     "shape": "flower",
+     "z": 1
+    }
+   ],
+   "difficulty": 3,
+   "hint_key": "hint.spot_plain",
+   "id": "mk_14_spot_find",
+   "min_moves": 5,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "copper_bell",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "targets": [
+    {
+     "color": "sky",
+     "pos": [
+      0.735,
+      0.136
+     ],
+     "shape": "card"
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.138,
+      0.464
+     ],
+     "shape": "stamp"
+    },
+    {
+     "color": "rose",
+     "pos": [
+      0.845,
+      0.666
+     ],
+     "shape": "gloves"
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.344,
+      0.687
+     ],
+     "shape": "key"
+    },
+    {
+     "color": "sun",
+     "pos": [
+      0.539,
+      0.528
+     ],
+     "shape": "pencil"
+    }
+   ],
+   "twist": 1,
+   "type": "spot_find"
+  }
+ ],
+ "tool_repair": [
+  {
+   "cols": 3,
+   "difficulty": 2,
+   "hint_key": "hint.tool_plain",
+   "id": "mk_01_tool_repair",
+   "min_moves": 16,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "twine_spool",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "rows": 3,
+   "state": [
+    2,
+    1,
+    3,
+    6,
+    0,
+    4,
+    7,
+    5,
+    8
+   ],
+   "tool": "letter_opener",
+   "twist": 0,
+   "type": "tool_repair"
+  },
+  {
+   "cols": 3,
+   "difficulty": 3,
+   "hint_key": "hint.tool_plain",
+   "id": "mk_10_tool_repair",
+   "min_moves": 20,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "brass_scale",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "rows": 3,
+   "state": [
+    5,
+    4,
+    1,
+    8,
+    0,
+    3,
+    6,
+    7,
+    2
+   ],
+   "tool": "rake",
+   "twist": 1,
+   "type": "tool_repair"
+  }
+ ],
+ "water_path": [
+  {
+   "cols": 7,
+   "difficulty": 2,
+   "hint_key": "hint.water_plain",
+   "id": "mk_03_water_path",
+   "min_steps": 7,
+   "place": "buttonbrook_market",
+   "plants": [
+    [
+     5,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "awning_cloth",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "rocks": [
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "rows": 5,
+   "solution": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "spring": [
+    4,
+    3
+   ],
+   "twist": 0,
+   "type": "water_path"
+  },
+  {
+   "cols": 8,
+   "difficulty": 3,
+   "hint_key": "hint.water_plain",
+   "id": "mk_11_water_path",
+   "min_steps": 11,
+   "place": "buttonbrook_market",
+   "plants": [
+    [
+     0,
+     4
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "button_jar",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "rocks": [
+    [
+     7,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "rows": 6,
+   "solution": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "spring": [
+    1,
+    2
+   ],
+   "twist": 1,
+   "type": "water_path"
+  }
+ ],
+ "word_garden": [
+  {
+   "difficulty": 2,
+   "hint_key": "hint.word_plain",
+   "id": "mk_08_word_garden",
+   "min_moves": 4,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "chalk_sign",
+     "type": "item"
+    },
+    {
+     "amount": 10,
+     "type": "ink"
+    }
+   ],
+   "sets": {
+    "ar": {
+     "extras": [],
+     "letters": [
+      "د",
+      "ي",
+      "ح",
+      "ق",
+      "ة"
+     ],
+     "targets": [
+      "حديقة",
+      "قدح",
+      "حدة"
+     ]
+    },
+    "en": {
+     "extras": [],
+     "letters": [
+      "I",
+      "E",
+      "L",
+      "V"
+     ],
+     "targets": [
+      "LIVE",
+      "VEIL",
+      "EVIL",
+      "VILE"
+     ]
+    }
+   },
+   "twist": 0,
+   "type": "word_garden"
+  },
+  {
+   "difficulty": 3,
+   "hint_key": "hint.word_plain",
+   "id": "mk_17_word_garden",
+   "min_moves": 4,
+   "place": "buttonbrook_market",
+   "rewards": [
+    {
+     "amount": 1,
+     "id": "paper_bag",
+     "type": "item"
+    },
+    {
+     "amount": 12,
+     "type": "ink"
+    }
+   ],
+   "sets": {
+    "ar": {
+     "extras": [],
+     "letters": [
+      "ر",
+      "ه",
+      "ة",
+      "ز"
+     ],
+     "targets": [
+      "زهرة",
+      "هرة",
+      "زهر"
+     ]
+    },
+    "en": {
+     "extras": [],
+     "letters": [
+      "H",
+      "S",
+      "P",
+      "O"
+     ],
+     "targets": [
+      "SHOP",
+      "HOPS",
+      "POSH",
+      "HOP"
+     ]
+    }
+   },
+   "twist": 1,
+   "type": "word_garden"
+  }
+ ]
+}

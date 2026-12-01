@@ -4,7 +4,7 @@ func run() -> void:
 	var c := Content.new()
 	c.load_all()
 	t.check(c.validate().is_empty(), "content validates with nonograms: " + str(c.validate().slice(0, 3)))
-	var ids: Array = c.job_order.get("nonogram", [])
+	var ids: Array = c.job_order.get("nonogram", []).filter(func(i): return c.jobs[i].get("place", "") == "")
 	t.check(ids.size() >= 6, "6+ picture levels")
 	var sizes := []
 	for id in ids:

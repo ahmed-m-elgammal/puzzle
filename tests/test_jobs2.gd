@@ -19,9 +19,9 @@ func _solve_route(lv: Dictionary) -> Dictionary:
 func run() -> void:
 	var c := Content.new()
 	c.load_all()
-	t.check(c.job_order.get("route_connect", []).size() == 6, "6 route levels")
-	t.check(c.job_order.get("spot_find", []).size() == 6, "6 spot levels")
-	t.check(c.job_order.get("memory_sequence", []).size() == 6, "6 chime levels")
+	t.check(c.job_order.get("route_connect", []).filter(func(i): return c.jobs[i].get("place", "") == "").size() == 6, "6 route levels")
+	t.check(c.job_order.get("spot_find", []).filter(func(i): return c.jobs[i].get("place", "") == "").size() == 6, "6 spot levels")
+	t.check(c.job_order.get("memory_sequence", []).filter(func(i): return c.jobs[i].get("place", "") == "").size() == 6, "6 chime levels")
 	t.check(c.validate().is_empty(), "new levels validate")
 	# route: the stored solution plays out through the real rules, and the hint finishes a blank board
 	for id in c.job_order["route_connect"]:

@@ -409,6 +409,28 @@ func _initialize() -> void:
 			await shot("c3_end", 6)
 		quit()
 		return
+	if which == "market":
+		for c in main.get_children():
+			if c is SplashOverlay: c.queue_free()
+		for pid in ["garden_path_project", "greenhouse_roof_project", "garden_bench_project", "shop_shelves_project", "shop_window_project", "shop_counter_project"]: Game.world.completed[pid] = true
+		Game.world.current_place = "buttonbrook_market"
+		Game.settings["time_of_day"] = "day"
+		main.go("page")
+		await shot("m1_sketch_day", 30)
+		for pid in ["mk_awning_project", "mk_crates_project"]: Game.world.completed[pid] = true
+		main.go("page")
+		await shot("m2_half_day", 40)
+		for pid in ["mk_scales_project", "mk_buttons_project", "mk_lights_project"]: Game.world.completed[pid] = true
+		for oid in ["outfit_tansy_scarf", "outfit_fig_ribbon"]: Game.world.owned_outfits[oid] = true
+		main.go("page")
+		await shot("m3_done_day", 40)
+		Game.settings["time_of_day"] = "night"
+		main.go("page")
+		await shot("m4_done_night", 40)
+		main.go("map")
+		await shot("m5_map", 30)
+		quit()
+		return
 	if which == "gen":
 		Game.settings["time_of_day"] = "day"
 		for c in main.get_children():

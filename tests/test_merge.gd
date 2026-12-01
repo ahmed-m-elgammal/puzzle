@@ -4,7 +4,7 @@ func run() -> void:
 	var c := Content.new()
 	c.load_all()
 	t.check(c.validate().is_empty(), "content validates with merge basket: " + str(c.validate().slice(0, 3)))
-	var ids: Array = c.job_order.get("merge_board", [])
+	var ids: Array = c.job_order.get("merge_board", []).filter(func(i): return c.jobs[i].get("place", "") == "")
 	t.check(ids.size() >= 6, "6+ merge levels")
 	var prev_q := 0
 	for id in ids:

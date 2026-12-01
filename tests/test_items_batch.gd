@@ -6,8 +6,8 @@ func run() -> void:
 	c.load_all()
 	t.check(c.validate().is_empty(), "content validates with items batch: " + str(c.validate().slice(0, 3)))
 	# data presence
-	t.check(c.keepsakes.size() == 6, "6 keepsakes loaded, got %d" % c.keepsakes.size())
-	t.check(c.outfits.size() == 5, "5 outfits loaded, got %d" % c.outfits.size())
+	t.check(c.keepsakes.size() == 8, "8 keepsakes loaded, got %d" % c.keepsakes.size())
+	t.check(c.outfits.size() == 7, "7 outfits loaded, got %d" % c.outfits.size())
 	var golden := []
 	for iid in c.items:
 		if c.items[iid].get("tags", []).has("category:golden"):

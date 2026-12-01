@@ -16,7 +16,7 @@ New items, merge chains, projects, residents, keepsakes, outfits (data only), de
 ## What cannot ship via OTA (needs a store release)
 - Any GDScript, PCK, native library or other code. Pack keys named script/scripts/gdscript/pck/code/exec are rejected.
 - New puzzle types or new mechanics (a job type the app does not know is rejected).
-- New art: shapes, scenes (garden, bookshop), outfit/keepsake/decoration drawings and resident looks are procedural code. A pack can only reference shapes and scenes the app already knows. A third place such as Buttonbrook Market needs its scene drawn in code, so it needs an app update before its pack can use it.
+- New art: shapes, scenes (garden, bookshop, market), outfit/keepsake/decoration drawings and resident looks are procedural code. A pack can only reference shapes and scenes the app already knows. Buttonbrook Market now has its scene in the app. A fourth place would need its scene drawn in code, so it needs an app update before its pack can use it.
 - New sounds or fonts, new settings or UI screens, changes to save format, SDK or permission changes, and purchase products.
 - Changes to existing built-in content (packs cannot override ids).
 

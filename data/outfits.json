@@ -34,6 +34,20 @@
    "resident_id": "marmalade",
    "shape": "ribbon",
    "color": "sun"
+  },
+  {
+   "id": "outfit_tansy_scarf",
+   "name_key": "outfit.tansy_scarf",
+   "resident_id": "tansy",
+   "shape": "scarf",
+   "color": "sun"
+  },
+  {
+   "id": "outfit_fig_ribbon",
+   "name_key": "outfit.fig_ribbon",
+   "resident_id": "fig",
+   "shape": "ribbon",
+   "color": "sky"
   }
  ]
 }

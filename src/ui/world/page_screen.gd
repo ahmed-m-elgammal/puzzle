@@ -17,16 +17,23 @@ var PAGE: String:
 
 func _is_garden() -> bool:
 	return place == "quiet_garden"
+func _is_market() -> bool:
+	return place == "buttonbrook_market"
+## The art class for this place: PageArt (garden), BookshopArt or MarketArt. All share the same constants.
+func _art() -> Variant:
+	if _is_garden():
+		return PageArt
+	return MarketArt if _is_market() else BookshopArt
 func _nodes() -> Dictionary:
-	return PageArt.NODES if _is_garden() else BookshopArt.NODES
+	return _art().NODES
 func _label_at() -> Dictionary:
-	return PageArt.LABEL_AT if _is_garden() else BookshopArt.LABEL_AT
+	return _art().LABEL_AT
 func _res_pos() -> Dictionary:
-	return PageArt.RESIDENT_POS if _is_garden() else BookshopArt.RESIDENT_POS
+	return _art().RESIDENT_POS
 func _gate() -> Rect2:
-	return PageArt.GATE if _is_garden() else BookshopArt.GATE
+	return _art().GATE
 func _gate_label() -> Vector2:
-	return PageArt.GATE_LABEL if _is_garden() else BookshopArt.GATE_LABEL
+	return _art().GATE_LABEL
 func _place_projects() -> Array:
 	return Game.content.pages[place].projects
 func _title() -> String:
@@ -215,9 +222,10 @@ func _node_state_badge(pid: String) -> String:
 ## so the place seems to carry on instead of ending in a cream bar.
 func _draw_margins(ci: CanvasItem, off: Vector2, k: float) -> void:
 	var L := Lighting.current(Lighting.mode_setting())
-	var horizon := off.y + (540.0 if _is_garden() else 660.0) * k
-	var top_col: Color = Lighting.sky_color(L) if _is_garden() else Doodle.col("paper_dark")
-	var bot_tok := "leaf" if _is_garden() else "wood"
+	var outdoor := _is_garden() or _is_market()
+	var horizon := off.y + (540.0 if outdoor else 660.0) * k
+	var top_col: Color = Lighting.sky_color(L) if outdoor else Doodle.col("paper_dark")
+	var bot_tok := "leaf" if _is_garden() else ("clay" if _is_market() else "wood")
 	var rects: Array = []
 	if off.x > 1.0:
 		rects.append(Rect2(0, 0, off.x + 2.0, size.y))
@@ -228,10 +236,10 @@ func _draw_margins(ci: CanvasItem, off: Vector2, k: float) -> void:
 	for r in rects:
 		var up := Rect2(r.position, Vector2(r.size.x, clampf(horizon - r.position.y, 0.0, r.size.y)))
 		if up.size.y > 0.0:
-			ci.draw_rect(up, top_col if _is_garden() else Doodle.col("paper_dark", 0.8))
+			ci.draw_rect(up, top_col if outdoor else Doodle.col("paper_dark", 0.8))
 		var dn := Rect2(Vector2(r.position.x, maxf(r.position.y, horizon)), Vector2(r.size.x, r.end.y - maxf(r.position.y, horizon)))
 		if dn.size.y > 0.0:
-			ci.draw_rect(dn, Doodle.col(bot_tok, 0.8 if _is_garden() else 0.5))
+			ci.draw_rect(dn, Doodle.col(bot_tok, 0.8 if outdoor else 0.5))
 	if _is_garden() and off.x > 1.0:
 		for i in 6:
 			var gy := horizon + 40.0 + float(i) * 55.0 * k
@@ -239,10 +247,7 @@ func _draw_margins(ci: CanvasItem, off: Vector2, k: float) -> void:
 			Doodle.line(ci, Vector2(size.x - off.x, gy), Vector2(size.x - 10, gy + 6), Doodle.col("leaf_dark", 0.3), 4.0, float(i) + 9.0)
 
 func _draw_world(ci: CanvasItem) -> void:
-	if _is_garden():
-		PageArt.draw_scene(ci, reveal, t, UI.reduced_motion())
-	else:
-		BookshopArt.draw_scene(ci, reveal, t, UI.reduced_motion())
+	_art().draw_scene(ci, reveal, t, UI.reduced_motion())
 	var f := get_theme_default_font()
 	# residents
 	for rid in Game.content.pages[place].get("residents", []):
@@ -253,11 +258,11 @@ func _draw_world(ci: CanvasItem) -> void:
 		if _is_garden():
 			PageArt.draw_resident(ci, rid, PageArt.RESIDENT_POS[rid], t, UI.reduced_motion(), happy or rid == "pip")
 		else:
-			BookshopArt.draw_resident(ci, rid, BookshopArt.RESIDENT_POS[rid], t, UI.reduced_motion(), happy)
+			_art().draw_resident(ci, rid, _art().RESIDENT_POS[rid], t, UI.reduced_motion(), happy)
 	# a visitor waiting for something (no deadline)
-	var vis := Story.active_visitor(Game.content, Game.world) if _is_garden() else {}
+	var vis := Story.active_visitor(Game.content, Game.world, place) if (_is_garden() or _is_market()) else {}
 	if not vis.is_empty():
-		PageArt.draw_visitor(ci, vis, PageArt.VISITOR_POS, t, UI.reduced_motion())
+		PageArt.draw_visitor(ci, vis, PageArt.VISITOR_POS if _is_garden() else MarketArt.VISITOR_POS, t, UI.reduced_motion())
 	# decoration slots
 	for z in (Game.content.zones.values() if _is_garden() else []):
 		for s in z.slots:
@@ -364,7 +369,7 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 
 ## A small name card under the gate / door so it reads as something to tap.
 func _gate_card(ci: CanvasItem, f: Font, off: Vector2, k: float) -> void:
-	var title := Loc.t("page.gate") if _is_garden() else Loc.t("page.door")
+	var title := Loc.t("page.gate") if (_is_garden() or _is_market()) else Loc.t("page.door")
 	var sub := Loc.t("page.gate_sub")
 	var fs := 30
 	var w := minf(maxf(f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 6).x) + 40.0, size.x * 0.4)
@@ -450,8 +455,8 @@ func _tap(p: Vector2) -> void:
 	if _gate().grow(20).has_point(p):
 		travel_requested.emit()
 		return
-	var vis := Story.active_visitor(Game.content, Game.world) if _is_garden() else {}
-	if not vis.is_empty() and PageArt.VISITOR_POS.distance_to(p) < 100.0:
+	var vis := Story.active_visitor(Game.content, Game.world, place) if (_is_garden() or _is_market()) else {}
+	if not vis.is_empty() and (PageArt.VISITOR_POS if _is_garden() else MarketArt.VISITOR_POS).distance_to(p) < 100.0:
 		open_visitor.emit(vis.id)
 		return
 	for rid in _res_pos():

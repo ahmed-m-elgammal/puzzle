@@ -36,3 +36,9 @@ Built and run: 6 levels on a 4x3 board, goals from the three existing merge chai
 - OTA content packs (data only): src/core/content/content_pack.gd, src/services/pack_service.gd, docs/OTA.md. Headless logic tests pass; live download from a real manifest not exercised.
 - Purchases service (RevenueCat adapter, off by default, no UI, nothing gated): src/services/purchases.gd, docs/REVENUECAT.md. Native plugin not installed; Godot 4.3 compatibility unverified.
 - Manual GitHub workflows for Android AAB and iOS TestFlight: never run. See docs/RELEASE_SECRETS.md.
+
+
+## Buttonbrook Market
+- Done and tested in code: MarketArt scene (day/dusk/night), 5 stalls, Tansy and Fig, visitors per place (Story.active_visitor takes a place), market puzzle set baked by tests/bake_market.gd from JobGenerator into data/levels/market_jobs.json, data via tools/gen_market.py, strings in tools/i18n_market.py (EN+AR), tests/test_market.gd.
+- Untested on a real phone. Arabic market strings are authored by the builder and need a native review. No market music or ambience yet (garden loop plays).
+- Player-facing wording: generated puzzles are titled "A fresh puzzle" (was "Endless puzzle").

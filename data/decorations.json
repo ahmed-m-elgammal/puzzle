@@ -148,6 +148,20 @@
    "shape": "tub",
    "color": "leaf",
    "category": "garden"
+  },
+  {
+   "id": "bunting",
+   "name_key": "deco.bunting",
+   "shape": "ribbon",
+   "color": "rose",
+   "category": "garden"
+  },
+  {
+   "id": "spool_stand",
+   "name_key": "deco.spool_stand",
+   "shape": "scroll",
+   "color": "clay",
+   "category": "garden"
   }
  ]
 }

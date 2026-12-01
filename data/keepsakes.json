@@ -41,6 +41,20 @@
    "place_id": "lantern_books",
    "shape": "card",
    "color": "rose"
+  },
+  {
+   "id": "button_jar_keepsake",
+   "name_key": "keepsake.button_jar_keepsake",
+   "place_id": "buttonbrook_market",
+   "shape": "pot",
+   "color": "sky"
+  },
+  {
+   "id": "market_bell_keepsake",
+   "name_key": "keepsake.market_bell_keepsake",
+   "place_id": "buttonbrook_market",
+   "shape": "lantern",
+   "color": "clay"
   }
  ]
 }

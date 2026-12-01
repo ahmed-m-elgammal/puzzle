@@ -76,6 +76,15 @@ func load_all(root: String = "res://data") -> void:
 			for lv in jf[jt]:
 				jobs[lv.id] = lv
 				job_order[jt].append(lv.id)
+	# place-specific puzzle sets (baked by tests/bake_market.gd) join the same per-type queues, tagged with their place
+	var mf = read_json(root + "/levels/market_jobs.json")
+	if mf is Dictionary:
+		for jt in mf:
+			if not job_order.has(jt):
+				job_order[jt] = []
+			for lv in mf[jt]:
+				jobs[lv.id] = lv
+				job_order[jt].append(lv.id)
 	theme = read_json(root + "/theme.json")
 	audio_events = read_json(root + "/audio_events.json").get("events", {})
 

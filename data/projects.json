@@ -317,6 +317,176 @@
    ],
    "resident": "marmalade",
    "reaction_key": "dialog.marmalade.nook"
+  },
+  {
+   "id": "mk_awning_project",
+   "page_id": "buttonbrook_market",
+   "title_key": "project.awning.title",
+   "desc_key": "project.awning.desc",
+   "node": "awning",
+   "requirements": [
+    {
+     "item_id": "awning_cloth",
+     "amount": 2
+    },
+    {
+     "item_id": "twine_spool",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    },
+    {
+     "type": "decoration",
+     "id": "bunting"
+    }
+   ],
+   "resident": "tansy",
+   "reaction_key": "dialog.tansy.awning"
+  },
+  {
+   "id": "mk_crates_project",
+   "page_id": "buttonbrook_market",
+   "title_key": "project.crates.title",
+   "desc_key": "project.crates.desc",
+   "node": "crates",
+   "requirements": [
+    {
+     "item_id": "market_crate",
+     "amount": 2
+    },
+    {
+     "item_id": "paper_bag",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "mk_awning_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "resident": "fig",
+   "reaction_key": "dialog.fig.crates"
+  },
+  {
+   "id": "mk_scales_project",
+   "page_id": "buttonbrook_market",
+   "title_key": "project.scales.title",
+   "desc_key": "project.scales.desc",
+   "node": "scales",
+   "requirements": [
+    {
+     "item_id": "brass_scale",
+     "amount": 1
+    },
+    {
+     "item_id": "chalk_sign",
+     "amount": 1
+    },
+    {
+     "item_id": "paper_bag",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "mk_crates_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 20
+    },
+    {
+     "type": "decoration",
+     "id": "spool_stand"
+    }
+   ],
+   "resident": "tansy",
+   "reaction_key": "dialog.tansy.scales"
+  },
+  {
+   "id": "mk_buttons_project",
+   "page_id": "buttonbrook_market",
+   "title_key": "project.buttons.title",
+   "desc_key": "project.buttons.desc",
+   "node": "buttons",
+   "requirements": [
+    {
+     "item_id": "button_jar",
+     "amount": 2
+    },
+    {
+     "item_id": "ribbon_bolt",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "mk_scales_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 20
+    },
+    {
+     "type": "keepsake",
+     "id": "button_jar_keepsake"
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_fig_ribbon"
+    }
+   ],
+   "resident": "fig",
+   "reaction_key": "dialog.fig.buttons"
+  },
+  {
+   "id": "mk_lights_project",
+   "page_id": "buttonbrook_market",
+   "title_key": "project.lights.title",
+   "desc_key": "project.lights.desc",
+   "node": "lights",
+   "requirements": [
+    {
+     "item_id": "copper_bell",
+     "amount": 1
+    },
+    {
+     "item_id": "twine_spool",
+     "amount": 1
+    },
+    {
+     "item_id": "chalk_sign",
+     "amount": 1
+    }
+   ],
+   "prerequisites": [
+    "mk_buttons_project"
+   ],
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 25
+    },
+    {
+     "type": "keepsake",
+     "id": "market_bell_keepsake"
+    },
+    {
+     "type": "outfit",
+     "id": "outfit_tansy_scarf"
+    }
+   ],
+   "resident": "tansy",
+   "reaction_key": "dialog.tansy.lights"
   }
  ]
 }

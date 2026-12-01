@@ -8,6 +8,8 @@ const ANCHORS := {
 	"bramble": [Vector2(-34, 14), 40.0],
 	"quill": [Vector2(-14, -58), 54.0],
 	"marmalade": [Vector2(-52, 8), 44.0],
+	"tansy": [Vector2(-8, 52), 44.0],
+	"fig": [Vector2(14, -2), 44.0],
 }
 
 static func draw(ci: CanvasItem, resident_id: String, p: Vector2) -> void:

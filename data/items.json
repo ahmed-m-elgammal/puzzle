@@ -446,6 +446,114 @@
    "kind": "merge",
    "merge_chain_id": "paper",
    "merge_tier": 5
+  },
+  {
+   "id": "twine_spool",
+   "name_key": "item.twine_spool.name",
+   "shape": "scroll",
+   "color": "clay",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "awning_cloth",
+   "name_key": "item.awning_cloth.name",
+   "shape": "folded",
+   "color": "rose",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "market_crate",
+   "name_key": "item.market_crate.name",
+   "shape": "box",
+   "color": "wood",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "paper_bag",
+   "name_key": "item.paper_bag.name",
+   "shape": "packet",
+   "color": "sun",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "brass_scale",
+   "name_key": "item.brass_scale.name",
+   "shape": "frame",
+   "color": "sun",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "chalk_sign",
+   "name_key": "item.chalk_sign.name",
+   "shape": "sign",
+   "color": "leaf",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "button_jar",
+   "name_key": "item.button_jar.name",
+   "shape": "pot",
+   "color": "sky",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "ribbon_bolt",
+   "name_key": "item.ribbon_bolt.name",
+   "shape": "ribbon",
+   "color": "rose",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
+  },
+  {
+   "id": "copper_bell",
+   "name_key": "item.copper_bell.name",
+   "shape": "lantern",
+   "color": "clay",
+   "tags": [
+    "category:tool",
+    "material:none",
+    "theme:market"
+   ],
+   "kind": "sortable"
   }
  ]
 }

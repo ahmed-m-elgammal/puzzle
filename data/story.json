@@ -90,6 +90,48 @@
    "after": "shop_nook_project",
    "title_key": "letter.marmalade.title",
    "body_key": "letter.marmalade.body"
+  },
+  {
+   "id": "l_mk_awning",
+   "from": "tansy",
+   "after": "mk_awning_project",
+   "title_key": "letter.mk_awning.title",
+   "body_key": "letter.mk_awning.body"
+  },
+  {
+   "id": "l_mk_crates",
+   "from": "fig",
+   "after": "mk_crates_project",
+   "title_key": "letter.mk_crates.title",
+   "body_key": "letter.mk_crates.body"
+  },
+  {
+   "id": "l_mk_scales",
+   "from": "tansy",
+   "after": "mk_scales_project",
+   "title_key": "letter.mk_scales.title",
+   "body_key": "letter.mk_scales.body"
+  },
+  {
+   "id": "l_mk_lights",
+   "from": "fig",
+   "after": "mk_lights_project",
+   "title_key": "letter.mk_lights.title",
+   "body_key": "letter.mk_lights.body"
+  },
+  {
+   "id": "l_olive",
+   "from": "visitor:olive",
+   "after_visitor": "olive",
+   "title_key": "letter.olive.title",
+   "body_key": "letter.olive.body"
+  },
+  {
+   "id": "l_basil",
+   "from": "visitor:basil",
+   "after_visitor": "basil",
+   "title_key": "letter.basil.title",
+   "body_key": "letter.basil.body"
   }
  ],
  "visitors": [
@@ -175,6 +217,58 @@
      "id": "picture_frame"
     }
    ]
+  },
+  {
+   "id": "olive",
+   "place": "buttonbrook_market",
+   "name_key": "visitor.olive.name",
+   "after": "mk_awning_project",
+   "wants": {
+    "item_id": "twig_bundle",
+    "amount": 1
+   },
+   "ask_key": "visitor.olive.ask",
+   "thanks_key": "visitor.olive.thanks",
+   "look": {
+    "body": "leaf",
+    "hat": "rose"
+   },
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 12
+    },
+    {
+     "type": "stickers",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "id": "basil",
+   "place": "buttonbrook_market",
+   "name_key": "visitor.basil.name",
+   "after": "mk_scales_project",
+   "wants": {
+    "item_id": "paper_scraps",
+    "amount": 2
+   },
+   "ask_key": "visitor.basil.ask",
+   "thanks_key": "visitor.basil.thanks",
+   "look": {
+    "body": "clay",
+    "hat": "sky"
+   },
+   "rewards": [
+    {
+     "type": "ink",
+     "amount": 15
+    },
+    {
+     "type": "stickers",
+     "amount": 2
+    }
+   ]
   }
  ],
  "talk": [
@@ -257,6 +351,26 @@
    "resident": "marmalade",
    "needs": 6,
    "key": "talk.marmalade.2"
+  },
+  {
+   "resident": "tansy",
+   "needs": 12,
+   "key": "talk.tansy.1"
+  },
+  {
+   "resident": "fig",
+   "needs": 13,
+   "key": "talk.fig.1"
+  },
+  {
+   "resident": "tansy",
+   "needs": 15,
+   "key": "talk.tansy.2"
+  },
+  {
+   "resident": "fig",
+   "needs": 17,
+   "key": "talk.fig.2"
   }
  ]
 }

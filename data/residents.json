@@ -59,6 +59,31 @@
     "shop_counter_project",
     "shop_nook_project"
    ]
+  },
+  {
+   "id": "tansy",
+   "name_key": "resident.tansy.name",
+   "color": "clay",
+   "lines": [
+    "dialog.tansy.intro"
+   ],
+   "reacts_to": [
+    "mk_awning_project",
+    "mk_scales_project",
+    "mk_lights_project"
+   ]
+  },
+  {
+   "id": "fig",
+   "name_key": "resident.fig.name",
+   "color": "sky",
+   "lines": [
+    "dialog.fig.intro"
+   ],
+   "reacts_to": [
+    "mk_crates_project",
+    "mk_buttons_project"
+   ]
   }
  ]
 }

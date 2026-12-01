@@ -41,7 +41,20 @@
   {
    "id": "buttonbrook_market",
    "name_key": "page.buttonbrook_market",
-   "available": false
+   "available": true,
+   "scene": "market",
+   "unlock_after": "shop_counter_project",
+   "residents": [
+    "tansy",
+    "fig"
+   ],
+   "projects": [
+    "mk_awning_project",
+    "mk_crates_project",
+    "mk_scales_project",
+    "mk_buttons_project",
+    "mk_lights_project"
+   ]
   }
  ]
 }

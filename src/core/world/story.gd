@@ -24,9 +24,11 @@ static func unread_letters(content: Content, world: WorldState) -> Array:
 	return out
 
 ## The visitor currently waiting, or {}. One at a time, in order, never expiring.
-static func active_visitor(content: Content, world: WorldState) -> Dictionary:
+static func active_visitor(content: Content, world: WorldState, place: String = "quiet_garden") -> Dictionary:
 	for vid in content.visitor_order:
 		var v: Dictionary = content.visitors[vid]
+		if str(v.get("place", "quiet_garden")) != place:
+			continue          # each place has its own visitor queue
 		if world.visitors_done.has(vid):
 			continue
 		if v.after == "" or world.completed.has(v.after):
@@ -36,7 +38,7 @@ static func active_visitor(content: Content, world: WorldState) -> Dictionary:
 
 ## Hands over the requested item. {ok, reason, rewards}. Reasons: not_waiting, missing_item.
 static func give(content: Content, world: WorldState, vid: String, owned: Callable, consume: Callable) -> Dictionary:
-	var v := active_visitor(content, world)
+	var v := active_visitor(content, world, str(content.visitors.get(vid, {}).get("place", "quiet_garden")))
 	if v.is_empty() or v.id != vid:
 		return {"ok": false, "reason": "not_waiting", "rewards": []}
 	if owned.call(v.wants.item_id) < int(v.wants.amount):

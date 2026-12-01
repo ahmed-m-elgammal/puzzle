@@ -38,3 +38,8 @@ Playing every puzzle once: about 3.9 hours at casual pace, about 1.9 hours at fa
 2. Collection items run out next (about 6 to 9 hours for the completionist).
 3. Puzzles run out last, and only as novelty: after the first pass, puzzles repeat.
 Guidance for updates: one new place (4 to 6 projects, 2 residents, letters, a keepsake, new items) adds roughly 1 to 1.5 hours for a normal player. Adding new puzzle levels widens the pool but does not extend the story.
+
+
+## Buttonbrook Market (added)
+Third place, open after the bookshop counter. 5 stalls (awning, crates, scales, buttons, lamp post), 2 residents (Tansy, Fig), 2 visitors (Olive, Basil), 4 letters plus 2 visitor letters, 4 talk lines, 2 outfits, 2 keepsakes, 2 decorations, 9 new materials and 18 baked puzzles (9 types, difficulty 2-3) that pay the materials. Estimated 60-80 minutes of play for the market (18 puzzles at 3-5 min plus restoring and visits). Not played on a real phone, so that figure is an estimate.
+Market uses the garden music loop for now (no new audio assets).
