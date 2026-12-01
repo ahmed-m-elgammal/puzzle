@@ -299,9 +299,36 @@ def make_memory():
                     "min_moves": n, "rewards": RMEM[i], "hint_key": "hint.chime_first" if i == 0 else "hint.chime_plain"})
     return out
 
+
+# ---------------------------------------------------------------- picture by numbers (nonogram)
+# Each picture is a doodle of a resident. All are solvable by line logic alone (tools/nono_check.py proves it; the game tests prove it again).
+NONO_PICS = [
+    ("pip", "ink", ["..#..", "##.##", ".###.", "..#..", ".###."]),
+    ("marmalade", "clay", ["#...#", "##.##", "#####", "#.#.#", "#####"]),
+    ("bramble", "leaf", ["......", "..###.", ".#..#.", "#.##.#", "######"]),
+    ("wren", "sky", ["...##..", "..####.", ".#####.", "#.####.", "..###.#", "...#.#.", "..##.##"]),
+    ("quill", "leaf", ["...#...", "..###..", ".#####.", ".#.#.#.", ".#####.", ".#.#.#.", ".#####.", "..###.."]),
+    ("pip", "sun", ["..#.#..", ".#####.", "..###..", "...#...", ".#.#.#.", "..###..", "...#..."]),
+]
+RNONO = [
+    [{"type": "item", "id": "seed_packet", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "sprout_pot", "amount": 1}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "sketch_map", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 15}],
+]
+def make_nonos():
+    out = []
+    for i, (res, col, rows) in enumerate(NONO_PICS):
+        out.append({"id": "nono_%02d" % (i + 1), "type": "nonogram", "difficulty": 1 + i // 2, "rows": rows, "resident": res, "color": col,
+                    "min_moves": sum(r.count("#") for r in rows), "rewards": RNONO[i],
+                    "hint_key": "hint.nono_first" if i == 0 else "hint.nono_plain"})
+    return out
+
 if __name__ == "__main__":
     doc = {"water_path": make_water(), "tool_repair": make_tools(), "pattern_plant": make_patterns(),
-           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory()}
+           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory(), "nonogram": make_nonos()}
     try:
         old = json.load(open("data/levels/jobs.json"))
         for k, v in old.items():

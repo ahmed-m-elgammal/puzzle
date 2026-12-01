@@ -22,6 +22,7 @@ const TYPES := [
 	{"id": "route_connect", "kind": "job"},
 	{"id": "spot_find", "kind": "job"},
 	{"id": "memory_sequence", "kind": "job"},
+	{"id": "nonogram", "kind": "job"},
 ]
 const PAGE := "quiet_garden"
 const EARLY_SORT := 2

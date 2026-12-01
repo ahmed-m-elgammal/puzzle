@@ -364,5 +364,16 @@
  "item.sketch_map.name": "خريطة مرسومة",
  "item.illustrated_sign.name": "لافتة مرسومة",
  "settings.music_vol": "مستوى الموسيقى",
- "settings.sfx_vol": "مستوى المؤثرات"
+ "settings.sfx_vol": "مستوى المؤثرات",
+ "job.nonogram.title": "صورة بالأرقام {n}",
+ "job.nonogram.btn": "صورة بالأرقام {done}/{total}",
+ "job.nono.status": "ملأت {n} من {total} بشكل صحيح",
+ "job.nono.fill": "املأ",
+ "job.nono.cross": "علامة ×",
+ "job.nono.reveal": "إنه {name}!",
+ "job.nono.hint_wrong": "المربع المتوهج مملوء بالخطأ. المسه لتمسحه.",
+ "job.nono.hint_row": "في الصف المتوهج مربع لم يُملأ بعد. انظر إلى أرقامه.",
+ "job.nono.hint_cell": "املأ المربع المتوهج.",
+ "hint.nono_first": "الأرقام تخبرك كم مربعاً متتالياً تملأ. المس أو اسحب لتملأ، واستعمل العلامة للمربعات التي تتأكد أنها فارغة.",
+ "hint.nono_plain": "طابق كل صف وعمود مع أرقامه، فثمة صورة مخبأة هنا."
 }

@@ -157,6 +157,8 @@ func validate() -> Array:
 			errs.append_array(RouteLogic.validate(jv))
 		elif jv.type == "spot_find":
 			errs.append_array(SpotLogic.validate(jv))
+		elif jv.type == "nonogram":
+			errs.append_array(NonoLogic.validate(jv))
 		elif jv.type == "memory_sequence":
 			errs.append_array(ChimeLogic.validate(jv))
 		elif jv.type == "tool_repair":

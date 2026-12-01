@@ -34,7 +34,7 @@ func run() -> void:
 		t.check(x.level_id != "" or x.type == "sort", "job deals carry a level id")
 		if x.level_id != "":
 			t.check(c.levels.has(x.level_id) or c.jobs.has(x.level_id), "dealt level exists")
-	t.check(seen.size() == 7, "all seven types dealt")
+	t.check(seen.size() == 8, "all eight types dealt")
 	t.check(maxrun <= 2, "never 3 in a row (max run %d)" % maxrun)
 	# previous returns the last deal unchanged
 	var last := d.last()

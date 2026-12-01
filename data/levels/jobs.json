@@ -6560,5 +6560,181 @@
    ],
    "hint_key": "hint.chime_plain"
   }
+ ],
+ "nonogram": [
+  {
+   "id": "nono_01",
+   "type": "nonogram",
+   "difficulty": 1,
+   "rows": [
+    "..#..",
+    "##.##",
+    ".###.",
+    "..#..",
+    ".###."
+   ],
+   "resident": "pip",
+   "color": "ink",
+   "min_moves": 12,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.nono_first"
+  },
+  {
+   "id": "nono_02",
+   "type": "nonogram",
+   "difficulty": 1,
+   "rows": [
+    "#...#",
+    "##.##",
+    "#####",
+    "#.#.#",
+    "#####"
+   ],
+   "resident": "marmalade",
+   "color": "clay",
+   "min_moves": 19,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.nono_plain"
+  },
+  {
+   "id": "nono_03",
+   "type": "nonogram",
+   "difficulty": 2,
+   "rows": [
+    "......",
+    "..###.",
+    ".#..#.",
+    "#.##.#",
+    "######"
+   ],
+   "resident": "bramble",
+   "color": "leaf",
+   "min_moves": 15,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sprout_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.nono_plain"
+  },
+  {
+   "id": "nono_04",
+   "type": "nonogram",
+   "difficulty": 2,
+   "rows": [
+    "...##..",
+    "..####.",
+    ".#####.",
+    "#.####.",
+    "..###.#",
+    "...#.#.",
+    "..##.##"
+   ],
+   "resident": "wren",
+   "color": "sky",
+   "min_moves": 26,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.nono_plain"
+  },
+  {
+   "id": "nono_05",
+   "type": "nonogram",
+   "difficulty": 3,
+   "rows": [
+    "...#...",
+    "..###..",
+    ".#####.",
+    ".#.#.#.",
+    ".#####.",
+    ".#.#.#.",
+    ".#####.",
+    "..###.."
+   ],
+   "resident": "quill",
+   "color": "leaf",
+   "min_moves": 28,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "sketch_map",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 14
+    }
+   ],
+   "hint_key": "hint.nono_plain"
+  },
+  {
+   "id": "nono_06",
+   "type": "nonogram",
+   "difficulty": 3,
+   "rows": [
+    "..#.#..",
+    ".#####.",
+    "..###..",
+    "...#...",
+    ".#.#.#.",
+    "..###..",
+    "...#..."
+   ],
+   "resident": "pip",
+   "color": "sun",
+   "min_moves": 18,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.nono_plain"
+  }
  ]
 }

@@ -37,6 +37,8 @@ static func make_board(type: String) -> Control:
 			return SpotBoard.new()
 		"memory_sequence":
 			return ChimeBoard.new()
+		"nonogram":
+			return NonoBoard.new()
 	return null
 
 func _ready() -> void:

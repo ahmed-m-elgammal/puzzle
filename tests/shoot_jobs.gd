@@ -52,6 +52,39 @@ func _initialize() -> void:
 		await shot("au_settings", 30)
 		quit()
 		return
+	if which.begins_with("nono"):
+		main.start_level(which)
+		await shot("n1_start", 14)
+		var nb = main.current.board
+		var lv: Dictionary = Game.content.jobs[which]
+		var sol := NonoLogic.solution(lv)
+		nb._layout()
+		var clicks := 0
+		var order := []
+		for y in NonoLogic.h(lv):
+			for x in NonoLogic.w(lv):
+				if int(sol[y][x]) == 1: order.append(Vector2i(x, y))
+		for i in order.size():
+			var c: Vector2i = order[i]
+			var pos: Vector2 = nb._grid.position + (Vector2(c) + Vector2(0.5, 0.5)) * nb._cell
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.position = pos
+			nb._gui_input(ev)
+			ev = InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = false
+			ev.position = pos
+			nb._gui_input(ev)
+			if i == order.size() / 2:
+				await shot("n2_half", 6)
+				var hh: Dictionary = nb.hint(1)
+				await shot("n3_hint", 6)
+		await shot("n4_done", 30)
+		print("NONO finished=", nb.finished, " taps=", nb.taps, " wrong=", nb.wrong_fills)
+		quit()
+		return
 	if which == "garden":
 		Game.world.completed["garden_path_project"] = true
 		main.go("page")
