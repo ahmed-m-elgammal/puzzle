@@ -461,6 +461,37 @@ func _initialize() -> void:
 			await shot("t%d_%s_mid" % [n, id], 12)
 		quit()
 		return
+	if which == "ptypes":
+		Game.settings["time_of_day"] = "day"
+		for c in main.get_children():
+			if c is SplashOverlay: c.queue_free()
+		var n := 0
+		for id in ["so_01", "so_03", "tp_02", "tp_03", "fs_02", "fs_03", "ec_02", "ec_03"]:
+			for ov in main.overlay.get_children():
+				if ov is Control and ov != main.toast_label: ov.queue_free()
+			main.start_level(id)
+			for _w in 6: await process_frame
+			var b = main.current.board
+			n += 1
+			await shot("p%d_%s_start" % [n, id], 12)
+			if id.begins_with("so"):
+				var h := ShelfLogic.hint(b.level, b.order)
+				b.order = ShelfLogic.swapped(b.order, int(h.slot), int(h.from))
+			elif id.begins_with("tp"):
+				for _k in 2:
+					var h := TornLogic.hint(b.st)
+					b.st = TornLogic.swapped(b.st, int(h.slot), int(h.other)) if h.kind == "swap" else TornLogic.turned(b.st, int(h.slot))
+			elif id.begins_with("fs"):
+				b.state = ScalesLogic.cycled(b.state, 0)
+				b.state = ScalesLogic.cycled(b.state, 1)
+				b.state = ScalesLogic.cycled(b.state, 1)
+			else:
+				b.state = ChangeLogic.add(b.level, b.state, 2).state
+				b.state = ChangeLogic.add(b.level, b.state, 1).state
+			b.hint(1)
+			await shot("p%d_%s_mid" % [n, id], 12)
+		quit()
+		return
 	if which == "gen":
 		Game.settings["time_of_day"] = "day"
 		for c in main.get_children():

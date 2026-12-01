@@ -45,3 +45,7 @@ Built and run: 6 levels on a 4x3 board, goals from the three existing merge chai
 
 ## Garden puzzle types
 - Vine Trail and Seed Rows built with solvers, generators, hints, EN+AR strings, starters and tests (tests/test_garden_types.gd). Untested on a real phone. Arabic strings need Ali's review. No Books or Market types yet (approved for garden only).
+
+
+## Books and Market puzzle types (built, tested headless, not tested on a real phone)
+Shelf Order, Torn Page (Books), Fair Scales, Exact Change (Market). Generators, solvers, hints, tutorials on first boards, 12 baked starters, EN+AR strings. Verified by automated tests and desktop-rendered screenshots only. Touch feel (tap to swap, drag to swap pieces) is untested on a phone. Arabic strings are authored by the builder and need Ali's review. Fair Scales tray shows Latin "R"/"L" letters on used weights in Arabic too (to fix).

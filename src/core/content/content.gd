@@ -77,7 +77,7 @@ func load_all(root: String = "res://data") -> void:
 				jobs[lv.id] = lv
 				job_order[jt].append(lv.id)
 	# place-specific puzzle sets (baked by tests/bake_market.gd) join the same per-type queues, tagged with their place
-	for extra in ["market_jobs", "garden_types"]:
+	for extra in ["market_jobs", "garden_types", "place_types"]:
 		var mf = read_json(root + "/levels/%s.json" % extra)
 		if mf is Dictionary:
 			for jt in mf:
@@ -92,14 +92,26 @@ func load_all(root: String = "res://data") -> void:
 
 ## JSON numbers load as floats; vine boards use tile numbers as dictionary keys, so make them whole numbers.
 static func _ints(lv: Dictionary) -> void:
-	if lv.get("type", "") != "vine_trail":
-		return
-	for k in ["blocked", "solution"]:
-		var a := []
-		for v in lv[k]:
-			a.append(int(v))
-		lv[k] = a
-	lv["start"] = int(lv.start)
+	var ty: String = lv.get("type", "")
+	if ty == "vine_trail":
+		for k in ["blocked", "solution"]:
+			var a := []
+			for v in lv[k]:
+				a.append(int(v))
+			lv[k] = a
+		lv["start"] = int(lv.start)
+	elif ty in ["shelf_order", "torn_page", "fair_scales", "exact_change"]:
+		for k in lv.keys():
+			if lv[k] is Array and k in ["start", "solution", "slots", "rots", "weights", "coins"]:
+				lv[k] = lv[k].map(func(v): return int(v))
+		for k in ["n", "cols", "rows", "fixed", "target", "limit", "opt", "min_moves"]:
+			if lv.has(k):
+				lv[k] = int(lv[k])
+		if ty == "shelf_order":
+			for c in lv.clues:
+				for k in ["a", "b"]:
+					if c.has(k):
+						c[k] = int(c[k])
 
 func item(id: String) -> Dictionary:
 	return items.get(id, {})
@@ -223,6 +235,14 @@ func validate() -> Array:
 			errs.append_array(VineLogic.validate(jv))
 		elif jv.type == "seed_rows":
 			errs.append_array(SeedLogic.validate(jv))
+		elif jv.type == "shelf_order":
+			errs.append_array(ShelfLogic.validate(jv))
+		elif jv.type == "torn_page":
+			errs.append_array(TornLogic.validate(jv))
+		elif jv.type == "fair_scales":
+			errs.append_array(ScalesLogic.validate(jv))
+		elif jv.type == "exact_change":
+			errs.append_array(ChangeLogic.validate(jv))
 		elif jv.type == "tool_repair":
 			errs.append_array(ToolLogic.validate(jv))
 			if not items.has(jv.tool):

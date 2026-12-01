@@ -27,6 +27,10 @@ const TYPES := [
 	{"id": "merge_board", "kind": "job"},
 	{"id": "vine_trail", "kind": "job", "after": "greenhouse_roof_project"},   # garden types appear as the garden grows
 	{"id": "seed_rows", "kind": "job", "after": "garden_bench_project"},
+	{"id": "shelf_order", "kind": "job", "after": "shop_shelves_project"},   # Books and Market types arrive with their place
+	{"id": "torn_page", "kind": "job", "after": "shop_window_project"},
+	{"id": "fair_scales", "kind": "job", "after": "mk_awning_project"},
+	{"id": "exact_change", "kind": "job", "after": "mk_crates_project"},
 ]
 const PAGE := "quiet_garden"
 const EARLY_SORT := 2

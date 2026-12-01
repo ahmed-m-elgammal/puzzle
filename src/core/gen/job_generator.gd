@@ -6,7 +6,7 @@ extends RefCounted
 ## difficulty: 1..4. twist: 0..3 = mild extra rules that unlock with progress (see docs/GENERATORS.md).
 ## Generated boards carry generated=true and pay a small ink reward only; hand-made levels stay the early curriculum.
 
-const TYPES := ["water_path", "tool_repair", "pattern_plant", "route_connect", "spot_find", "memory_sequence", "nonogram", "word_garden", "merge_board", "vine_trail", "seed_rows"]
+const TYPES := ["water_path", "tool_repair", "pattern_plant", "route_connect", "spot_find", "memory_sequence", "nonogram", "word_garden", "merge_board", "vine_trail", "seed_rows", "shelf_order", "torn_page", "fair_scales", "exact_change"]
 const ATTEMPTS := 40
 const TOOLS := ["rake", "trowel", "watering_can", "garden_gloves", "clay_pot", "feather_duster", "paste_pot", "letter_opener"]
 const RESIDENTS := ["pip", "marmalade", "bramble", "wren", "quill"]
@@ -17,7 +17,7 @@ const CLUTTER := [["flower", "rose"], ["mushroom", "clay"], ["flower", "sky"], [
 const MERGE_CHAIN := {"seed_packet": "sprout_pot", "sprout_pot": "flower_pot", "flower_pot": "garden_basket", "twig_bundle": "plank_stack",
 	"plank_stack": "small_stool", "small_stool": "garden_bench", "paper_scraps": "folded_note", "folded_note": "sketch_map", "sketch_map": "illustrated_sign"}
 const MERGE_ROOTS := ["seed_packet", "twig_bundle", "paper_scraps"]
-const HINTS := {"water_path": "hint.water_plain", "tool_repair": "hint.tool_plain", "pattern_plant": "hint.plant_copy", "route_connect": "hint.route_plain", "vine_trail": "hint.vine_plain", "seed_rows": "hint.seed_plain",
+const HINTS := {"water_path": "hint.water_plain", "tool_repair": "hint.tool_plain", "pattern_plant": "hint.plant_copy", "route_connect": "hint.route_plain", "vine_trail": "hint.vine_plain", "seed_rows": "hint.seed_plain", "shelf_order": "hint.shelf_plain", "torn_page": "hint.torn_plain", "fair_scales": "hint.scales_plain", "exact_change": "hint.change_plain",
 	"spot_find": "hint.spot_plain", "memory_sequence": "hint.chime_plain", "nonogram": "hint.nono_plain", "word_garden": "hint.word_plain", "merge_board": "hint.merge_plain"}
 
 static var _bank: Dictionary = {}
@@ -45,6 +45,10 @@ static func generate(type: String, seed_value: int, difficulty: int = 1, twist: 
 			"merge_board": lv = _merge(rng, d, tw)
 			"vine_trail": lv = _vine(rng, d, tw)
 			"seed_rows": lv = _seed(rng, d, tw)
+			"shelf_order": lv = _shelf(rng, d, tw)
+			"torn_page": lv = _torn(rng, d, tw)
+			"fair_scales": lv = _scales(rng, d, tw)
+			"exact_change": lv = _change(rng, d, tw)
 		if lv.is_empty():
 			continue
 		lv["id"] = level_id(type, seed_value, d, tw)
@@ -83,6 +87,14 @@ static func verify(lv: Dictionary) -> bool:
 			return VineLogic.validate(lv).is_empty() and not VineLogic.complete(lv, VineLogic.new_path(lv)).is_empty()
 		"seed_rows":
 			return SeedLogic.validate(lv).is_empty() and not SeedLogic.solve(lv.given, int(lv.n)).is_empty()
+		"shelf_order":
+			return ShelfLogic.validate(lv).is_empty()
+		"torn_page":
+			return TornLogic.validate(lv).is_empty()
+		"fair_scales":
+			return ScalesLogic.validate(lv).is_empty()
+		"exact_change":
+			return ChangeLogic.validate(lv).is_empty()
 	return false
 
 static func _pick(rng: RandomNumberGenerator, arr: Array):
@@ -477,3 +489,122 @@ static func _seed(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
 	if empties < want - 2:
 		return {}
 	return {"n": n, "given": given, "solution": sol, "min_moves": empties}
+
+
+# ---------------------------------------------------------------- shelf order
+static func _shelf(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
+	var n: int = [3, 4, 5, 6][d - 1]
+	var sol := _shuffle(rng, range(1, n + 1))
+	var start := sol.duplicate()
+	for _try in 20:
+		start = _shuffle(rng, sol)
+		if start != sol:
+			break
+	if start == sol:
+		return {}
+	var pool := []
+	for i in n:
+		for j in range(i + 1, n):
+			pool.append({"t": "left", "a": sol[i], "b": sol[j]})
+			if j == i + 1:
+				pool.append({"t": "next", "a": sol[i], "b": sol[j]} if rng.randi() % 2 == 0 else {"t": "next", "a": sol[j], "b": sol[i]})
+	if tw < 2:
+		pool.append({"t": "first", "a": sol[0]})
+		pool.append({"t": "last", "a": sol[n - 1]})
+	pool = _shuffle(rng, pool)
+	var clues := []
+	for c in pool:
+		clues.append(c)
+		if ShelfLogic.count_solutions(n, clues, 2) == 1:
+			break
+	if ShelfLogic.count_solutions(n, clues, 2) != 1:
+		return {}
+	# drop clues that turned out to be redundant
+	var k := 0
+	while k < clues.size():
+		var without := clues.duplicate()
+		without.remove_at(k)
+		if clues.size() > 2 and ShelfLogic.count_solutions(n, without, 2) == 1:
+			clues = without
+		else:
+			k += 1
+	var colors := []
+	var cols := _shuffle(rng, ShelfLogic.COLORS)
+	for i in n:
+		colors.append(cols[i])
+	return {"n": n, "colors": colors, "clues": clues, "start": start, "solution": sol, "min_moves": ShelfLogic.swaps_needed(start, sol)}
+
+# ---------------------------------------------------------------- torn page
+const TORN_SIZES := [[2, 2], [3, 2], [3, 3], [4, 3]]
+static func _torn(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
+	var sz: Array = TORN_SIZES[d - 1]
+	var n: int = sz[0] * sz[1]
+	var shapes := _shuffle(rng, TornLogic.SHAPES).slice(0, n)
+	var slots := range(n)
+	if d >= 2:
+		slots = _shuffle(rng, range(n))
+	var rots := []
+	var turned_n := maxi(2, n / 2 + tw)
+	var order := _shuffle(rng, range(n))
+	for i in n:
+		rots.append(0)
+	for k in mini(turned_n, n):
+		rots[order[k]] = 1 + rng.randi() % 3
+	var st := {"slots": slots, "rots": rots}
+	if TornLogic.is_solved(st):
+		return {}
+	return {"cols": sz[0], "rows": sz[1], "shapes": shapes, "slots": slots, "rots": rots, "min_moves": TornLogic.min_moves_of(st)}
+
+# ---------------------------------------------------------------- fair scales
+static func _scales(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
+	var n: int = [4, 5, 6, 7][d - 1]
+	var mx: int = [6, 9, 12, 15][d - 1]
+	var weights := []
+	for i in n:
+		weights.append(1 + rng.randi() % mx)
+	var sol := []
+	var right := 0
+	var left := 0
+	var used_right := 0
+	for i in n:
+		var r := rng.randi() % 3
+		if d == 1 and r == 2:
+			r = 1
+		if tw == 0 and d == 2 and r == 2 and left > 0:
+			r = 1
+		sol.append(r)
+		if r == 1:
+			right += weights[i]
+			used_right += 1
+		elif r == 2:
+			left += weights[i]
+	var fixed := right - left
+	if used_right == 0 or fixed < 1 or fixed > 40 or sol.count(0) == 0:
+		return {}
+	if d >= 3 and sol.count(2) == 0:
+		return {}
+	return {"fixed": fixed, "weights": weights, "solution": sol, "min_moves": ScalesLogic.cost_of(sol)}
+
+# ---------------------------------------------------------------- exact change
+const CHANGE_SETS := [
+	[[1, 2, 5], [1, 2, 4], [1, 3, 5], [1, 2, 3]],
+	[[1, 3, 4], [1, 3, 5], [1, 4, 5], [1, 2, 5]],
+	[[1, 4, 6], [1, 3, 7], [1, 5, 6], [1, 4, 7]],
+	[[1, 3, 5, 9], [1, 4, 6, 9], [1, 3, 6, 10], [1, 5, 8, 9]],
+]
+static func _change(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
+	var coins: Array = _pick(rng, CHANGE_SETS[d - 1])
+	var hi: int = 18 + 8 * d + 4 * tw
+	var m := ChangeLogic.min_coins(coins, hi)
+	var pick := -1
+	for _try in 200:
+		var tgt: int = 7 + rng.randi() % (hi - 6)
+		if d >= 2 and ChangeLogic.greedy_count(coins, tgt) <= int(m[tgt]):
+			continue
+		pick = tgt
+		break
+	if pick < 0:
+		return {}
+	var opt: int = m[pick]
+	var slack: int = [2, 1, 1, 0][d - 1]
+	return {"coins": coins, "target": pick, "limit": opt + slack, "opt": opt, "min_moves": opt}

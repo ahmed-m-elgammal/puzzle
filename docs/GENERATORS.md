@@ -42,3 +42,11 @@ For each of 9 types x 4 difficulties x 25 seeds (900 boards): every seed yields 
 - Seed Rows (`seed_rows`, src/core/jobs/seed_logic.gd, src/ui/jobs/seed_board.gd): fill an n by n bed with n flowers so each row and column has each once. Generator: shuffled Latin square, clues removed only while the solution stays unique (solver counts up to 2). Sizes 3 to 5 by difficulty. Hint shows a wrong flower first, then the most constrained empty cell.
 - Both: seeded, deterministic, difficulty 1..4, twist adds tiles or removes a clue. 3 hand-picked starter boards each (data/levels/garden_types.json, baked by tests/bake_garden_types.gd). The dealer introduces Vine Trail after the greenhouse roof and Seed Rows after the garden bench ("after" on the TYPES row), so the first puzzles stay the familiar ones.
 - Not tested on a real phone. Rendered headless only.
+
+## Books and Market types (Shelf Order, Torn Page, Fair Scales, Exact Change)
+Unlocked with their place via PuzzleDealer "after": shop_shelves_project, shop_window_project, mk_awning_project, mk_crates_project.
+- shelf_order: 3-6 books, swap by tapping two. Random clues (left of, touching, first, last) added until exactly one order fits, then redundant clues pruned. min_moves = swaps from start to answer.
+- torn_page: 2x2 up to 4x3 pieces. Tap turns a piece, dragging onto another swaps. Difficulty 1 only needs turns. min_moves is exact (cycle count of the permutation plus turns).
+- fair_scales: 4-7 weights, a fixed stone on the left pan. Tap cycles tray, right, left. Difficulty 1 only uses the right pan. The answer is stored; any balance wins is NOT accepted by hint, only by the diff check.
+- exact_change: coin sets per difficulty (4 sets each). From difficulty 2 the target is one where the biggest-coin-first habit uses more coins than the best way. Limit = best + 2/1/1/0.
+Tests: tests/test_place_types.gd (rules, hints solve, validators, 96 boards per type, starters, gating, strings). Starters baked by tests/bake_place_types.gd into data/levels/place_types.json.

@@ -47,6 +47,14 @@ static func make_board(type: String) -> Control:
 			return VineBoard.new()
 		"seed_rows":
 			return SeedBoard.new()
+		"shelf_order":
+			return ShelfBoard.new()
+		"torn_page":
+			return TornBoard.new()
+		"fair_scales":
+			return ScalesBoard.new()
+		"exact_change":
+			return ChangeBoard.new()
 	return null
 
 func _ready() -> void:
