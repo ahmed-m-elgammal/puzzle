@@ -21,4 +21,5 @@ textures/vram_compression/import_etc2_astc=true
 
 Loc="*res://src/services/loc.gd"
 Sfx="*res://src/services/sfx.gd"
+Music="*res://src/services/music.gd"
 Game="*res://src/services/game.gd"

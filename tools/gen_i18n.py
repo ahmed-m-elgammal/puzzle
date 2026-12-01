@@ -117,6 +117,9 @@ AR = {
 }
 import re, sys
 sys.path.insert(0, 'tools')
+from i18n_extra import EXTRA_EN, EXTRA_AR
+EN.update(EXTRA_EN); AR.update(EXTRA_AR)
+sys.path.insert(0, 'tools')
 from ar_polish import OVERRIDES
 for _k, _v in OVERRIDES.items():
     assert _k in AR, 'override for unknown key ' + _k

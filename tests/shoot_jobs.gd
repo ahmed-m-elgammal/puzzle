@@ -21,9 +21,37 @@ func _initialize() -> void:
 	for ov in main.overlay.get_children():
 		if ov is Control and ov != main.toast_label: ov.queue_free()
 	var which: String = OS.get_environment("JOB") if OS.get_environment("JOB") != "" else "water_04"
-	if OS.get_environment("AR") == "1": Game.set_setting("locale", "ar")
+	Game.set_setting("locale", "ar" if OS.get_environment("AR") == "1" else "en")
 	main.go("page")
 	await shot("j0_levels", 10)
+	if which == "audio":
+		var M = root.get_node("Music")
+		print("AUDIO before tap started=", M.started)
+		var ev := InputEventMouseButton.new()
+		ev.pressed = true
+		Input.parse_input_event(ev)
+		await process_frame
+		await process_frame
+		print("AUDIO after tap started=", M.started, " music=", M.cur_music, " amb=", M.cur_amb)
+		for i in 60: await process_frame
+		print("AUDIO playing music_a=", M.music_a.playing, " music_b=", M.music_b.playing, " amb_a=", M.amb_a.playing, " amb_b=", M.amb_b.playing, " db=", M.music_a.volume_db, "/", M.music_b.volume_db)
+		Game.settings["time_of_day"] = "night"
+		Game.world.current_place = "lantern_books"
+		M.refresh()
+		print("AUDIO switch music=", M.cur_music, " amb=", M.cur_amb)
+		Game.set_setting("music", false)
+		M.refresh()
+		print("AUDIO off target db=", M.target_music_db())
+		Game.set_setting("music", true)
+		Game.set_setting("music_vol", 0.0)
+		print("AUDIO vol0 target db=", M.target_music_db())
+		Game.set_setting("music_vol", 0.7)
+		root.get_node("Sfx").play("restore")
+		print("AUDIO sfx streams=", root.get_node("Sfx").streams.size(), " type=", root.get_node("Sfx").streams["restore"].get_class())
+		main.open_settings()
+		await shot("au_settings", 30)
+		quit()
+		return
 	if which == "garden":
 		Game.world.completed["garden_path_project"] = true
 		main.go("page")

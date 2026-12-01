@@ -1,8 +1,9 @@
 extends Node
 ## AudioService: plays short synthesized SFX mapped from data/audio_events.json.
-## These are placeholder sounds generated in code (no audio files ship yet).
+## Sounds are original generated files in assets/audio (see docs/AUDIO.md); a code-made tone is the fallback.
 
 var sfx_on := true
+var volume := 0.9
 var streams: Dictionary = {}
 var players: Array = []
 var content_events: Dictionary = {}
@@ -17,7 +18,8 @@ func configure(events: Dictionary) -> void:
 	content_events = events
 	streams.clear()
 	for k in events:
-		streams[k] = _tone(events[k])
+		var path: String = AudioPlan.sfx_path(k)
+		streams[k] = load(path) if ResourceLoader.exists(path) else _tone(events[k])   # recorded files first, code tone as fallback
 
 func _tone(d: Dictionary) -> AudioStreamWAV:
 	var rate := 22050
@@ -46,5 +48,6 @@ func play(event: String, pitch: float = 1.0) -> void:
 		if not p.playing:
 			p.stream = streams[event]
 			p.pitch_scale = pitch
+			p.volume_db = AudioPlan.vol_db(volume)
 			p.play()
 			return

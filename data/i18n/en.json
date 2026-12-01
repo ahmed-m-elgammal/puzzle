@@ -362,5 +362,7 @@
  "item.paper_scraps.name": "Paper scraps",
  "item.folded_note.name": "Folded note",
  "item.sketch_map.name": "Sketch map",
- "item.illustrated_sign.name": "Illustrated sign"
+ "item.illustrated_sign.name": "Illustrated sign",
+ "settings.music_vol": "Music volume",
+ "settings.sfx_vol": "Effects volume"
 }

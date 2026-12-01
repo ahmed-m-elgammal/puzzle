@@ -45,6 +45,26 @@ func _build() -> void:
 		tb.pressed.connect(func(): Game.set_setting(key, not Game.settings[key]); _build())
 		row.add_child(tb)
 		b.add_child(row)
+	for vkey in ["music_vol", "sfx_vol"]:
+		var vr := HBoxContainer.new()
+		var vl := UI.label(Loc.t("settings." + vkey), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vr.add_child(vl)
+		var sl := HSlider.new()
+		sl.min_value = 0.0
+		sl.max_value = 1.0
+		sl.step = 0.1
+		sl.value = float(Game.settings.get(vkey, 0.7))
+		sl.custom_minimum_size = Vector2(380, 64)
+		_style_slider(sl)
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sl.value_changed.connect(func(v: float):
+			Game.settings[vkey] = v
+			Game.apply_settings()
+			if vkey == "sfx_vol": Sfx.play("select"))
+		sl.drag_ended.connect(func(_c: bool): Game.save_now())
+		vr.add_child(sl)
+		b.add_child(vr)
 	var tr := HBoxContainer.new()
 	var tl := UI.label(Loc.t("settings.time_of_day"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -102,3 +122,29 @@ func _confirm_reset() -> void:
 	yes.pressed.connect(func(): Game.reset_progress(); closed.emit(); language_changed.emit())
 	row.add_child(yes)
 	b.add_child(row)
+
+
+func _style_slider(sl: HSlider) -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#cdbf9f")
+	track.set_corner_radius_all(8)
+	track.content_margin_top = 8
+	track.content_margin_bottom = 8
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#6f9a5a")
+	fill.set_corner_radius_all(8)
+	fill.content_margin_top = 8
+	fill.content_margin_bottom = 8
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+	var img := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	for y in 48:
+		for x in 48:
+			var d := Vector2(x - 23.5, y - 23.5).length()
+			if d <= 22.0:
+				img.set_pixel(x, y, Color("#3b3a33") if d > 18.5 else Color("#fbf6e6"))
+	var tex := ImageTexture.create_from_image(img)
+	sl.add_theme_icon_override("grabber", tex)
+	sl.add_theme_icon_override("grabber_highlight", tex)
+	sl.add_theme_icon_override("grabber_disabled", tex)

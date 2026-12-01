@@ -15,7 +15,7 @@ var rewards: RewardService
 var dealer: PuzzleDealer
 var deal_rng := RandomNumberGenerator.new()
 var saver := SaveService.new()
-var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "locale": "en", "time_of_day": "auto"}
+var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "music_vol": 0.7, "sfx_vol": 0.9, "locale": "en", "time_of_day": "auto"}
 var tutorial: Dictionary = {}
 var puzzle_in_progress: Dictionary = {}
 var analytics_log: Array = []   # local only, never transmitted
@@ -86,6 +86,8 @@ func track(event: String, props: Dictionary = {}) -> void:
 
 func apply_settings() -> void:
 	Sfx.sfx_on = settings.sfx
+	Sfx.volume = float(settings.get("sfx_vol", 0.9))
+	Music.refresh()
 	Loc.set_locale(settings.locale)
 	settings_changed.emit()
 

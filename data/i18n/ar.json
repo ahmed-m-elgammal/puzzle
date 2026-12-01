@@ -362,5 +362,7 @@
  "item.paper_scraps.name": "قصاصات ورق",
  "item.folded_note.name": "ورقة مطوية",
  "item.sketch_map.name": "خريطة مرسومة",
- "item.illustrated_sign.name": "لافتة مرسومة"
+ "item.illustrated_sign.name": "لافتة مرسومة",
+ "settings.music_vol": "مستوى الموسيقى",
+ "settings.sfx_vol": "مستوى المؤثرات"
 }

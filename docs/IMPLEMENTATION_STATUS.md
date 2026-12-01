@@ -17,3 +17,7 @@ Not verified: touch targets are about 37 to 41 dp at 800x360 (under 48 dp), 2778
 Known gaps: deal history and the last frustration score are in memory only (reset on reload). Endless generated puzzles pay rewards on every play. Dawn and dusk look alike. The herb patch name card overlaps its art at 800x360. Watering paths 3-stamp threshold is strict (exact shortest).
 Skipped by decision: Elo rating, Bayesian tracing, bandit, resident utility AI, layered music. The Music toggle exists but there is no music.
 Parked: gentle seasonal decoration shelf (no countdowns).
+
+## Audio (added)
+Built and run headless: music loop per place (garden, bookshop) and time of day (day, dusk, night; dawn uses day), ambience layer (birds and breeze, breeze, crickets), softer SFX files, crossfades, start after first tap, Music and Sound effects toggles, Music volume and Effects volume sliders (saved), reduced motion lowers ambience. All files are original and generated (CC0), recorded in docs/AUDIO.md. Tests: tests/test_audio.gd (files exist and load, loops are long, every event has a file, size under 2 MB, docs list every file).
+Not verified: how it sounds (no ears here), real phone and mobile browser playback, iOS silent switch, loudness balance on real speakers.
