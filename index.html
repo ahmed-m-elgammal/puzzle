@@ -78,7 +78,35 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover'>
+<meta name='theme-color' content='#f6efdf'>
+<style>
+#rot{display:none;position:fixed;inset:0;z-index:99999;background:#f6efdf;color:#2b2a33;font-family:'Patrick Hand',Comic Sans MS,cursive,sans-serif;text-align:center;flex-direction:column;align-items:center;justify-content:center;padding:24px;touch-action:none}
+#rot .ph{width:84px;height:140px;border:7px solid #2b2a33;border-radius:18px;margin:0 auto 28px;position:relative;animation:tilt 2.4s ease-in-out infinite;background:#fffaf0}
+#rot .ph:after{content:'';position:absolute;left:50%;bottom:9px;width:22px;height:6px;margin-left:-11px;background:#2b2a33;border-radius:4px}
+@keyframes tilt{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rot h1{font-size:34px;margin:0 0 10px}
+#rot p{font-size:22px;margin:0;color:#6b665a}
+@media (orientation:portrait){#rot{display:flex}}
+</style>
+<script>
+(function(){
+function mk(){var d=document.createElement('div');d.id='rot';d.innerHTML="<div class='ph'></div><h1>Please rotate your phone</h1><p>Little Lines is played sideways.</p>";document.body.appendChild(d);}
+if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);
+var tried=false;
+function goFull(){
+ var el=document.documentElement;
+ if(!document.fullscreenElement&&el.requestFullscreen){
+  el.requestFullscreen({navigationUI:'hide'}).then(function(){
+   if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}
+  }).catch(function(){});
+ }
+}
+function first(){if(tried)return;tried=true;goFull();}
+window.addEventListener('touchend',first,{passive:true});
+window.addEventListener('click',first,{passive:true});
+})();
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -97,7 +125,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":509936,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":514512,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
