@@ -49,3 +49,11 @@ Built and run: 6 levels on a 4x3 board, goals from the three existing merge chai
 
 ## Books and Market puzzle types (built, tested headless, not tested on a real phone)
 Shelf Order, Torn Page (Books), Fair Scales, Exact Change (Market). Generators, solvers, hints, tutorials on first boards, 12 baked starters, EN+AR strings. Verified by automated tests and desktop-rendered screenshots only. Touch feel (tap to swap, drag to swap pieces) is untested on a phone. Arabic strings are authored by the builder and need Ali's review. Fair Scales tray shows Latin "R"/"L" letters on used weights in Arabic too (to fix).
+
+## Performance pass (2026-12-01), measured on desktop software rendering only, NOT on a phone
+- low_processor_mode on: a screen that is not changing is not re-rendered.
+- Job boards, map, Pip bubble, merge view redraw at most 30 fps (was every frame). DButton no longer runs _process unless glowing (before: every button on screen redrew every frame).
+- After 20 s without a touch ambient animation slows to 6 fps, after 2 min to 2 fps; first touch restores it.
+- App goes to background: save, mute, 5 fps cap; restored on return.
+- Known remaining cost: the garden scene is ~1070 draw calls per redraw built by GDScript (wobbly doodle lines recomputed each frame). Caching static layers into textures is the next big battery win and has not been done.
+- Probe: JOB=perf2 tests/shoot_jobs.gd. Guards: tests/test_perf.gd.
