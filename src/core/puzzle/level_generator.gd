@@ -59,7 +59,7 @@ static func _attempt(content: Content, seed_value: int, difficulty: int, page_id
 			n += 1
 			solution.append({"iid": "o%02d" % n, "item": pool[j]})
 	_shuffle(solution, rng)   # the order the player will place them
-	var depth: int = clampi(d, 1, 4)
+	var depth: int = clampi(1 + d / 3, 1, 2)
 	var pile_count: int = max(2, int(ceil(float(solution.size()) / depth)))
 	var piles := []
 	for i in pile_count:

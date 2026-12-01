@@ -8,7 +8,7 @@ signal rejected(reason: String)
 signal select_changed(obj_id: String)
 
 const ITEM := 124.0
-const STEP := 36.0
+const STEP := 56.0
 
 var rt: PuzzleRuntime
 var content: Content
@@ -109,7 +109,7 @@ func _retarget(snap: bool = false) -> void:
 		var p: Array = rt.piles[i]
 		for j in p.size():
 			var up := (p.size() - 1 - j) * STEP
-			target[p[j]] = pile_origin[i] + Vector2(0, -up)
+			target[p[j]] = pile_origin[i] + Vector2(-up * 0.5, -up)
 	for ti in rt.tray.size():
 		target[rt.tray[ti]] = tray_rects[ti].get_center()
 	for cid in rt.container_order:
