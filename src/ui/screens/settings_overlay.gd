@@ -6,10 +6,10 @@ signal closed
 signal language_changed
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(0.17, 0.16, 0.2, 0.55)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	_build()
 
@@ -18,7 +18,7 @@ func _build() -> void:
 		if c is DPanel or c is CenterContainer:
 			c.queue_free()
 	var cc := CenterContainer.new()
-	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(cc)
 	var p := DPanel.new("card", 30)
 	p.custom_minimum_size = Vector2(900, 0)
@@ -61,7 +61,7 @@ func _confirm_reset() -> void:
 		if c is CenterContainer:
 			c.queue_free()
 	var cc := CenterContainer.new()
-	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(cc)
 	var p := DPanel.new("card", 30)
 	cc.add_child(p)

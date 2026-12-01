@@ -42,15 +42,15 @@ class Scene extends Control:
 			screen._hover(to_base(e.position))
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for pid in Game.content.project_order:
 		reveal[Game.content.projects[pid].node] = 1.0 if Game.world.completed.has(pid) else 0.0
 	scene = Scene.new()
 	scene.screen = self
-	scene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scene)
 	hud = Control.new()
-	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
 	var card := DPanel.new("card", 18)
