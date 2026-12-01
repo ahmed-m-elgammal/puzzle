@@ -8,7 +8,7 @@ func run() -> void:
 		t.check(ar.has(k), "ar has " + k)
 	# every static Loc.t("key") in code exists
 	var re := RegEx.new()
-	re.compile("Loc\\.t\\(\"([a-z_.]*[a-z_])\"")
+	re.compile("Loc\\.t\\(\"([a-z_.]*[a-z0-9])\"")
 	var missing := []
 	for dir in ["res://src/ui", "res://src/app"]:
 		_scan(dir, re, en, missing)
