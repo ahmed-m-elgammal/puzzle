@@ -18,6 +18,24 @@ EXTRA_AR.update({
  "hint.nono_plain": "طابق كل صف وعمود مع أرقامه، فثمة صورة مخبأة هنا.",
 })
 EXTRA_EN.update({
+ "job.merge_board.title": "Merge basket {n}", "job.merge_board.btn": "Merge basket {done}/{total}",
+ "job.merge.status": "Made {n} of {total}", "job.merge.new": "New discovery: {name}!",
+ "job.merge.hint_pair": "The two glowing pieces can merge.", "job.merge.hint_deal": "The basket still has pieces to place.",
+ "reject.merge_mismatch": "Only two matching pieces merge.", "reject.merge_max": "That piece is already its best.",
+ "reject.merge_full": "No room. Merge a pair to free a cell.",
+ "hint.merge_first": "Tap the basket to place a piece. Drag two matching pieces together to grow them into something new.",
+ "hint.merge_plain": "Grow the pieces the goal asks for. Two matching pieces merge into the next one.",
+})
+EXTRA_AR.update({
+ "job.merge_board.title": "سلة الدمج {n}", "job.merge_board.btn": "سلة الدمج {done}/{total}",
+ "job.merge.status": "صنعت {n} من {total}", "job.merge.new": "اكتشاف جديد: {name}!",
+ "job.merge.hint_pair": "القطعتان المتوهجتان يمكن دمجهما.", "job.merge.hint_deal": "السلة ما زالت تحمل قطعاً لتضعها.",
+ "reject.merge_mismatch": "قطعتان متطابقتان فقط تندمجان.", "reject.merge_max": "هذه القطعة بلغت أفضل صورها.",
+ "reject.merge_full": "لا مكان فارغ. ادمج زوجاً ليفسح مكاناً.",
+ "hint.merge_first": "المس السلة لتضع قطعة. اسحب قطعتين متطابقتين معاً لتنموا بهما شيئاً جديداً.",
+ "hint.merge_plain": "نمّ القطع التي يطلبها الهدف. كل قطعتين متطابقتين تندمجان في القطعة التالية.",
+})
+EXTRA_EN.update({
  "job.word_garden.title": "Word garden {n}", "job.word_garden.btn": "Word garden {done}/{total}",
  "job.word.status": "Found {n} of {total}", "job.word.check": "Check", "job.word.clear": "Clear", "job.word.shuffle": "Shuffle",
  "job.word.found": "Lovely!", "job.word.bonus": "A bonus word!", "job.word.again": "Already found", "job.word.short": "Words need three letters",

@@ -159,6 +159,8 @@ func validate() -> Array:
 			errs.append_array(SpotLogic.validate(jv))
 		elif jv.type == "word_garden":
 			errs.append_array(WordLogic.validate(jv))
+		elif jv.type == "merge_board":
+			errs.append_array(MergeLogic.validate(jv))
 		elif jv.type == "nonogram":
 			errs.append_array(NonoLogic.validate(jv))
 		elif jv.type == "memory_sequence":

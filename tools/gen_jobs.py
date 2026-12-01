@@ -354,9 +354,59 @@ def make_words():
                     "min_moves": len(w["en"][1]), "rewards": RWORD[i], "hint_key": "hint.word_first" if i == 0 else "hint.word_plain"})
     return out
 
+# ---------------------------------------------------------------- merge basket (two matching pieces merge up a chain)
+# Chains come from data/chains.json. Queues arrive with matching pairs close together so the
+# greedy proof in MergeLogic.simulate always passes; the board is 4x3 and the basket waits when full.
+def _merge_next_map():
+    chains = json.load(open("data/chains.json"))["chains"]
+    nxt = {}
+    for ch in chains:
+        tiers = ch["tiers"]
+        for i in range(len(tiers) - 1):
+            nxt[tiers[i]["item_id"]] = tiers[i + 1]["item_id"]
+    return nxt
+
+def _merge_level(i, goals, queue, diff):
+    # min_moves = every deal + every merge (two pieces make one, so a goal of n pieces at chain
+    # cost c takes n*(c-1) merges)
+    nxt = _merge_next_map()
+    def cost(item):
+        # pieces of the chain's root needed to grow one of this item: 2^depth
+        depth, cur, steps = 0, item, 0
+        while steps < 8:
+            pred = next((k for k, v in nxt.items() if v == cur), None)
+            if pred is None:
+                break
+            depth += 1; cur = pred; steps += 1
+        return 2 ** depth
+    merges = sum(n * (cost(g) - 1) for g, n in goals.items())
+    return {"id": "merge_%02d" % (i + 1), "type": "merge_board", "difficulty": diff, "cols": 4, "rows": 3,
+            "next": nxt, "queue": queue, "goals": goals, "min_moves": len(queue) + merges,
+            "rewards": RMERGE[i], "hint_key": "hint.merge_first" if i == 0 else "hint.merge_plain"}
+
+def make_merges():
+    s, p, t = "seed_packet", "paper_scraps", "twig_bundle"
+    return [
+        _merge_level(0, {"flower_pot": 1}, [s] * 4, 1),
+        _merge_level(1, {"garden_basket": 1}, [s] * 8, 1),
+        _merge_level(2, {"sketch_map": 1}, [p] * 4, 2),
+        _merge_level(3, {"flower_pot": 1, "folded_note": 2}, [s, p] * 4, 2),
+        _merge_level(4, {"small_stool": 1, "flower_pot": 1}, [t, s] * 4, 3),
+        _merge_level(5, {"garden_basket": 1, "illustrated_sign": 1}, [s, p] * 8, 3),
+    ]
+
+RMERGE = [
+    [{"type": "item", "id": "twig_bundle", "amount": 1}, {"type": "ink", "amount": 8}],
+    [{"type": "item", "id": "paper_scraps", "amount": 2}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "seed_packet", "amount": 2}, {"type": "ink", "amount": 10}],
+    [{"type": "item", "id": "folded_note", "amount": 1}, {"type": "ink", "amount": 12}],
+    [{"type": "item", "id": "plank_stack", "amount": 1}, {"type": "ink", "amount": 14}],
+    [{"type": "item", "id": "flower_pot", "amount": 1}, {"type": "ink", "amount": 15}],
+]
+
 if __name__ == "__main__":
     doc = {"water_path": make_water(), "tool_repair": make_tools(), "pattern_plant": make_patterns(),
-           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory(), "nonogram": make_nonos(), "word_garden": make_words()}
+           "route_connect": make_routes(), "spot_find": make_spots(), "memory_sequence": make_memory(), "nonogram": make_nonos(), "word_garden": make_words(), "merge_board": make_merges()}
     try:
         old = json.load(open("data/levels/jobs.json"))
         for k, v in old.items():

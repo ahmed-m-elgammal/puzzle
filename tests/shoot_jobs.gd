@@ -135,6 +135,59 @@ func _initialize() -> void:
 		await shot("m5_visitor", 30)
 		quit()
 		return
+	if which.begins_with("merge"):
+		main.start_level(which)
+		await shot("g1_start", 14)
+		var mb = main.current.board
+		mb._layout()
+		var tap := func(pos: Vector2) -> void:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.position = pos
+			mb._gui_input(ev)
+			ev = InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = false
+			ev.position = pos
+			mb._gui_input(ev)
+		var drag := func(a: Vector2, b: Vector2) -> void:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.position = a
+			mb._gui_input(ev)
+			var mv := InputEventMouseMotion.new()
+			mv.position = b
+			mb._gui_input(mv)
+			ev = InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = false
+			ev.position = b
+			mb._gui_input(ev)
+		var center: Vector2 = mb._basket.get_center()
+		# play greedily: deal when no pair, otherwise drag the hint pair together
+		for step in 40:
+			if mb.finished:
+				break
+			var h: Dictionary = MergeLogic.next_hint(mb.level, mb.board, mb.dealt)
+			if h.kind == "pair":
+				var pa: Vector2 = mb._cells[h.a].get_center()
+				var pb: Vector2 = mb._cells[h.b].get_center()
+				drag.call(pa, pb)
+				if step == 2:
+					await shot("g2_first_merge", 4)
+			elif h.kind == "deal":
+				tap.call(center)
+				if step == 1:
+					await shot("g3_dealt", 4)
+			else:
+				break
+		await shot("g4_almost", 6)
+		await shot("g5_done", 30)
+		print("MERGE finished=", mb.finished, " steps=", mb.steps, " misses=", mb.misses)
+		quit()
+		return
 	if which.begins_with("word"):
 		main.start_level(which)
 		await shot("w1_start", 14)

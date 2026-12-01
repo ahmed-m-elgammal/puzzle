@@ -41,6 +41,8 @@ static func make_board(type: String) -> Control:
 			return NonoBoard.new()
 		"word_garden":
 			return WordBoard.new()
+		"merge_board":
+			return MergeBoard.new()
 	return null
 
 func _ready() -> void:

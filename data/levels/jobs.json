@@ -7061,5 +7061,274 @@
    ],
    "hint_key": "hint.word_plain"
   }
+ ],
+ "merge_board": [
+  {
+   "id": "merge_01",
+   "type": "merge_board",
+   "difficulty": 1,
+   "cols": 4,
+   "rows": 3,
+   "next": {
+    "seed_packet": "sprout_pot",
+    "sprout_pot": "flower_pot",
+    "flower_pot": "garden_basket",
+    "twig_bundle": "plank_stack",
+    "plank_stack": "small_stool",
+    "small_stool": "garden_bench",
+    "paper_scraps": "folded_note",
+    "folded_note": "sketch_map",
+    "sketch_map": "illustrated_sign"
+   },
+   "queue": [
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet"
+   ],
+   "goals": {
+    "flower_pot": 1
+   },
+   "min_moves": 7,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "twig_bundle",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 8
+    }
+   ],
+   "hint_key": "hint.merge_first"
+  },
+  {
+   "id": "merge_02",
+   "type": "merge_board",
+   "difficulty": 1,
+   "cols": 4,
+   "rows": 3,
+   "next": {
+    "seed_packet": "sprout_pot",
+    "sprout_pot": "flower_pot",
+    "flower_pot": "garden_basket",
+    "twig_bundle": "plank_stack",
+    "plank_stack": "small_stool",
+    "small_stool": "garden_bench",
+    "paper_scraps": "folded_note",
+    "folded_note": "sketch_map",
+    "sketch_map": "illustrated_sign"
+   },
+   "queue": [
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet",
+    "seed_packet"
+   ],
+   "goals": {
+    "garden_basket": 1
+   },
+   "min_moves": 15,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "paper_scraps",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.merge_plain"
+  },
+  {
+   "id": "merge_03",
+   "type": "merge_board",
+   "difficulty": 2,
+   "cols": 4,
+   "rows": 3,
+   "next": {
+    "seed_packet": "sprout_pot",
+    "sprout_pot": "flower_pot",
+    "flower_pot": "garden_basket",
+    "twig_bundle": "plank_stack",
+    "plank_stack": "small_stool",
+    "small_stool": "garden_bench",
+    "paper_scraps": "folded_note",
+    "folded_note": "sketch_map",
+    "sketch_map": "illustrated_sign"
+   },
+   "queue": [
+    "paper_scraps",
+    "paper_scraps",
+    "paper_scraps",
+    "paper_scraps"
+   ],
+   "goals": {
+    "sketch_map": 1
+   },
+   "min_moves": 7,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "seed_packet",
+     "amount": 2
+    },
+    {
+     "type": "ink",
+     "amount": 10
+    }
+   ],
+   "hint_key": "hint.merge_plain"
+  },
+  {
+   "id": "merge_04",
+   "type": "merge_board",
+   "difficulty": 2,
+   "cols": 4,
+   "rows": 3,
+   "next": {
+    "seed_packet": "sprout_pot",
+    "sprout_pot": "flower_pot",
+    "flower_pot": "garden_basket",
+    "twig_bundle": "plank_stack",
+    "plank_stack": "small_stool",
+    "small_stool": "garden_bench",
+    "paper_scraps": "folded_note",
+    "folded_note": "sketch_map",
+    "sketch_map": "illustrated_sign"
+   },
+   "queue": [
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps"
+   ],
+   "goals": {
+    "flower_pot": 1,
+    "folded_note": 2
+   },
+   "min_moves": 13,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "folded_note",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 12
+    }
+   ],
+   "hint_key": "hint.merge_plain"
+  },
+  {
+   "id": "merge_05",
+   "type": "merge_board",
+   "difficulty": 3,
+   "cols": 4,
+   "rows": 3,
+   "next": {
+    "seed_packet": "sprout_pot",
+    "sprout_pot": "flower_pot",
+    "flower_pot": "garden_basket",
+    "twig_bundle": "plank_stack",
+    "plank_stack": "small_stool",
+    "small_stool": "garden_bench",
+    "paper_scraps": "folded_note",
+    "folded_note": "sketch_map",
+    "sketch_map": "illustrated_sign"
+   },
+   "queue": [
+    "twig_bundle",
+    "seed_packet",
+    "twig_bundle",
+    "seed_packet",
+    "twig_bundle",
+    "seed_packet",
+    "twig_bundle",
+    "seed_packet"
+   ],
+   "goals": {
+    "small_stool": 1,
+    "flower_pot": 1
+   },
+   "min_moves": 14,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "plank_stack",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 14
+    }
+   ],
+   "hint_key": "hint.merge_plain"
+  },
+  {
+   "id": "merge_06",
+   "type": "merge_board",
+   "difficulty": 3,
+   "cols": 4,
+   "rows": 3,
+   "next": {
+    "seed_packet": "sprout_pot",
+    "sprout_pot": "flower_pot",
+    "flower_pot": "garden_basket",
+    "twig_bundle": "plank_stack",
+    "plank_stack": "small_stool",
+    "small_stool": "garden_bench",
+    "paper_scraps": "folded_note",
+    "folded_note": "sketch_map",
+    "sketch_map": "illustrated_sign"
+   },
+   "queue": [
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps",
+    "seed_packet",
+    "paper_scraps"
+   ],
+   "goals": {
+    "garden_basket": 1,
+    "illustrated_sign": 1
+   },
+   "min_moves": 30,
+   "rewards": [
+    {
+     "type": "item",
+     "id": "flower_pot",
+     "amount": 1
+    },
+    {
+     "type": "ink",
+     "amount": 15
+    }
+   ],
+   "hint_key": "hint.merge_plain"
+  }
  ]
 }
