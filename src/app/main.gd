@@ -109,7 +109,13 @@ func apply_safe_area() -> void:
 		return
 	var sa := DisplayServer.get_display_safe_area()
 	var win := DisplayServer.window_get_size()
-	if win.x <= 0 or win.y <= 0 or sa.size.x <= 0:
+	var scr := DisplayServer.screen_get_size()
+	# Insets only make sense when the window fills the screen (phones and tablets). A desktop window does not.
+	if win.x <= 0 or win.y <= 0 or sa.size.x <= 0 or absi(win.x - scr.x) > 2 or absi(win.y - scr.y) > 2:
+		offset_left = 0.0
+		offset_top = 0.0
+		offset_right = 0.0
+		offset_bottom = 0.0
 		return
 	var vp := get_viewport().get_visible_rect().size
 	var kx := vp.x / float(win.x)

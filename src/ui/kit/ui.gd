@@ -36,6 +36,19 @@ static func reduced_motion() -> bool:
 	return Game.settings.reduced_motion
 
 ## Tween duration that collapses to ~0 when reduced motion is on.
+## Smallest comfortable button height in design px, so a button is about 48 dp on a small landscape phone.
+## Design is 1440x810 with an expand stretch; big screens keep the designed sizes. Capped so layouts hold.
+static func min_touch() -> float:
+	var ml := Engine.get_main_loop()
+	if not (ml is SceneTree):
+		return 0.0
+	var real := Vector2((ml as SceneTree).root.size)
+	if real.y <= 0.0:
+		return 0.0
+	var dpr := maxf(1.0, DisplayServer.screen_get_scale())
+	var base := minf(real.x / 1440.0, real.y / 810.0)
+	return clampf(48.0 * dpr / base, 0.0, 112.0) if base > 0.0 else 0.0
+
 static func dur(token: String, fallback: float = 0.2) -> float:
 	if reduced_motion():
 		return 0.01

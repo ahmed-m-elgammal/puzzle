@@ -30,6 +30,7 @@ var _seed := 3.0
 static func make(txt: String, k: String = "secondary", size_v: Vector2 = Vector2(240, 88)) -> DButton:
 	var b := DButton.new()
 	b.kind = k
+	size_v.y = maxf(size_v.y, UI.min_touch())
 	b.custom_minimum_size = size_v
 	b.text = txt
 	return b

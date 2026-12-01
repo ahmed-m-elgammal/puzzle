@@ -116,7 +116,7 @@ func _ready() -> void:
 	bottom.add_theme_constant_override("separation", 20)
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -120
+	bottom.offset_top = -136
 	bottom.offset_bottom = -20
 	bottom.offset_left = 24
 	bottom.offset_right = -24
