@@ -23,6 +23,7 @@ var jobs: Dictionary = {}         # id -> def (garden job puzzles: water_path, t
 var job_order: Dictionary = {}    # type -> [ids]
 var theme: Dictionary = {}
 var audio_events: Dictionary = {}
+var achievements: Array = []     # data/achievements.json (in-game achievements, the source of truth)
 
 static func read_json(path: String) -> Variant:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -89,6 +90,9 @@ func load_all(root: String = "res://data") -> void:
 					job_order[jt].append(lv.id)
 	theme = read_json(root + "/theme.json")
 	audio_events = read_json(root + "/audio_events.json").get("events", {})
+	var af = read_json(root + "/achievements.json")
+	if af is Dictionary:
+		achievements = af.get("achievements", [])
 
 ## JSON numbers load as floats; vine boards use tile numbers as dictionary keys, so make them whole numbers.
 static func _ints(lv: Dictionary) -> void:
@@ -267,4 +271,7 @@ func validate() -> Array:
 		if jp != "" and not pages.has(jp):
 			errs.append("job %s is for missing place %s" % [jid, jp])
 	errs.append_array(Story.validate(self))
+	if achievements.is_empty():
+		errs.append("no achievements defined")
+	errs.append_array(Achievements.validate_defs(achievements))
 	return errs

@@ -1,4 +1,4 @@
-Tests: godot --headless --script tests/run_tests.gd
+Tests: godot --headless --script tests/run_tests.gd (includes the achievement reachability audit, the score rules and the nudge planner: tests/test_achievements.gd, tests/test_score.gd, tests/test_nudge.gd)
 Screens: xvfb-run godot --rendering-driver opengl3 --resolution 960x540 --script tests/shoot.gd (PNGs to /tmp/shots)
 App Store preview video: xvfb-run -a -s "-screen 0 1920x886x24" godot --path . --rendering-driver opengl3 --resolution 1920x886 --fixed-fps 30 --write-movie /tmp/preview.avi --script tests/movie_preview.gd (real pointer input, 30 fps AVI, about 16 s; nothing is written into the repo)
 Web: godot --headless --export-release Web build/web/index.html (single-thread), publish build/web to branch gh-pages.

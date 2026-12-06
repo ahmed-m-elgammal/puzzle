@@ -122,7 +122,7 @@ func _on_moved(res: Dictionary) -> void:
 		Game.dealer.note_frustration(maxf(frustration.score, stats.undos * 0.12 + stats.restarts * 0.25 + stats.rejects * 0.08))
 		Game.track("puzzle_summary", {"level_id": level_id, "seconds": int(Time.get_ticks_msec() / 1000.0 - t_start), "moves": rt.moves,
 			"hints": stats.hints, "undos": stats.undos, "restarts": stats.restarts, "rejects": stats.rejects, "frustration": snappedf(frustration.score, 0.01)})
-		var result := Game.finish_puzzle(level_id, rt)
+		var result := Game.finish_puzzle(level_id, rt, stats)
 		await get_tree().create_timer(0.5 if not UI.reduced_motion() else 0.05).timeout
 		Sfx.play("complete")
 		finished.emit(level_id, result)
