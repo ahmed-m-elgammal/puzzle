@@ -52,6 +52,7 @@ var prev_btn: DButton
 var deco_btn: DButton
 var msg: Label
 var label_rects: Dictionary = {}
+var card_lines: Dictionary = {}   # card key -> text actually drawn, read by tests/ui_check.gd
 var capture := false
 var hover_free := Vector2.ZERO
 var title_label: Label
@@ -321,6 +322,7 @@ func _draw_world(ci: CanvasItem) -> void:
 ## Readable name cards drawn in screen space so text stays legible on small phones.
 func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 	label_rects.clear()
+	card_lines.clear()
 	if capture:
 		var cf := get_theme_default_font()
 		var cap := "%s  -  %s" % [_title(), Loc.t("game.title")]
@@ -331,13 +333,12 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 	if deco_mode:
 		return
 	var f := get_theme_default_font()
-	_gate_card(ci, f, off, k)
+	var cards: Array = []
+	cards.append(_gate_card_entry(f, off, k))
 	for pid in _place_projects():
 		var proj: Dictionary = Game.content.projects[pid]
-		var r: Rect2 = _nodes()[proj.node]
 		var anchor := off + (_label_at()[proj.node] as Vector2) * k
 		var st := Game.world.project_state(pid)
-		var title := Loc.t(proj.title_key)
 		var sub := ""
 		var tok := "card"
 		match st:
@@ -356,32 +357,121 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 					for rq in proj.requirements:
 						parts.append("%d x %s" % [rq.amount, UI.item_name(rq.item_id)])
 					sub = Loc.t("page.needs") + " " + ", ".join(parts)
-		var fs := 30
-		var w := minf(maxf(f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 6).x) + 40.0, size.x * 0.4)
-		var rect := Rect2(anchor - Vector2(w / 2.0, 0), Vector2(w, 92))
-		rect.position.x = clampf(rect.position.x, 8.0, size.x - w - 8.0)
-		rect.position.y = minf(rect.position.y, size.y - 190.0)
-		Doodle.fill(ci, Doodle.round_rect_pts(Rect2(rect.position + Vector2(0, 6), rect.size), 16), Doodle.col("ink", 0.14), 3.0)
-		Doodle.shape(ci, Doodle.round_rect_pts(rect, 16), tok, 4.0, 3.5)
-		ci.draw_string(f, rect.position + Vector2(0, 38), title, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Doodle.col("ink"))
-		ci.draw_string(f, rect.position + Vector2(0, 74), sub, HORIZONTAL_ALIGNMENT_CENTER, w, fs - 6, Doodle.col("ink" if st != "locked" else "pencil"))
-		label_rects[pid] = rect
+		cards.append(_card_entry(f, pid, anchor, Loc.t(proj.title_key), sub, tok, "pencil" if st == "locked" else "ink"))
+	_place_cards(cards)
+	for c in cards:
+		_draw_card(ci, f, c)
+		label_rects[c.key] = c.rect
+
+const CARD_FS := 30
+const CARD_SUB_FS := 24
+const CARD_GAP := 8.0
+## Top edge of the bottom button row, in screen space. A card must stay above it.
+func _bottom_limit() -> float:
+	return size.y - 136.0 - CARD_GAP
+
+## Greedy word wrap to a pixel width. A single word wider than the width stays on its own line.
+func _wrap(f: Font, text: String, fs: int, w: float) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var cur := ""
+	for word in text.split(" ", false):
+		var trial: String = word if cur == "" else cur + " " + word
+		if cur != "" and f.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w:
+			lines.append(cur)
+			cur = word
+		else:
+			cur = trial
+	if cur != "":
+		lines.append(cur)
+	return lines
+
+## A name card sized to its text, within the space the screen gives it: the title shrinks a little
+## before it would overflow, and the sub line wraps instead of running past the card.
+func _card_entry(f: Font, key: String, anchor: Vector2, title: String, sub: String, tok: String, sub_col: String) -> Dictionary:
+	var max_w := maxf(220.0, minf(size.x * 0.4, size.x - 16.0))
+	var fs := CARD_FS
+	while fs > 20 and f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_w - 40.0:
+		fs -= 2
+	var sfs := CARD_SUB_FS
+	var lines := _wrap(f, sub, sfs, max_w - 40.0)
+	var tw := f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	for l in lines:
+		tw = maxf(tw, f.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x)
+	var w := minf(tw + 40.0, max_w)
+	var h := 56.0 + 28.0 * maxi(lines.size(), 1) + 8.0
+	return {"key": key, "anchor": anchor, "title": title, "lines": lines, "tok": tok, "sub_col": sub_col,
+		"fs": fs, "sfs": sfs, "rect": Rect2(anchor - Vector2(w / 2.0, 0), Vector2(w, h))}
+
+func _fit_rect(r: Rect2) -> Rect2:
+	r.position.x = clampf(r.position.x, 8.0, maxf(8.0, size.x - r.size.x - 8.0))
+	r.position.y = clampf(r.position.y, 8.0, maxf(8.0, _bottom_limit() - r.size.y))
+	return r
+
+func _hits(r: Rect2, placed: Array) -> bool:
+	for q in placed:
+		if r.grow(CARD_GAP * 0.5).intersects(q):
+			return true
+	return false
+
+var _place_sig := ""
+var _place_pos: Dictionary = {}
+
+## Keeps every card on the screen, above the bottom buttons, and off the other cards. A card that
+## collides moves to the nearest free spot. The result is cached until the layout changes, so the
+## search does not run every frame.
+func _place_cards(cards: Array) -> void:
+	var sig := str(size)
+	for c in cards:
+		sig += "|%s:%s" % [c.key, c.rect]
+	if sig == _place_sig:
+		for c in cards:
+			c.rect = Rect2(_place_pos[c.key], (c.rect as Rect2).size)
+		return
+	var placed: Array = []
+	var pos: Dictionary = {}
+	for c in cards:
+		var r := _fit_rect(c.rect)
+		if _hits(r, placed):
+			var best := r
+			var best_d := INF
+			var x0 := 8.0
+			var x1 := maxf(8.0, size.x - r.size.x - 8.0)
+			var y0 := 8.0
+			var y1 := maxf(8.0, _bottom_limit() - r.size.y)
+			var y := y0
+			while y <= y1:
+				var x := x0
+				while x <= x1:
+					var d := Vector2(x, y).distance_squared_to(r.position)
+					if d < best_d:
+						var t := Rect2(Vector2(x, y), r.size)
+						if not _hits(t, placed):
+							best = t
+							best_d = d
+					x += 12.0
+				y += 12.0
+			r = best
+		c.rect = r
+		placed.append(r)
+		pos[c.key] = r.position
+	_place_sig = sig
+	_place_pos = pos
+
+func _draw_card(ci: CanvasItem, f: Font, c: Dictionary) -> void:
+	var rect: Rect2 = c.rect
+	Doodle.fill(ci, Doodle.round_rect_pts(Rect2(rect.position + Vector2(0, 6), rect.size), 16), Doodle.col("ink", 0.14), 3.0)
+	Doodle.shape(ci, Doodle.round_rect_pts(rect, 16), c.tok, 4.0, 3.5)
+	ci.draw_string(f, rect.position + Vector2(0, 38), c.title, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, c.fs, Doodle.col("ink"))
+	var y := 74.0
+	for l in c.lines:
+		ci.draw_string(f, rect.position + Vector2(0, y), l, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, c.sfs, Doodle.col(c.sub_col))
+		y += 28.0
+	card_lines[c.key] = {"title": c.title, "fs": c.fs, "lines": c.lines, "sfs": c.sfs}
 
 ## A small name card under the gate / door so it reads as something to tap.
-func _gate_card(ci: CanvasItem, f: Font, off: Vector2, k: float) -> void:
+func _gate_card_entry(f: Font, off: Vector2, k: float) -> Dictionary:
 	var title := Loc.t("page.gate") if (_is_garden() or _is_market()) else Loc.t("page.door")
-	var sub := Loc.t("page.gate_sub")
-	var fs := 30
-	var w := minf(maxf(f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 6).x) + 40.0, size.x * 0.4)
-	var anchor := off + _gate_label() * k
-	var rect := Rect2(anchor - Vector2(w / 2.0, 0), Vector2(w, 92))
-	rect.position.x = clampf(rect.position.x, 8.0, size.x - w - 8.0)
-	rect.position.y = minf(rect.position.y, size.y - 190.0)
-	Doodle.fill(ci, Doodle.round_rect_pts(Rect2(rect.position + Vector2(0, 6), rect.size), 16), Doodle.col("ink", 0.14), 3.0)
-	Doodle.shape(ci, Doodle.round_rect_pts(rect, 16), "card", 4.0, 3.5)
-	ci.draw_string(f, rect.position + Vector2(0, 38), title, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Doodle.col("ink"))
-	ci.draw_string(f, rect.position + Vector2(0, 74), sub, HORIZONTAL_ALIGNMENT_CENTER, w, fs - 6, Doodle.col("pencil"))
-	label_rects["__gate"] = rect
+	return _card_entry(f, "__gate", off + _gate_label() * k, title, Loc.t("page.gate_sub"), "card", "pencil")
 
 func _hover(p: Vector2) -> void:
 	if not deco_mode:

@@ -85,6 +85,8 @@ func _initialize() -> void:
 		main.go(s[1], s[2])
 		await shot(s[0])
 		check_fits(s[0])
+		if s[1] == "page":
+			check_cards(s[0])
 		if OS.get_environment("DEBUG") == "1" and s[1] == "workbench":
 			_dump(main.current, 0)
 			quit(0)
@@ -140,6 +142,24 @@ func _initialize() -> void:
 		await shot("12_after_visitor_press")
 	else:
 		print("SKIP  no visitor waiting")
+
+	# the garden with several jobs restored and a decoration owned: the state a store screenshot uses
+	await clear_overlay()
+	var order_ids: Array = Game.content.pages[Game.world.current_place].projects
+	var herbs := "herb_patch_project"
+	for pid in Game.content.project_order:
+		if pid == herbs:
+			break
+		if order_ids.has(pid):
+			Game.world.completed[pid] = true
+	for did in Game.content.decorations.keys():
+		Game.world.owned_decorations[did] = true
+		break
+	main.go("page")
+	await process_frame
+	await shot("13_garden_restored", 20)
+	check_fits("13_garden_restored")
+	check_cards("13_garden_restored")
 
 	print("UI CHECK: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -263,3 +283,38 @@ func press_in_modal(text_key: String, msg: String) -> void:
 		check(main.current_name == "workbench", msg + " -> workbench is the current screen (%s)" % main.current_name)
 	else:
 		check(main.current_name == want_screen, msg + " -> screen kept (%s)" % main.current_name)
+
+## Name cards on the place screen: every line of text must be narrower than its card, the card must
+## sit inside the screen, clear of the bottom buttons, and off the other cards. check_fits cannot see
+## this, because a card is drawn on a canvas, not a Control, and text can overrun its own rect.
+func check_cards(label: String) -> void:
+	var pg: Control = main.current
+	if pg == null or not ("label_rects" in pg):
+		check(false, label + ": no place screen to check")
+		return
+	var f: Font = pg.get_theme_default_font()
+	var vr: Rect2 = root.get_visible_rect()
+	var rects: Dictionary = pg.label_rects
+	var lines: Dictionary = pg.card_lines
+	var bad: Array = []
+	# the bottom button row: any visible button of the place screen
+	var limit: float = pg.size.y - 136.0
+	for key in rects.keys():
+		var r: Rect2 = rects[key]
+		if not vr.grow(0.5).encloses(Rect2(pg.global_position + r.position, r.size)):
+			bad.append("%s card is outside the screen %s" % [key, r])
+		if r.end.y > limit + 0.5:
+			bad.append("%s card runs under the bottom buttons (ends %d, buttons start %d)" % [key, int(r.end.y), int(limit)])
+		var info: Dictionary = lines.get(key, {})
+		var widest := 0.0
+		widest = maxf(widest, f.get_string_size(str(info.get("title", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, int(info.get("fs", 30))).x)
+		for l in info.get("lines", []):
+			widest = maxf(widest, f.get_string_size(str(l), HORIZONTAL_ALIGNMENT_LEFT, -1, int(info.get("sfs", 24))).x)
+		if widest > r.size.x - 20.0:
+			bad.append("%s card text is %d wide in a %d wide card" % [key, int(widest), int(r.size.x)])
+		for other in rects.keys():
+			if str(other) > str(key) and r.intersects(rects[other]):
+				bad.append("%s card overlaps %s card" % [key, other])
+	for b in bad:
+		print("      card ", b)
+	check(bad.is_empty() and rects.size() > 0, label + ": %d name card(s), text inside, clear of the buttons and each other%s" % [rects.size(), "" if bad.is_empty() else " (" + str(bad[0]) + ")"])
