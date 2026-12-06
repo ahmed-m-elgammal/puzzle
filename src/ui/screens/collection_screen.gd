@@ -181,11 +181,16 @@ func _leaderboard_panel() -> DPanel:
 	b.add_child(UI.label(Loc.t("lb.best", {"n": Platform.best_score()}) if Platform.best_score() > 0 else Loc.t("lb.none"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
-	row.add_child(UI.label(Loc.t(Platform.status_key()), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	var st := UI.label(Loc.t(Platform.status_key()), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
+	row.add_child(st)
 	row.add_child(UI.spacer())
 	var btn := DButton.make(Loc.t("lb.open"), "primary", Vector2(340, 76))
 	btn.disabled = not Platform.available()
 	btn.pressed.connect(func(): Platform.open_panels())
+	# Signing in happens from this button, so the state line has to follow it rather than freeze at panel build time.
+	Platform.changed.connect(func():
+		if is_instance_valid(st):
+			st.text = Loc.t(Platform.status_key()))
 	row.add_child(btn)
 	b.add_child(row)
 	b.add_child(UI.label(Loc.t("lb.local"), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))

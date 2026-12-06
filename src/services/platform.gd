@@ -28,13 +28,18 @@ var bridge: RefCounted = null
 var _reported: Dictionary = {}    # achievement ids reported this session
 var _in_flight_score := 0
 
+## Never authenticates here: attach() runs during boot, and putting Apple's sign-in sheet over the game before the
+## first frame is exactly what this mirror must not do. Sign-in starts on the toggle or when the player asks for the
+## board (open_panels).
 func attach(s: Dictionary) -> void:
 	state = s
 	_setup_bridge()
-	if bool(state.get("gc_enabled", false)):
-		_authenticate()
+	if bridge == null:
+		_set_status("unavailable")
+	elif bool(state.get("gc_enabled", false)):
+		_set_status("signed_out")      # enabled, but nobody asked Apple who the player is yet this launch
 	else:
-		_set_status("unavailable" if bridge == null else "off")
+		_set_status("off")
 
 func available() -> bool:
 	return bridge != null
@@ -70,6 +75,7 @@ func _setup_bridge() -> void:
 		return
 	b.auth_changed.connect(_on_auth)
 	b.score_sent.connect(_on_score_sent)
+	b.achievement_sent.connect(_on_achievement_sent)
 	bridge = b
 
 func _plugin_present() -> bool:
@@ -116,7 +122,8 @@ func _on_auth(ok: bool, err: String) -> void:
 	Game.save_now()
 	changed.emit()
 
-## Mirrors one unlock. Signed out or unavailable: it waits in the save instead.
+## Mirrors one unlock. Signed out or unavailable: it waits in the save instead. Signed in but offline, GameKit keeps
+## the player "authenticated" and the report fails, so a failure puts the id back in the queue rather than losing it.
 func mirror_unlock(gc_id: String) -> void:
 	if gc_id == "" or _reported.has(gc_id):
 		return
@@ -124,11 +131,21 @@ func mirror_unlock(gc_id: String) -> void:
 		_reported[gc_id] = true
 		bridge.report(gc_id)
 		return
+	_queue_unlock(gc_id)
+
+func _queue_unlock(gc_id: String) -> void:
 	var pending: Array = state.get("pending_unlocks", [])
-	if not pending.has(gc_id):
-		pending.append(gc_id)
-		state["pending_unlocks"] = pending
-		Game.save_now()
+	if pending.has(gc_id):
+		return
+	pending.append(gc_id)
+	state["pending_unlocks"] = pending
+	Game.save_now()
+
+func _on_achievement_sent(id: String, ok: bool, error: String) -> void:
+	if ok:
+		return
+	_reported.erase(id)
+	_queue_unlock(id)
 
 ## A clean endless sort finished. The local best is kept either way; submission waits if we are not signed in.
 func submit_score(score: int, level_id: String) -> void:
@@ -176,8 +193,15 @@ func flush() -> void:
 	changed.emit()
 
 ## The achievements/leaderboard panel. Signed out: this is the one place that asks, and only because the player asked.
+## It must never be a dead button, so every state does something the player can see.
 func open_panels() -> void:
 	if status == "signed_in" and bridge != null:
 		bridge.show_dashboard()
+		return
+	if bridge == null:
+		_set_status("unavailable")
+		changed.emit()
 	elif not is_enabled():
-		set_enabled(true)
+		set_enabled(true)      # turning it on is what asks Apple
+	else:
+		_authenticate()        # on, but signed out: ask again instead of doing nothing

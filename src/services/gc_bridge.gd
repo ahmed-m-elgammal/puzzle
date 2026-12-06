@@ -19,7 +19,7 @@ extends RefCounted
 
 signal auth_changed(ok: bool, error: String)
 signal score_sent(ok: bool, error: String)
-signal achievement_sent(ok: bool, error: String)
+signal achievement_sent(id: String, ok: bool, error: String)
 
 var manager = null
 var local = null
@@ -57,7 +57,7 @@ func report(achievement_id: String) -> void:
 	a.identifier = achievement_id
 	a.percent_complete = 100.0
 	var done := func(error: Variant) -> void:
-		achievement_sent.emit(error == null, str(error) if error != null else "")
+		achievement_sent.emit(achievement_id, error == null, str(error) if error != null else "")
 	_static("GKAchievement.report_achievement(items, done)", ["items", "done"], [[a], done])
 
 func submit(score: int) -> void:
