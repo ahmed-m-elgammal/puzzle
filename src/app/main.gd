@@ -167,8 +167,14 @@ func apply_safe_area() -> void:
 var _toast_queue: Array = []
 var _toast_busy := false
 
+## Achievements queue behind each other; everything else is urgent and goes to the front, because a rejected order
+## or a save failure must never wait behind a minute of achievement toasts. Only the in-flight toast is not cut off.
 func show_toast(key: String, args: Dictionary = {}) -> void:
-	_toast_queue.append({"key": key, "args": args})
+	if key.begins_with("toast.achievement"):
+		_toast_queue.append({"key": key, "args": args})
+	else:
+		_toast_queue = _toast_queue.filter(func(t: Dictionary): return not str(t.key).begins_with("toast.achievement"))
+		_toast_queue.push_front({"key": key, "args": args})
 	if not _toast_busy:
 		_run_toasts()
 
