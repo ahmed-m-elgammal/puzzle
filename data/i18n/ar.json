@@ -545,6 +545,7 @@
  "settings.nudges_on": "مفعّلة",
  "settings.nudges_denied": "مغلقة في النظام",
  "gc.off": "مغلق",
+ "gc.on": "مفعّل",
  "gc.signed_in": "متصل",
  "gc.signed_out": "غير متصل",
  "gc.unavailable": "غير متاح",

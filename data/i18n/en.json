@@ -545,6 +545,7 @@
  "settings.nudges_on": "On",
  "settings.nudges_denied": "Off in iOS",
  "gc.off": "Off",
+ "gc.on": "On",
  "gc.signed_in": "Signed in",
  "gc.signed_out": "Not signed in",
  "gc.unavailable": "Unavailable",

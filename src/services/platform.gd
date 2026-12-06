@@ -23,9 +23,10 @@ signal changed
 signal status_changed(status: String)
 
 var state: Dictionary = {}
-var status := "off"          # off | unavailable | signed_out | signed_in | error
+var status := "off"          # off | unavailable | not_asked | signed_out | signed_in | error
 var bridge: RefCounted = null
 var _reported: Dictionary = {}    # achievement ids reported this session
+var _asked := false               # this session already asked Apple who the player is
 var _in_flight_score := 0
 
 ## Never authenticates here: attach() runs during boot, and putting Apple's sign-in sheet over the game before the
@@ -37,7 +38,8 @@ func attach(s: Dictionary) -> void:
 	if bridge == null:
 		_set_status("unavailable")
 	elif bool(state.get("gc_enabled", false)):
-		_set_status("signed_out")      # enabled, but nobody asked Apple who the player is yet this launch
+		# Enabled, but nobody has asked Apple who the player is this launch. That is "on", not "signed out".
+		_set_status("not_asked")
 	else:
 		_set_status("off")
 
@@ -57,6 +59,7 @@ func best_score() -> int:
 func status_key() -> String:
 	match status:
 		"signed_in": return "gc.signed_in"
+		"not_asked": return "gc.on"
 		"signed_out": return "gc.signed_out"
 		"unavailable": return "gc.unavailable"
 		"error": return "gc.error"
@@ -111,6 +114,16 @@ func set_enabled(on: bool) -> void:
 		_set_status("unavailable" if bridge == null else "off")
 	Game.save_now()
 	changed.emit()
+
+## The player opened the Collection, which holds the board. Plan 3.3 allows the ask here, so an enabled mirror that
+## has not asked Apple yet this launch signs in now instead of waiting for the player to find the Settings row.
+func note_panel_opened() -> void:
+	if bridge == null or not is_enabled() or _asked:
+		return
+	if status == "signed_in":
+		return
+	_asked = true
+	_authenticate()
 
 func _on_auth(ok: bool, err: String) -> void:
 	state["gc_authenticated"] = ok

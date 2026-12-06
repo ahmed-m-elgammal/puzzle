@@ -21,6 +21,7 @@ func _ready() -> void:
 	v.add_child(UI.label(Loc.t("nav.collection"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
 	v.add_child(_achievements_panel())
 	v.add_child(_leaderboard_panel())
+	Platform.note_panel_opened()
 	for cid in Game.content.chains:
 		var chain: Dictionary = Game.content.chains[cid]
 		var p := DPanel.new("card", 16)
