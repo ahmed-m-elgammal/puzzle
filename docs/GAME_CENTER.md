@@ -33,7 +33,7 @@ not promised). Signals: `puzzle_completed`, `commission_completed`, `visitor_hel
 
 Two targets in the plan were wrong in the safe direction. The plan counted only projects and visitors and concluded
 that 10 of 18 decorations and 7 of 8 keepsakes were obtainable. Job-puzzle rewards also grant decorations and one
-keepsake (`chime_06`), so all 18 decorations, all 8 keepsakes and all 7 outfits are obtainable. The targets were set
+keepsake (`market_keepsake`), so all 18 decorations, all 8 keepsakes and all 7 outfits are obtainable. The targets were set
 to the real numbers (18 and 8) rather than lowering the content; nothing in the content needed fixing.
 
 Game Center ids are fixed now and must match App Store Connect exactly:
