@@ -39,11 +39,15 @@ func boot(save_path: String = "") -> void:
 	_build_services()
 	var p := saver.read()
 	save_notice = saver.last_error
+	var earned := []
 	if not p.is_empty():
 		_apply_profile(p)
+		earned = reconcile_achievements()
 	apply_settings()
 	Platform.attach(platform_state)
 	Notify.attach(notify_state)
+	if not earned.is_empty():
+		_announce.call_deferred(earned)
 
 var pack_service: PackService
 var purchases: Purchases
@@ -79,6 +83,9 @@ func new_game() -> void:
 	_build_services()
 	tutorial = {}
 	puzzle_in_progress = {}
+	# The services hold a reference to the section they write into: after a reset they must point at the new ones.
+	Platform.attach(platform_state)
+	Notify.attach(notify_state)
 	save_now()
 
 func reset_progress() -> void:
@@ -115,6 +122,8 @@ func has_progress() -> bool:
 	return saver.has_save() and (not progression.levels.is_empty() or not tutorial.is_empty())
 
 func save_now() -> void:
+	if meta != null:
+		meta.dirty = false      # this write already carries the achievement state
 	if not saver.write(profile()):
 		toast.emit("toast.save_failed", {})
 		track("save_failed", {"error_category": saver.last_error, "save_version": SaveService.CURRENT_VERSION})
@@ -157,9 +166,86 @@ func meta_event(name: String, props: Dictionary = {}) -> void:
 		return
 	var fresh := meta.observe(name, props)
 	if meta.dirty:
-		meta.dirty = false
-		save_now()
+		_queue_meta_save()
 	for id in fresh:
+		achievement_unlocked.emit(id)
+
+## One save per frame at most: a completed puzzle fires several events (rewards, puzzle, deco) and each used to write.
+## The caller's own save_now() at the end of the action usually clears this before it runs.
+var _meta_save_queued := false
+
+func _queue_meta_save() -> void:
+	if _meta_save_queued:
+		return
+	_meta_save_queued = true
+	_flush_meta_save.call_deferred()
+
+func _flush_meta_save() -> void:
+	_meta_save_queued = false
+	if meta != null and meta.dirty:
+		save_now()
+
+## Achievements the loaded save already earned, fed from what the save actually holds. The decision is pure
+## (Achievements.reconcile); this only supplies the facts. Returns the ids that unlocked.
+func reconcile_achievements() -> Array:
+	if meta == null:
+		return []
+	var fresh := meta.reconcile(reconcile_props())
+	if meta.dirty:
+		_queue_meta_save()
+	return fresh
+
+## What a save can prove about progress. Facts that a save does not record (hints used, merges, places visited) are
+## left out on purpose: reconcile treats a missing fact as unknown rather than as zero.
+func reconcile_props() -> Dictionary:
+	var types := {}
+	var done := 0
+	var stamps3 := false
+	for id in progression.levels:
+		if not bool((progression.levels[id] as Dictionary).get("done", false)):
+			continue
+		done += 1
+		if int((progression.levels[id] as Dictionary).get("stamps", 0)) >= 3:
+			stamps3 = true
+		var t := str((content.levels.get(id, {}) as Dictionary).get("type", ""))
+		if t != "":
+			types[t] = true
+	var chains_top := 0
+	for cid in content.chains:
+		var tiers: Array = content.chains[cid].tiers
+		if not tiers.is_empty() and merge.discovered.has(str(tiers[tiers.size() - 1].item_id)):
+			chains_top += 1
+	var pages := []
+	for pid in content.page_order:
+		var any := false
+		var all := true
+		for proj in content.project_order:
+			if str((content.projects[proj] as Dictionary).get("page_id", "")) != pid:
+				continue
+			any = true
+			if not world.completed.has(proj):
+				all = false
+		if any and all:
+			pages.append(pid)
+	var residents := []
+	for rid in world.talk_count:
+		if int(world.talk_count[rid]) > 0:
+			residents.append(str(rid))
+	var named := []
+	if world.garden_name != "":
+		named.append("garden")
+	if not world.names.is_empty():
+		named.append("resident")
+	return {"puzzles": done, "types": types.keys(), "stamps3": stamps3, "chains_top": chains_top,
+		"completed": world.completed.size(), "pages_complete": pages, "letters": world.letters_read.size(),
+		"visitors": world.visitors_done.keys(), "residents": residents,
+		"keepsakes": world.keepsakes.size(), "decorations": world.owned_decorations.size(),
+		"outfits": world.owned_outfits.size(), "placed": world.placed.size() + world.free_placed.size(),
+		"named": named}
+
+## Boot unlocks are announced one idle frame later: Main connects the achievement signals right after boot() returns.
+func _announce(ids: Array) -> void:
+	for id in ids:
 		achievement_unlocked.emit(id)
 
 func is_clean_run(stats: Dictionary) -> bool:
