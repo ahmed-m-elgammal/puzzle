@@ -1,57 +1,53 @@
 # Screenshots
 
 App Store screenshots for the listing, captured from the live web build
-(`https://ahmed-m-elgammal.github.io/puzzle/`) at exact device pixel sizes. No frame is
-upscaled, re-encoded or resized after capture.
+(`https://ahmed-m-elgammal.github.io/puzzle/`, gh-pages `26dba27`) at exact device pixel sizes.
+No frame is upscaled, re-encoded or resized after capture.
 
 Apple's current requirements (checked against App Store Connect Help, "Screenshot specifications"):
 .jpeg/.jpg/.png, no alpha channel, up to 10 screenshots per device size. Both sizes below are
 Apple-accepted landscape sizes: iPhone with Dynamic Island (medium display), and iPad 13-inch.
 
-> **Status: captured from the build before the responsive-layout fix.** Two frames show the
-> wide-screen clipping bug (the workbench columns overflow the bottom edge at 2.17:1 on iPhone,
-> and the order card text is cut at the right edge at 4:3 on iPad). The whole set is re-shot on
-> the fixed build and replaced. Do not ship these as final.
+Each frame is a banner layout: a paper band across the top with the headline, and the real game
+frame underneath, uncropped. Headlines are set in Patrick Hand, the game's own UI font, in the
+game's ink and paper colours, with one accent word in leaf green where the headline has one.
+No image model was used, no interface element was invented, and the app name appears in no frame.
 
 ## iPhone 6.3-inch — `iphone-6.3-inch/`
 
-2622 x 1206 px, landscape, RGB PNG.
+2622 x 1206 px, landscape, RGB PNG. Band 300 px, headline 210 px on every frame.
 
-| Order | File | Caption |
+| Order | File | Headline |
 |---|---|---|
-| 1 | `01-garden.png` | none (no text at all; this is the search-result frame) |
-| 2 | `02-sort.png` | Sort the lost things |
-| 3 | `03-merge.png` | Merge what you find |
-| 4 | `04-restore.png` | Bring the garden back |
-| 5 | `05-keep.png` | Keep every keepsake |
-| 6 | `06-fresh.png` | A fresh puzzle every time |
+| 1 | `01-garden.png` | Bring a garden back to life |
+| 2 | `02-sort.png` | Every little thing has a place |
+| 3 | `03-merge.png` | Two become something new |
+| 4 | `04-restore.png` | Watch your garden bloom |
+| 5 | `05-keep.png` | Keep the little treasures |
+| 6 | `06-variety.png` | Sixteen kinds of puzzle |
 
-Frames: 01 the garden (Quiet Garden, job cards); 02 the sorting board mid-play; 03 the workbench
-(merge board, satchel, current order); 04 the "Clear the garden path" job dialog; 05 the
-collection screen; 06 the sorting board in play with two objects placed.
+Frames: 01 Quiet Garden with three jobs restored; 02 the sorting board mid-play; 03 the workbench
+with the merge board, satchel and current order; 04 the bench job just delivered, sparkle ring
+still up; 05 the collection screen; 06 Picture by numbers half solved.
+
+**Save provenance.** Frames 01, 03, 04 and 05 come from a prepared save in the game's own save
+format, so they show real progress rather than an empty garden. 02 is real play. 06 is real play
+on the prepared progress: the game dealt the puzzle and every cell was tapped in the live build.
 
 ## iPad 13-inch — `ipad-13-inch/`
 
-2752 x 2064 px, landscape, RGB PNG.
+2752 x 2064 px, landscape, RGB PNG. Band 300 px, headline 220 px on every frame.
 
-| Order | File | Caption |
-|---|---|---|
-| 1 | `01-garden.png` | none (no text at all; this is the search-result frame) |
-| 2 | `02-sort.png` | Sort the lost things |
-| 3 | `03-merge.png` | Merge what you find |
-| 4 | `04-restore.png` | Bring the garden back |
-
-Frames: 01 the garden (full sky, gate and all six job cards); 02 the sorting board mid-play;
-03 the workbench; 04 the "Clear the garden path" job dialog.
-
-The iOS export preset is iPhone-only today (`targeted_device_family=0`), so the iPad set is only
-needed if iPad support is switched on.
+The four iPad frames are being recaptured on the same fixed build and land in the next commit.
+The previous captioned set has been removed rather than left beside the new one.
 
 ## How these were captured
 
 Headless Chrome against the live build, viewport set to the CSS size at a device scale factor
-that makes the Godot canvas render natively at the target pixels: 874 x 402 CSS at DSF 3 for
-iPhone (2622 x 1206), 1376 x 1032 CSS at DSF 2 for iPad (2752 x 2064). Clicks and drags drive
-the real game; frames are screenshots of the canvas. Captions are drawn over the real frame in
-Patrick Hand, the game's own UI font, in the game's ink and paper colours. No image model was
-used and no interface element was invented. No app name appears in any frame or caption.
+that makes the Godot canvas render natively at the target pixels: 874 x 302 CSS at DSF 3 for the
+iPhone frames (2622 x 906 of game under the band), and 1376 x 882 CSS at DSF 2 for iPad
+(2752 x 1764 of game under the band). Clicks and drags drive the real game; frames are
+screenshots of the canvas.
+
+The iOS export preset is iPhone-only today (`targeted_device_family=0`), so the iPad set is only
+needed if iPad support is switched on.
