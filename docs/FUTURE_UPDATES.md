@@ -67,6 +67,8 @@ Friends-only view preferred where the platform allows it.
 ### Work estimate and tests
 Event layer plus in-game list with headless tests (counters, unlock rules, save round trip) can be done in one milestone. Adapters need a real device and store console setup, so they cannot be verified in the sandbox.
 
+Detailed implementation plan for the achievements and leaderboards above, plus the return notifications: [docs/game-center-notifications-plan.md](game-center-notifications-plan.md).
+
 ## Adaptive systems: candidates (not started, waiting for Ali to pick)
 Status in the current build is stated for each. Nothing here is built until Ali chooses.
 1. Solver plus reverse-scramble generator. EXISTS for the sorting puzzle: `PuzzleSolver` (breadth-first, validates levels, finds minimum moves, drives hints) and `LevelGenerator` (builds from a solved state, checks with the solver, endless levels). Other puzzle types have their own verifiers (water, route, tool slide, planting, spot, chime, picture-by-numbers line solver) but no generators yet; adding generators for them is possible.
