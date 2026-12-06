@@ -15,6 +15,8 @@ func run() -> void:
 	_locale_keys(c)
 	_round_trip(c)
 	_migration()
+	_reconcile(c)
+	_bad_save(c)
 
 func _counters(c: Content) -> void:
 	var a := Achievements.new().setup(c.achievements)
@@ -156,3 +158,49 @@ func _migration() -> void:
 	# a half-written section is filled from the defaults instead of crashing a screen
 	var filled := SaveService.with_defaults(SaveService.default_notify(), {"permission": "granted"})
 	t.check(filled["permission"] == "granted" and filled.has("nudge_count"), "missing keys are filled from the defaults")
+
+## A save that already finished content must still get the achievements whose events can no longer happen.
+func _reconcile(c: Content) -> void:
+	var full := {"completed": 15, "pages_complete": ["quiet_garden", "lantern_books", "buttonbrook_market"],
+		"letters": 19, "visitors": ["v1", "v2", "v3", "v4", "v5"],
+		"residents": ["r1", "r2", "r3", "r4", "r5", "r6", "r7"],
+		"keepsakes": 8, "decorations": 18, "outfits": 7, "placed": 18, "puzzles": 120, "types": ["t1"],
+		"chains_top": 3, "stamps3": true, "named": ["garden", "resident"]}
+	var a := Achievements.new().setup(c.achievements)
+	var fresh := a.reconcile(full)
+	for id in ["first_project", "all_projects", "garden_whole", "books_whole", "market_whole", "first_letter",
+			"all_letters", "first_visitor", "all_visitors"]:
+		t.check(fresh.has(id), "an existing save backfills %s" % id)
+	t.check(fresh.has("first_puzzle") and fresh.has("all_keepsakes") and fresh.has("deco_all"), "other covered facts backfill too")
+	t.check(a.reconcile(full).is_empty(), "reconcile never unlocks twice")
+	t.check(a.is_unlocked("all_visitors"), "a backfilled unlock stays unlocked")
+	var b := Achievements.new().setup(c.achievements)
+	t.check(b.reconcile({}).is_empty(), "a fresh save unlocks nothing")
+	t.check(b.reconcile({"completed": 0, "letters": 0, "visitors": [], "keepsakes": 0, "decorations": 0, "outfits": 0,
+		"placed": 0, "puzzles": 0}).is_empty(), "a save with nothing done unlocks nothing")
+	# a missing fact is unknown, not zero: nothing outside what the save proves may unlock
+	var d := Achievements.new().setup(c.achievements)
+	t.check(d.reconcile({"completed": 2}) == ["first_project"], "only what the save proves unlocks")
+	var e := Achievements.new().setup(c.achievements)
+	e.reconcile({"letters": 3})
+	t.check(e.progress("five_letters") == 3 and not e.is_unlocked("five_letters"), "backfill records partial progress")
+	var f := Achievements.new().setup(c.achievements)
+	f.reconcile({"letters": 3})
+	f.observe("letter_read", {"letter": "x", "read": 4})
+	f.observe("letter_read", {"letter": "y", "read": 5})
+	t.check(f.is_unlocked("five_letters"), "live play carries on from a backfilled count")
+
+## A save is not trusted: one wrong-typed section must not wipe the list and be written back as empty.
+func _bad_save(c: Content) -> void:
+	var a := Achievements.new().setup(c.achievements)
+	a.from_dict({"counters": {"five_letters": 3}, "sets": {"all_visitors": 5}, "unlocked": {"first_puzzle": 1234}})
+	t.check(a.progress("five_letters") == 3, "a valid counter survives a malformed section")
+	t.check(a.is_unlocked("first_puzzle"), "a valid unlock survives a malformed section")
+	t.check(a.progress("all_visitors") == 0, "a set that is not a list is dropped, not fatal")
+	a.observe("letter_read", {"letter": "a", "read": 1})
+	t.check(a.progress("five_letters") == 4, "the rules still run after a malformed load")
+	var b := Achievements.new().setup(c.achievements)
+	b.from_dict({"counters": "nope", "sets": [], "unlocked": "nope"})
+	t.check(b.unlocked_count() == 0 and b.progress("first_puzzle") == 0, "sections of the wrong type are ignored")
+	b.observe("puzzle_completed", {"kind": "sort", "type": "sort"})
+	t.check(b.is_unlocked("first_puzzle"), "an empty load does not break later unlocks")

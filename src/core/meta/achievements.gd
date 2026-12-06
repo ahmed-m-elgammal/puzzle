@@ -132,19 +132,138 @@ func to_dict() -> Dictionary:
 		s[k] = (sets[k] as Dictionary).keys()
 	return {"counters": counters.duplicate(), "sets": s, "unlocked": unlocked.duplicate()}
 
+## Reads the state back from a save. A save is not trusted to be well formed: each section is type-checked and
+## whatever is valid is kept, so one bad value cannot wipe the list and be written back as empty on the next save.
 func from_dict(d: Dictionary) -> void:
 	counters = {}
-	for k in d.get("counters", {}):
-		counters[str(k)] = int(d.counters[k])
 	sets = {}
-	for k in d.get("sets", {}):
-		sets[str(k)] = {}
-		for v in d.sets[k]:
-			sets[str(k)][str(v)] = true
 	unlocked = {}
-	for k in d.get("unlocked", {}):
-		unlocked[str(k)] = int(d.unlocked[k])
+	var c = d.get("counters", {})
+	if c is Dictionary:
+		for k in c:
+			if _is_num(c[k]):
+				counters[str(k)] = int(c[k])
+	var st = d.get("sets", {})
+	if st is Dictionary:
+		for k in st:
+			var vals = st[k]
+			if not (vals is Array):
+				continue
+			var keep := {}
+			for v in vals:
+				keep[str(v)] = true
+			sets[str(k)] = keep
+	var u = d.get("unlocked", {})
+	if u is Dictionary:
+		for k in u:
+			if _is_num(u[k]):
+				unlocked[str(k)] = int(u[k])
 	dirty = false
+
+static func _is_num(v: Variant) -> bool:
+	if v is int or v is float:
+		return true
+	return v is String and str(v).is_valid_int()
+
+## Unlocks the save has already earned. The live path only ever sees events, so progress that happened before an
+## achievement existed (an upgrade from a build without them, or a store-less build catching up) would otherwise
+## never unlock: those events cannot happen again. Pure: it reads the facts below, touches nothing but this object,
+## and returns the ids it unlocked. Missing facts mean "not known", and a definition whose facts are missing is left
+## alone rather than guessed at.
+##
+## props (all optional): puzzles, types, generated, clean, stamps3, merges, chains_top, completed, pages_complete,
+## letters, visitors, residents, keepsakes, decorations, outfits, placed, places, night, named.
+func reconcile(props: Dictionary) -> Array:
+	var fresh := []
+	for d in defs:
+		var id := str(d.get("id", ""))
+		if id == "" or unlocked.has(id):
+			continue
+		var r := _from_save(d, props)
+		if r.is_empty():
+			continue
+		# Record what the save proves either way, so the Collection list shows real progress and not a zero.
+		if r.has("set"):
+			if not sets.has(id):
+				sets[id] = {}
+			for v in r.set:
+				sets[id][str(v)] = true
+			dirty = true
+		elif d.has("count"):
+			var have := int(r.get("have", 0))
+			if have > int(counters.get(id, 0)):
+				counters[id] = have
+				dirty = true
+		if int(r.get("have", 0)) >= int(r.get("need", 1)):
+			unlocked[id] = int(Time.get_unix_time_from_system())
+			dirty = true
+			fresh.append(id)
+	return fresh
+
+## What a save proves for one definition: {have, need, set}. Empty when the facts do not cover it.
+## `need` is the threshold that definition actually asks for, which is its at_least value when it has one and its
+## count otherwise: an achievement that watches "at least 15 projects" must not unlock on the second.
+static func _from_save(d: Dictionary, p: Dictionary) -> Dictionary:
+	var ev := ""
+	var e = d.get("event", "")
+	if e is Array:
+		if (e as Array).size() != 1:
+			return {}
+		ev = str((e as Array)[0])
+	else:
+		ev = str(e)
+	var when: Dictionary = d.get("when", {})
+	match ev:
+		"puzzle_completed":
+			if when.has("new_stamps"):
+				return {"have": 1 if bool(p.get("stamps3", false)) else 0, "need": 1} if p.has("stamps3") else {}
+			if when.has("clean"):
+				return {"have": int(p.clean), "need": _need(d)} if p.has("clean") else {}
+			if when.has("generated") or when.has("kind"):
+				return {"have": int(p.generated), "need": _need(d)} if p.has("generated") else {}
+			if d.has("distinct") and str(d.distinct) == "type":
+				return {"have": (p.types as Array).size(), "need": _need(d), "set": p.types} if p.has("types") else {}
+			return {"have": int(p.puzzles), "need": _need(d)} if p.has("puzzles") else {}
+		"commission_completed":
+			if when.has("page"):
+				return {"have": 1 if (p.pages_complete as Array).has(str(when.page)) else 0, "need": 1} if p.has("pages_complete") else {}
+			return {"have": int(p.completed), "need": _need(d, "completed")} if p.has("completed") else {}
+		"letter_read":
+			return {"have": int(p.letters), "need": _need(d)} if p.has("letters") else {}
+		"visitor_helped":
+			return {"have": (p.visitors as Array).size(), "need": _need(d), "set": p.visitors} if p.has("visitors") else {}
+		"resident_talked":
+			return {"have": (p.residents as Array).size(), "need": _need(d), "set": p.residents} if p.has("residents") else {}
+		"merge":
+			if when.has("top"):
+				return {"have": 1 if int(p.get("chains_top", 0)) >= 1 else 0, "need": 1} if p.has("chains_top") else {}
+			if (d.get("at_least", {}) as Dictionary).has("chains_top"):
+				return {"have": int(p.chains_top), "need": _need(d, "chains_top")} if p.has("chains_top") else {}
+			return {"have": int(p.merges), "need": _need(d)} if p.has("merges") else {}
+		"rewards_granted":
+			# Every definition here watches one at_least key (keepsakes, decorations or outfits).
+			for k in d.get("at_least", {}):
+				return {"have": int(p[k]), "need": _need(d, str(k))} if p.has(k) else {}
+			return {}
+		"deco_placed":
+			return {"have": int(p.placed), "need": _need(d, "placed")} if p.has("placed") else {}
+		"named":
+			return {"have": 1 if (p.named as Array).has(str(when.get("kind", ""))) else 0, "need": 1} if p.has("named") else {}
+		"place_visited":
+			if when.has("night"):
+				return {"have": 1 if bool(p.night) else 0, "need": 1} if p.has("night") else {}
+			return {"have": 1 if (p.places as Array).has(str(when.get("place", ""))) else 0, "need": 1} if p.has("places") else {}
+	return {}
+
+## The threshold a definition asks for, from the fact it measures: its at_least value, else its count.
+static func _need(d: Dictionary, key: String = "") -> int:
+	var least: Dictionary = d.get("at_least", {})
+	if key == "":
+		for k in least:
+			return int(least[k])
+	elif least.has(key):
+		return int(least[key])
+	return int(d.get("count", 1))
 
 ## Static audit of a definition list: bad events, unknown props, duplicate ids, missing keys, bad gc ids.
 ## Content.validate() runs it at load, and tests/test_achievements.gd runs it against the real data.
