@@ -535,6 +535,7 @@
  "reject.change_over": "That would be too much.",
  "reject.change_full": "The pouch is full. Take a coin back first.",
  "toast.achievement": "Achievement: {name}",
+ "toast.achievements_backfilled": "Achievements you had already earned: {n} added to your Collection",
  "ach.title": "Achievements",
  "ach.count": "{done} of {total}",
  "ach.progress": "{n} / {total}",

@@ -20,6 +20,7 @@ func _ready() -> void:
 	Game.start_pack_check()
 	Game.start_purchases()
 	Game.achievement_unlocked.connect(_on_achievement)
+	Game.achievements_backfilled.connect(func(n: int): show_toast("toast.achievements_backfilled", {"n": n}))
 	Notify.opened.connect(func(a: Dictionary): _route_nudge(a))
 	_apply_layout_direction()
 	RenderingServer.set_default_clear_color(Doodle.col("paper"))

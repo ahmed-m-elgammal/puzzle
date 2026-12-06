@@ -6,6 +6,7 @@ signal inventory_changed
 signal toast(key: String, args: Dictionary)
 signal settings_changed
 signal achievement_unlocked(id: String)
+signal achievements_backfilled(count: int)   # a save's existing progress unlocked these at boot
 
 var content: Content
 var inventory := Inventory.new()
@@ -47,7 +48,7 @@ func boot(save_path: String = "") -> void:
 	Platform.attach(platform_state)
 	Notify.attach(notify_state)
 	if not earned.is_empty():
-		_announce.call_deferred(earned)
+		_announce_backfill.call_deferred(earned)
 
 var pack_service: PackService
 var purchases: Purchases
@@ -245,10 +246,13 @@ func reconcile_props() -> Dictionary:
 		"outfits": world.owned_outfits.size(), "placed": world.placed.size() + world.free_placed.size(),
 		"named": named}
 
-## Boot unlocks are announced one idle frame later: Main connects the achievement signals right after boot() returns.
-func _announce(ids: Array) -> void:
+## Boot unlocks are announced one idle frame later: Main connects the signals right after boot() returns. They mirror
+## to Game Center silently and arrive as one summary line, not one toast per achievement: a save that finished the
+## content would otherwise open with twenty of them, on the build where the player should be noticing the Collection.
+func _announce_backfill(ids: Array) -> void:
 	for id in ids:
-		achievement_unlocked.emit(id)
+		Platform.mirror_unlock(str((meta.by_id.get(id, {}) as Dictionary).get("gc_id", "")))
+	achievements_backfilled.emit(ids.size())
 
 func is_clean_run(stats: Dictionary) -> bool:
 	return int(stats.get("hints", 0)) + int(stats.get("undos", 0)) + int(stats.get("restarts", 0)) == 0

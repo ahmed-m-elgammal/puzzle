@@ -535,6 +535,7 @@
  "reject.change_over": "هذا أكثر من اللازم.",
  "reject.change_full": "الكيس ممتلئ. أعد عملة أولاً.",
  "toast.achievement": "إنجاز: {name}",
+ "toast.achievements_backfilled": "إنجازات حقّقتها سابقًا: أضفنا {n} إلى مجموعتك",
  "ach.title": "الإنجازات",
  "ach.count": "{done} من {total}",
  "ach.progress": "{n} / {total}",
