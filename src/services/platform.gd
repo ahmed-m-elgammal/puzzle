@@ -34,6 +34,7 @@ var _in_flight_score := 0
 ## board (open_panels).
 func attach(s: Dictionary) -> void:
 	state = s
+	_reported = {}      # a new profile (Reset progress) must be able to mirror everything it unlocks again
 	_setup_bridge()
 	if bridge == null:
 		_set_status("unavailable")
