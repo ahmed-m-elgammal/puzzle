@@ -187,8 +187,9 @@ func reconcile(props: Dictionary) -> Array:
 			if not sets.has(id):
 				sets[id] = {}
 			for v in r.set:
-				sets[id][str(v)] = true
-			dirty = true
+				if not sets[id].has(str(v)):
+					sets[id][str(v)] = true
+					dirty = true
 		elif d.has("count"):
 			var have := int(r.get("have", 0))
 			if have > int(counters.get(id, 0)):

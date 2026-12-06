@@ -210,7 +210,8 @@ func reconcile_props() -> Dictionary:
 		# must not backfill it. This reads the best stamps recorded on a sort level, which is a 3-stamp run there.
 		if content.levels.has(id) and int((progression.levels[id] as Dictionary).get("stamps", 0)) >= 3:
 			stamps3 = true
-		var t := str((content.levels.get(id, {}) as Dictionary).get("type", ""))
+		# progression.levels holds job levels as well as sorts, and a job carries its own type.
+		var t := str((content.levels.get(id, content.jobs.get(id, {})) as Dictionary).get("type", ""))
 		if t != "":
 			types[t] = true
 	var chains_top := 0
