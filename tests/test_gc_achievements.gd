@@ -156,6 +156,7 @@ func run() -> void:
 			print("  validate_defs: ", e)
 		t.check(errs.is_empty(), "Achievements.validate_defs finds nothing wrong with the shipped definitions")
 
+	_type_vocabulary(ach_s, c, list)
 	_audit_rules(ach_s, list, c)
 
 # --------------------------------------------------------------------------------------------------
@@ -378,3 +379,44 @@ func _first(list: Array, kind: String) -> Dictionary:
 						if int(d.at_least[k]) >= 2:
 							return d
 	return {}
+
+## The "type" vocabulary all_types counts must be one set on both paths: what the game records when a puzzle is
+## played, and what a save's backfill reads. When they diverged, an endless run reported the generator's own type
+## (basic_sort, stack_sort), the vocabulary grew to 18 values for a target of 16, and a player who had finished 13
+## real kinds could unlock "Sixteen Ways to Play" early. This checks the size against the achievement's own target,
+## computed from the real content rather than a hand-written list.
+func _type_vocabulary(ach_s: GDScript, c: Content, list: Array) -> void:
+	if ach_s == null or not U.method_names(ach_s).has("type_for"):
+		t.check(false, "Achievements.type_for(kind, level) exists, so live play and the backfill count one vocabulary")
+		return
+	var target := 0
+	for d in list:
+		if str(d.get("distinct", "")) == "type":
+			target = int(d.get("count", 1))
+	t.check(target > 0, "an achievement counts distinct puzzle types, with a target: %d" % target)
+
+	var live := {}      # what Game records when a puzzle is played
+	for id in c.levels:
+		var lv: Dictionary = c.levels[id]
+		var kind := "generated_sort" if bool(lv.get("generated", false)) else "sort"
+		live[str(ach_s.call("type_for", kind, lv))] = true
+	for id in c.jobs:
+		live[str(ach_s.call("type_for", "job", c.jobs[id]))] = true
+	t.check(not live.has(""), "every type the game records is a real type, not an empty string")
+	live.erase("")
+	print("  puzzle type vocabulary: %d values %s" % [live.size(), str(live.keys())])
+	t.check(live.size() == target, "the live type vocabulary is exactly the achievement's target of %d: got %d %s" % [target, live.size(), str(live.keys())])
+
+	var backfill := {}  # what a save's backfill reads for the same progress
+	for id in c.levels:
+		backfill[str(ach_s.call("type_for", "sort", c.levels[id]))] = true
+	for id in c.jobs:
+		backfill[str(ach_s.call("type_for", "job", c.jobs[id]))] = true
+	backfill.erase("")
+	t.check(backfill.size() == live.size(), "the backfill counts the same vocabulary as live play: %d vs %d" % [backfill.size(), live.size()])
+	for v in backfill:
+		t.check(live.has(v), "the backfill's type '%s' is one that live play also records" % str(v))
+
+	for g in ["basic_sort", "stack_sort"]:
+		t.check(str(ach_s.call("type_for", "generated_sort", {"type": g})) == "sort", "an endless run (%s) counts as sort, not a type of its own" % g)
+	t.check(str(ach_s.call("type_for", "generated_job", {"type": "nonogram"})) == "nonogram", "a generated job keeps its own type")
