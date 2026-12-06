@@ -38,15 +38,30 @@ on the prepared progress: the game dealt the puzzle and every cell was tapped in
 
 2752 x 2064 px, landscape, RGB PNG. Band 300 px, headline 220 px on every frame.
 
-The four iPad frames are being recaptured on the same fixed build and land in the next commit.
-The previous captioned set has been removed rather than left beside the new one.
+Four frames: the two iPhone frames that do not hold up at 4:3 (`02-sort`, `04-restore`) are left
+out here. File names keep the iPhone frame numbers so the two sets line up frame for frame.
+
+| Order | File | Headline |
+|---|---|---|
+| 1 | `01-garden.png` | Bring a garden back to life |
+| 2 | `03-merge.png` | Two become something new |
+| 3 | `05-keep.png` | Keep the little treasures |
+| 4 | `06-variety.png` | Sixteen kinds of puzzle |
+
+Frames: 01 Quiet Garden with three jobs restored; 03 the workbench with the merge board, satchel
+and current order; 05 the collection screen; 06 Picture by numbers at 8 of 12 filled.
+
+**Save provenance.** Frames 01, 03 and 05 come from a prepared save in the game's own save format,
+so they show real progress rather than an empty garden. 06 is real play on the prepared progress:
+the game dealt the puzzle and every cell was tapped in the live build.
 
 ## How these were captured
 
 Headless Chrome against the live build, viewport set to the CSS size at a device scale factor
 that makes the Godot canvas render natively at the target pixels: 874 x 302 CSS at DSF 3 for the
-iPhone frames (2622 x 906 of game under the band), and 1376 x 882 CSS at DSF 2 for iPad
-(2752 x 1764 of game under the band). Clicks and drags drive the real game; frames are
+iPhone frames (2622 x 906 of game under the band), and 2752 x 1764 CSS at DSF 1 for iPad
+(2752 x 1764 of game under the band, the canvas rendered at native pixels; at DSF 2 on that
+viewport the game's click targets stopped registering). Clicks and drags drive the real game; frames are
 screenshots of the canvas.
 
 The iOS export preset is iPhone-only today (`targeted_device_family=0`), so the iPad set is only
