@@ -22,7 +22,8 @@ func attach(s: Dictionary) -> void:
 		var a: Dictionary = bridge.call("take_pending")
 		if not a.is_empty():
 			_pending = a
-	Loc.locale_changed.connect(_on_locale_changed)
+	if not Loc.locale_changed.is_connected(_on_locale_changed):
+		Loc.locale_changed.connect(_on_locale_changed)
 
 func available() -> bool:
 	return bridge != null
@@ -56,25 +57,26 @@ func _setup_bridge() -> void:
 	b.opened.connect(_on_opened)
 	bridge = b
 
-## The plugin's own GDScript files are the only reliable sign it is installed: a .gdip plugin ships scripts, and the
-## scheduler script is the one that declares has_post_notifications_permission().
+## A notification plugin ships GDScript (a .gdip addon), so it lives in a directory of its own under addons/. The mere
+## existence of res://addons is not a sign: a GDExtension such as Game Center lives there too.
+const ADDON_HINTS := ["notification", "notify"]
+
 func _plugin_present() -> bool:
-	var dirs := ["res://addons"]
-	for d in dirs:
-		if DirAccess.dir_exists_absolute(d):
-			return true
+	if not DirAccess.dir_exists_absolute("res://addons"):
+		return false
+	for d in DirAccess.get_directories_at("res://addons"):
+		var n := d.to_lower()
+		for hint in ADDON_HINTS:
+			if n.contains(hint):
+				return true
 	return false
 
 func refresh_permission() -> void:
 	if bridge == null or not bridge.has_method("has_permission"):
 		return
-	var ok := bool(bridge.call("has_permission"))
-	var prev := permission()
-	if ok and prev != "granted":
-		state["permission"] = "granted"
-		changed.emit()
-	elif not ok and prev == "granted":
-		state["permission"] = "denied"
+	var next := NudgePlan.next_permission(permission(), bool(bridge.call("has_permission")))
+	if next != permission():
+		state["permission"] = next
 		changed.emit()
 
 ## Asks the system, once. The caller decides when that is: the card after the first restored project, or Settings.

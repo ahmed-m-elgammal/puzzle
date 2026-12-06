@@ -63,6 +63,17 @@ static func clamp_hour(hour: float) -> Dictionary:
 		return {"hour": EARLY_HOUR, "day_offset": 1}
 	return {"hour": hour, "day_offset": 0}
 
+## What the stored permission becomes once the system answers. The player's own "off" always wins: the OS can have
+## granted permission and the player still not want nudges, and that choice must survive every launch and pause.
+static func next_permission(prev: String, os_granted: bool) -> String:
+	if os_granted:
+		if prev == "off" or prev == "granted":
+			return prev
+		return "granted"
+	if prev == "granted":
+		return "denied"
+	return prev
+
 ## Unix time for `hour` local on the day `offset` days after `date`.
 static func at_local(date: String, day_offset: int, hour: float, bias_min: int) -> int:
 	var days := date_days(date) + day_offset

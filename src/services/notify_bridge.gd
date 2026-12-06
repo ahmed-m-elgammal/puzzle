@@ -53,8 +53,19 @@ func start() -> bool:
 
 ## Walks res://addons looking for the plugin's scripts: the scheduler is the one that declares the permission method,
 ## NotificationData/CustomData are the plain data classes next to it.
+## Scanned once per session: the plugin's files do not move, and reading every .gd under addons/ at every launch is
+## work the main thread pays for. Only addon directories that look like a notification plugin are searched.
+static var _found := {}
+
 func _find() -> Dictionary:
-	var files := _scan("res://addons", 0)
+	if not _found.is_empty():
+		return _found
+	var files := []
+	if DirAccess.dir_exists_absolute("res://addons"):
+		for d in DirAccess.get_directories_at("res://addons"):
+			var n := d.to_lower()
+			if n.contains("notification") or n.contains("notify"):
+				files.append_array(_scan("res://addons/" + d, 0))
 	var out := {}
 	for f in files:
 		var txt := FileAccess.get_file_as_string(f)
@@ -68,6 +79,8 @@ func _find() -> Dictionary:
 		elif txt.contains("class_name CustomData") or f.get_file().begins_with("custom_data"):
 			if not out.has("custom"):
 				out["custom"] = f
+	if not out.is_empty():
+		_found = out
 	return out
 
 func _scan(dir: String, depth: int) -> Array:

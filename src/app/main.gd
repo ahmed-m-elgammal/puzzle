@@ -161,15 +161,31 @@ func apply_safe_area() -> void:
 	offset_right = -float(win.x - sa.end.x) * kx
 	offset_bottom = -float(win.y - sa.end.y) * ky
 
+## One line at a time. Two achievements can land in the same frame (a clean first endless sort unlocks two), and two
+## tweens on one label fight, so the second would never be read: the queue shows each in turn instead.
+var _toast_queue: Array = []
+var _toast_busy := false
+
 func show_toast(key: String, args: Dictionary = {}) -> void:
-	toast_label.text = Loc.t(key, args)
-	toast_label.size = Vector2(600, 0)
-	toast_label.position = Vector2((size.x - 600) / 2, size.y - 210)
-	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var tw := create_tween()
-	tw.tween_property(toast_label, "modulate:a", 1.0, UI.dur("fade"))
-	tw.tween_interval(2.2)
-	tw.tween_property(toast_label, "modulate:a", 0.0, 0.4)
+	_toast_queue.append({"key": key, "args": args})
+	if not _toast_busy:
+		_run_toasts()
+
+func _run_toasts() -> void:
+	_toast_busy = true
+	while not _toast_queue.is_empty():
+		var item: Dictionary = _toast_queue.pop_front()
+		toast_label.text = Loc.t(str(item.key), item.args)
+		toast_label.size = Vector2(600, 0)
+		toast_label.position = Vector2((size.x - 600) / 2, size.y - 210)
+		toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		toast_label.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(toast_label, "modulate:a", 1.0, UI.dur("fade"))
+		tw.tween_interval(2.2)
+		tw.tween_property(toast_label, "modulate:a", 0.0, 0.4)
+		await tw.finished
+	_toast_busy = false
 
 func go(screen: String, args: Dictionary = {}) -> void:
 	if current:
@@ -337,8 +353,8 @@ func _on_achievement(id: String) -> void:
 func _ask_nudges_once() -> void:
 	if not Notify.available():
 		return
-	if Game.world.completed.size() != 1:
-		return
+	# Once per install, on the next project the player restores, whatever their save already holds. Keying this to
+	# "exactly one project completed" meant every save past its first project was never asked at all.
 	if str(Game.notify_state.get("permission", "unknown")) != "unknown" or int(Game.notify_state.get("asked_at", 0)) != 0:
 		return
 	var p := DPanel.new("card", 28)

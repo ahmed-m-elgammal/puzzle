@@ -9,6 +9,7 @@ func run() -> void:
 	_quiet_hours()
 	_copy()
 	_locale()
+	_permission()
 
 func _dates() -> void:
 	t.check(NudgePlan.date_days("2026-12-06") - NudgePlan.date_days("2026-12-03") == 3, "calendar days differ by three")
@@ -119,3 +120,14 @@ func _locale() -> void:
 			t.check(ar.has(k), "ar has " + k)
 	for k in ["nudge.ask_title", "nudge.ask_yes", "nudge.ask_no"]:
 		t.check(en.has(k) and ar.has(k), "both locales have " + k)
+
+## The permission state machine: the player's own "off" outranks the system permission, at every launch and pause.
+func _permission() -> void:
+	t.check(NudgePlan.next_permission("unknown", true) == "granted", "an unknown permission becomes granted")
+	t.check(NudgePlan.next_permission("unavailable", true) == "granted", "a late install becomes granted")
+	t.check(NudgePlan.next_permission("off", true) == "off", "an explicit off is never overwritten by the system")
+	t.check(NudgePlan.next_permission("off", false) == "off", "an explicit off stays off")
+	t.check(NudgePlan.next_permission("granted", true) == "granted", "granted is stable")
+	t.check(NudgePlan.next_permission("granted", false) == "denied", "revoking in iOS settings is picked up")
+	t.check(NudgePlan.next_permission("denied", false) == "denied", "denied stays denied")
+	t.check(NudgePlan.next_permission("denied", true) == "granted", "granting it in iOS settings is picked up")
