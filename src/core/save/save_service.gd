@@ -112,7 +112,7 @@ static func default_notify() -> Dictionary:
 ## A fresh Game Center mirror section. The in-game achievements stay the source of truth even when this is off.
 static func default_platform() -> Dictionary:
 	return {"gc_enabled": false, "gc_authenticated": false, "best_score": 0, "submitted_score": 0,
-		"pending_unlocks": [], "pending_score": 0, "scored_levels": []}
+		"pending_unlocks": [], "reported_unlocks": [], "pending_score": 0, "scored_levels": []}
 
 ## Fills missing keys in a loaded section from its defaults, so an older or hand-edited save cannot crash a screen.
 static func with_defaults(defaults: Dictionary, loaded: Variant) -> Dictionary:

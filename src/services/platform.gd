@@ -156,9 +156,30 @@ func _queue_unlock(gc_id: String) -> void:
 
 func _on_achievement_sent(id: String, ok: bool, error: String) -> void:
 	if ok:
+		# Remember it in the save: a relaunch must not report it again, and must report whatever is missing.
+		var done: Array = state.get("reported_unlocks", [])
+		if not done.has(id):
+			done.append(id)
+			state["reported_unlocks"] = done
+		var pending: Array = state.get("pending_unlocks", [])
+		if pending.has(id):
+			pending.erase(id)
+			state["pending_unlocks"] = pending
+		Game.save_now()
 		return
 	_reported.erase(id)
 	_queue_unlock(id)
+
+## Every Game Center id this save has unlocked, from the in-game state that is the source of truth.
+func _unlocked_gc_ids() -> Array:
+	var out := []
+	if Game.meta == null:
+		return out
+	for id in Game.meta.unlocked:
+		var g := str((Game.meta.by_id.get(str(id), {}) as Dictionary).get("gc_id", ""))
+		if g != "" and not out.has(g):
+			out.append(g)
+	return out
 
 ## A clean endless sort finished. The local best is kept either way; submission waits if we are not signed in.
 func submit_score(score: int, level_id: String) -> void:
@@ -194,9 +215,14 @@ func _on_score_sent(ok: bool, err: String) -> void:
 func flush() -> void:
 	if status != "signed_in" or bridge == null:
 		return
-	for id in state.get("pending_unlocks", []):
-		_reported[str(id)] = true
-		bridge.report(str(id))
+	# From the achievement state, not from the queue: the queue is cleared and saved before the callbacks return, so
+	# an app kill in that window used to drop ids for good, and a callback that never fires dropped them too.
+	var reported: Array = state.get("reported_unlocks", [])
+	for gc_id in _unlocked_gc_ids():
+		if reported.has(gc_id) or _reported.has(gc_id):
+			continue
+		_reported[gc_id] = true
+		bridge.report(gc_id)
 	state["pending_unlocks"] = []
 	var pending := int(state.get("pending_score", 0))
 	if pending > 0 and pending > int(state.get("submitted_score", 0)):
