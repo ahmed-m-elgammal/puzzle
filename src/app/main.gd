@@ -421,18 +421,22 @@ func open_project(pid: String) -> void:
 	var close := DButton.make(Loc.t("ui.close"), "secondary", Vector2(240, 88))
 	row.add_child(close)
 	row.add_child(UI.spacer())
+	var delivering := st == "available" and Game.world.can_deliver(pid, Game.owned)
+	var action: DButton = null
 	if st == "available":
-		if Game.world.can_deliver(pid, Game.owned):
-			var dv := DButton.make(Loc.t("order.deliver"), "primary", Vector2(320, 88))
-			dv.pressed.connect(func(): _close(m); deliver(pid))
-			row.add_child(dv)
-		else:
-			var wb := DButton.make(Loc.t("nav.workbench"), "primary", Vector2(320, 88))
-			wb.pressed.connect(func(): _close(m); go("workbench"))
-			row.add_child(wb)
+		action = DButton.make(Loc.t("order.deliver") if delivering else Loc.t("nav.workbench"), "primary", Vector2(320, 88))
+		row.add_child(action)
 	b.add_child(row)
+	# Wire the buttons only once the card exists: a lambda captures its locals by value, so a handler
+	# connected before `m` was assigned would capture null, close nothing and leave the card (and its
+	# full-screen input blocker) on top of the screen it just opened.
 	m = _modal(p)
 	close.pressed.connect(func(): _close(m))
+	if action:
+		if delivering:
+			action.pressed.connect(func(): _close(m); deliver(pid))
+		else:
+			action.pressed.connect(func(): _close(m); go("workbench"))
 
 ## The hand-drawn map: pick a place to travel to. Full screen, over everything.
 func open_map() -> void:
@@ -532,20 +536,19 @@ func open_visitor(vid: String) -> void:
 	var later := DButton.make(Loc.t("visitor.later"), "secondary", Vector2(260, 84))
 	row.add_child(later)
 	row.add_child(UI.spacer())
-	var m: Control
-	if have >= need:
-		var give := DButton.make(Loc.t("visitor.give"), "primary", Vector2(300, 84))
-		give.pressed.connect(func():
+	var giving := have >= need
+	var action := DButton.make(Loc.t("visitor.give") if giving else Loc.t("nav.workbench"), "primary", Vector2(300, 84))
+	row.add_child(action)
+	b.add_child(row)
+	# Wired after the card exists, for the same reason as the project card above.
+	var m: Control = _modal(p)
+	later.pressed.connect(func(): _close(m))
+	if giving:
+		action.pressed.connect(func():
 			_close(m)
 			_give_visitor(vid))
-		row.add_child(give)
 	else:
-		var wb := DButton.make(Loc.t("nav.workbench"), "primary", Vector2(300, 84))
-		wb.pressed.connect(func(): _close(m); go("workbench"))
-		row.add_child(wb)
-	b.add_child(row)
-	m = _modal(p)
-	later.pressed.connect(func(): _close(m))
+		action.pressed.connect(func(): _close(m); go("workbench"))
 
 func _give_visitor(vid: String) -> void:
 	var res := Game.give_visitor(vid)
