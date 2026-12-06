@@ -205,7 +205,9 @@ func reconcile_props() -> Dictionary:
 		if not bool((progression.levels[id] as Dictionary).get("done", false)):
 			continue
 		done += 1
-		if int((progression.levels[id] as Dictionary).get("stamps", 0)) >= 3:
+		# three_stamps is defined on a hand-made sort level, and job boards award three stamps too, so a job level
+		# must not backfill it. This reads the best stamps recorded on a sort level, which is a 3-stamp run there.
+		if content.levels.has(id) and int((progression.levels[id] as Dictionary).get("stamps", 0)) >= 3:
 			stamps3 = true
 		var t := str((content.levels.get(id, {}) as Dictionary).get("type", ""))
 		if t != "":

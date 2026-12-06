@@ -216,6 +216,8 @@ static func _from_save(d: Dictionary, p: Dictionary) -> Dictionary:
 	match ev:
 		"puzzle_completed":
 			if when.has("new_stamps"):
+				# From a save this is the best stamps recorded on a sort level, so it can be a cumulative read of the
+				# save rather than proof of one run. The live path still requires the three in the same completion.
 				return {"have": 1 if bool(p.get("stamps3", false)) else 0, "need": 1} if p.has("stamps3") else {}
 			if when.has("clean"):
 				return {"have": int(p.clean), "need": _need(d)} if p.has("clean") else {}
