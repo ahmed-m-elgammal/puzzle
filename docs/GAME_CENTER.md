@@ -78,10 +78,13 @@ every pause and schedules when it is >= 3. A pause happens while the player is i
 0 there and no nudge would ever be scheduled; iOS cannot wake the game to schedule one later. `NudgePlan` therefore
 schedules ahead at pause: the first nudge for three days after the last active day, the second for ten, both at
 18:30 local inside 09:00-20:30, and a day that has already gone by is dropped instead of fired late. Same numbers,
-same copy, same cap.
+same copy, same cap. The delay is computed with the device's current UTC offset and Godot 4.3 has no timezone
+database for a future date, so a clock change in between moves the fire time by an hour (17:30 or 19:30), still
+inside quiet hours, and the next pause re-plans with the fresh offset.
 
-- Permission is asked on a small card after the first restored project, once per install ("Not now" sets
-  `asked_at` and the card never returns).
+- Permission is asked on a small card on the next project the player restores, once per install and for every save
+  that has not been asked yet, including one that finished the content before this build ("Not now" sets `asked_at`
+  and the card never returns).
 - Copy is chosen from what is true in the save: a waiting visitor, then an unread letter, then the nearest
   unfinished project, then the fallback. The second nudge is the gentle generic one.
 - The copy is rendered at schedule time in the player's language, and a language switch re-renders the pending
