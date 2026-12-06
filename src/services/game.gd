@@ -5,6 +5,7 @@ extends Node
 signal inventory_changed
 signal toast(key: String, args: Dictionary)
 signal settings_changed
+signal achievement_unlocked(id: String)
 
 var content: Content
 var inventory := Inventory.new()
@@ -21,6 +22,9 @@ var puzzle_in_progress: Dictionary = {}
 var analytics_log: Array = []   # local only, never transmitted
 var save_notice := ""
 var pack_report: Dictionary = {}   # OTA packs applied/rejected at boot
+var meta: Achievements                # in-game achievements: the source of truth, no store needed
+var notify_state: Dictionary = {}     # save section "notify": return nudges
+var platform_state: Dictionary = {}   # save section "platform": the Game Center mirror
 
 func boot(save_path: String = "") -> void:
 	var built := ContentPack.build_content(PackService.read_cached_packs() if save_path == "" else [])
@@ -38,6 +42,8 @@ func boot(save_path: String = "") -> void:
 	if not p.is_empty():
 		_apply_profile(p)
 	apply_settings()
+	Platform.attach(platform_state)
+	Notify.attach(notify_state)
 
 var pack_service: PackService
 var purchases: Purchases
@@ -55,6 +61,11 @@ func start_purchases() -> void:
 		purchases = Purchases.new().setup()
 
 func _build_services() -> void:
+	if notify_state.is_empty():
+		notify_state = SaveService.default_notify()
+	if platform_state.is_empty():
+		platform_state = SaveService.default_platform()
+	meta = Achievements.new().setup(content.achievements)
 	inventory = Inventory.new()
 	merge = MergeRuntime.new().setup(content, inventory)
 	world = WorldState.new().setup(content)
@@ -63,6 +74,8 @@ func _build_services() -> void:
 	dealer = PuzzleDealer.new().setup(content, progression, world)
 
 func new_game() -> void:
+	notify_state = SaveService.default_notify()
+	platform_state = SaveService.default_platform()
 	_build_services()
 	tutorial = {}
 	puzzle_in_progress = {}
@@ -77,7 +90,8 @@ func reset_progress() -> void:
 
 func profile() -> Dictionary:
 	return {"settings": settings, "tutorial": tutorial, "inventory": inventory.to_dict(), "merge": merge.to_dict(),
-		"world": world.to_dict(), "progress": progression.to_dict(), "puzzle_in_progress": puzzle_in_progress, "events": events_for_profile()}
+		"world": world.to_dict(), "progress": progression.to_dict(), "puzzle_in_progress": puzzle_in_progress, "events": events_for_profile(),
+		"meta": meta.to_dict() if meta != null else {}, "notify": notify_state, "platform": platform_state}
 
 func _apply_profile(p: Dictionary) -> void:
 	for k in p.get("settings", {}):
@@ -92,6 +106,10 @@ func _apply_profile(p: Dictionary) -> void:
 	progression.from_dict(p.get("progress", {}))
 	puzzle_in_progress = p.get("puzzle_in_progress", {})
 	analytics_log = p.get("events", [])
+	if meta != null:
+		meta.from_dict(p.get("meta", {}))
+	notify_state = SaveService.with_defaults(SaveService.default_notify(), p.get("notify", {}))
+	platform_state = SaveService.with_defaults(SaveService.default_platform(), p.get("platform", {}))
 
 func has_progress() -> bool:
 	return saver.has_save() and (not progression.levels.is_empty() or not tutorial.is_empty())
@@ -131,6 +149,79 @@ func set_flag(name: String) -> void:
 		track("tutorial_step_completed", {"step_id": name})
 		save_now()
 
+# --- achievements (in-game first; Game Center only mirrors) ---
+## Feeds one event to the achievement rules, saves what changed and announces any unlock.
+## Every call site passes only facts it actually knows; the rules live in data/achievements.json.
+func meta_event(name: String, props: Dictionary = {}) -> void:
+	if meta == null:
+		return
+	var fresh := meta.observe(name, props)
+	if meta.dirty:
+		meta.dirty = false
+		save_now()
+	for id in fresh:
+		achievement_unlocked.emit(id)
+
+func is_clean_run(stats: Dictionary) -> bool:
+	return int(stats.get("hints", 0)) + int(stats.get("undos", 0)) + int(stats.get("restarts", 0)) == 0
+
+## Facts every puzzle completion carries, whichever board it came from.
+func _puzzle_props(level_id: String, moves: int, stats: Dictionary, kind: String, first_time: bool, stamps: int, new_stamps: int) -> Dictionary:
+	var lvl: Dictionary = content.jobs.get(level_id, content.levels.get(level_id, {}))
+	return {"level_id": level_id, "kind": kind, "type": "sort" if kind.begins_with("sort") else str(lvl.get("type", "")),
+		"first_time": first_time, "generated": bool(lvl.get("generated", false)), "stamps": stamps, "new_stamps": new_stamps,
+		"moves": moves, "clean": is_clean_run(stats), "keepsakes": world.keepsakes.size(),
+		"decorations": world.owned_decorations.size(), "outfits": world.owned_outfits.size()}
+
+## One merge happened on the workbench: record it, and whether it topped a chain.
+func note_merge(item_id: String, new_discovery: bool) -> void:
+	var top := false
+	var topped := 0
+	for cid in content.chains:
+		var tiers: Array = content.chains[cid].tiers
+		if tiers.is_empty():
+			continue
+		var last_id := str(tiers[tiers.size() - 1].item_id)
+		if item_id == last_id:
+			top = true
+		if merge.discovered.has(last_id):
+			topped += 1
+	meta_event("merge", {"item": item_id, "new_discovery": new_discovery, "top": top, "chains_top": topped})
+
+## A decoration was just put somewhere on the page (slot or free placement).
+func note_deco_placed() -> void:
+	meta_event("deco_placed", {"placed": world.placed.size() + world.free_placed.size(), "owned": world.owned_decorations.size()})
+
+## Grants rewards and tells the achievement rules what the player now owns. Returns what was actually granted.
+func _grant(rws: Array) -> Array:
+	var granted := rewards.grant(rws)
+	meta_event("rewards_granted", {"keepsakes": world.keepsakes.size(), "decorations": world.owned_decorations.size(),
+		"outfits": world.owned_outfits.size()})
+	return granted
+
+# --- app lifecycle for return nudges ---
+static func tz_bias() -> int:
+	return int(Time.get_time_zone_from_system().get("bias", 0))
+
+## On every pause: remember the local calendar date and plan the one nudge that fits.
+func on_pause() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	notify_state["last_active"] = now
+	notify_state["last_active_date"] = NudgePlan.local_date(now, tz_bias())
+	Notify.schedule()
+	save_now()
+
+## On return: a nudge that was delivered is spent, and the next absence starts over.
+func on_return() -> void:
+	if int(notify_state.get("nudge_count", 0)) > 0:
+		notify_state["nudge_count"] = 0
+		notify_state["pending"] = {}
+		Notify.cancel_all()
+	var now := int(Time.get_unix_time_from_system())
+	notify_state["last_active"] = now
+	notify_state["last_active_date"] = NudgePlan.local_date(now, tz_bias())
+	save_now()
+
 # --- item ownership across satchel + workbench board ---
 func owned(item_id: String) -> int:
 	return inventory.count(item_id) + merge.on_board(item_id)
@@ -167,19 +258,20 @@ func save_puzzle(level_id: String, rt: PuzzleRuntime) -> void:
 	save_now()
 
 ## Applies a finished puzzle exactly once. Returns {first_time, stamps, new_stamps, granted}.
-func finish_puzzle(level_id: String, rt: PuzzleRuntime) -> Dictionary:
+func finish_puzzle(level_id: String, rt: PuzzleRuntime, stats: Dictionary = {}) -> Dictionary:
 	if content.levels[level_id].get("generated", false):
-		return _finish_generated(level_id, rt)
+		return _finish_generated(level_id, rt, stats)
 	var stamps := rt.stamps_for(rt.moves)
 	var rec := progression.record(level_id, rt.moves, stamps)
 	var granted := []
 	if rec.first_time:
-		granted = rewards.grant(_apply_need_drops(level_id, content.levels[level_id].rewards))
+		granted = _grant(_apply_need_drops(level_id, content.levels[level_id].rewards))
 	if rec.new_stamps > 0:
 		inventory.stickers += rec.new_stamps
 		granted.append({"type": "stickers", "amount": rec.new_stamps})
 	puzzle_in_progress = {}
 	track("puzzle_completed", {"level_id": level_id, "moves": rt.moves, "stamps": stamps})
+	meta_event("puzzle_completed", _puzzle_props(level_id, rt.moves, stats, "sort", rec.first_time, stamps, rec.new_stamps))
 	save_now()
 	inventory_changed.emit()
 	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
@@ -217,21 +309,23 @@ func next_after(id: String) -> String:
 	return progression.next_job(content.jobs[id].type)
 
 ## Applies a finished job once. Same result shape as finish_puzzle.
-func finish_job(job_id: String, step_count: int, stamps: int) -> Dictionary:
+func finish_job(job_id: String, step_count: int, stamps: int, stats: Dictionary = {}) -> Dictionary:
 	if content.jobs[job_id].get("generated", false):
-		var gr := rewards.grant(content.jobs[job_id].rewards)   # small ink only; never recorded as a first-time level
+		var gr := _grant(content.jobs[job_id].rewards)   # small ink only; never recorded as a first-time level
 		track("puzzle_completed", {"level_id": job_id, "moves": step_count, "stamps": stamps, "job_type": content.jobs[job_id].type, "generated": true})
+		meta_event("puzzle_completed", _puzzle_props(job_id, step_count, stats, "generated_job", true, stamps, 0))
 		save_now()
 		inventory_changed.emit()
 		return {"first_time": true, "stamps": stamps, "new_stamps": 0, "granted": gr}
 	var rec := progression.record(job_id, step_count, stamps)
 	var granted := []
 	if rec.first_time:
-		granted = rewards.grant(content.jobs[job_id].rewards)
+		granted = _grant(content.jobs[job_id].rewards)
 	if rec.new_stamps > 0:
 		inventory.stickers += rec.new_stamps
 		granted.append({"type": "stickers", "amount": rec.new_stamps})
 	track("puzzle_completed", {"level_id": job_id, "moves": step_count, "stamps": stamps, "job_type": content.jobs[job_id].type})
+	meta_event("puzzle_completed", _puzzle_props(job_id, step_count, stats, "job", rec.first_time, stamps, rec.new_stamps))
 	save_now()
 	inventory_changed.emit()
 	return {"first_time": rec.first_time, "stamps": stamps, "new_stamps": rec.new_stamps, "granted": granted}
@@ -285,8 +379,10 @@ func start_generated_job(type: String, seed_value: int, difficulty: int, twist: 
 func give_visitor(vid: String) -> Dictionary:
 	var res := Story.give(content, world, vid, owned, consume)
 	if res.ok:
-		res["granted"] = rewards.grant(res.rewards)
+		res["granted"] = _grant(res.rewards)
 		track("visitor_helped", {"visitor_id": vid})
+		meta_event("visitor_helped", {"visitor": vid, "keepsakes": world.keepsakes.size(),
+			"decorations": world.owned_decorations.size(), "outfits": world.owned_outfits.size()})
 		save_now()
 		inventory_changed.emit()
 	return res
@@ -294,14 +390,19 @@ func give_visitor(vid: String) -> Dictionary:
 func mark_letter_read(id: String) -> void:
 	if not world.letters_read.has(id):
 		world.letters_read[id] = true
+		meta_event("letter_read", {"letter": id, "read": world.letters_read.size()})
 		save_now()
 
 # --- commissions ---
 func deliver(pid: String) -> Dictionary:
 	var res := world.deliver(pid, owned, consume)
 	if res.ok:
-		res["granted"] = rewards.grant(res.rewards)
+		res["granted"] = _grant(res.rewards)
 		track("commission_completed", {"project_id": pid, "page_id": content.projects[pid].page_id})
+		var page: String = content.projects[pid].page_id
+		meta_event("commission_completed", {"project": pid, "page": page, "completed": world.completed.size(),
+			"page_complete": world.is_page_complete(page), "keepsakes": world.keepsakes.size(),
+			"decorations": world.owned_decorations.size(), "outfits": world.owned_outfits.size()})
 		save_now()
 		inventory_changed.emit()
 	return res
@@ -331,15 +432,19 @@ func start_generated(seed_value: int, difficulty: int) -> String:
 	track("generated_puzzle_created", {"seed": seed_value, "difficulty": difficulty, "min_moves": lvl.min_moves})
 	return lvl.id
 
-func _finish_generated(level_id: String, rt: PuzzleRuntime) -> Dictionary:
+func _finish_generated(level_id: String, rt: PuzzleRuntime, stats: Dictionary = {}) -> Dictionary:
 	var lvl: Dictionary = content.levels[level_id]
 	var stamps := rt.stamps_for(rt.moves)
-	var granted := rewards.grant(lvl.rewards)
+	var granted := _grant(lvl.rewards)
 	puzzle_in_progress = {}
 	track("puzzle_completed", {"level_id": level_id, "moves": rt.moves, "stamps": stamps, "generated": true})
+	meta_event("puzzle_completed", _puzzle_props(level_id, rt.moves, stats, "generated_sort", true, stamps, 0))
+	var score := SortScore.compute(lvl, rt.moves, stats)
+	if score > 0:
+		Platform.submit_score(score, level_id)
 	save_now()
 	inventory_changed.emit()
-	return {"first_time": true, "stamps": stamps, "new_stamps": 0, "granted": granted}
+	return {"first_time": true, "stamps": stamps, "new_stamps": 0, "granted": granted, "score": score}
 
 # --- adaptive event log (local only; feeds a future rating system) ---
 func events_for_profile() -> Array:

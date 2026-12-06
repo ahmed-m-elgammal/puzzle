@@ -506,6 +506,7 @@ func _tap(p: Vector2) -> void:
 				if res0.ok:
 					Sfx.play("place")
 					Game.track("decoration_placed", {"decoration_id": sel_deco, "page_id": PAGE, "free": true})
+					Game.note_deco_placed()
 					Game.save_now()
 					sel_deco = ""
 					msg.text = Loc.t("page.placed")
@@ -534,6 +535,7 @@ func _tap(p: Vector2) -> void:
 		if res.ok:
 			Sfx.play("place")
 			Game.track("decoration_placed", {"decoration_id": sel_deco, "page_id": PAGE})
+			Game.note_deco_placed()
 			Game.save_now()
 			sel_deco = ""
 			msg.text = Loc.t("page.placed")

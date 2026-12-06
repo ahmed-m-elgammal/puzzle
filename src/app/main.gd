@@ -19,6 +19,8 @@ func _ready() -> void:
 	Game.boot()
 	Game.start_pack_check()
 	Game.start_purchases()
+	Game.achievement_unlocked.connect(_on_achievement)
+	Notify.opened.connect(func(a: Dictionary): _route_nudge(a))
 	_apply_layout_direction()
 	RenderingServer.set_default_clear_color(Doodle.col("paper"))
 	apply_safe_area()
@@ -35,6 +37,9 @@ func _ready() -> void:
 		_welcome()
 	else:
 		go("page")
+	var pending_nudge := Notify.take_pending()
+	if not pending_nudge.is_empty():
+		_route_nudge.call_deferred(pending_nudge)
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventMouseButton or e is InputEventScreenTouch or e is InputEventKey or e is InputEventScreenDrag:
@@ -46,12 +51,13 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			if not _backgrounded:
 				_backgrounded = true
-				Game.save_now()
+				Game.on_pause()
 				AudioServer.set_bus_mute(0, true)
 				Engine.max_fps = 5
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_WM_WINDOW_FOCUS_IN:
 			if _backgrounded:
 				_backgrounded = false
+				Game.on_return()
 				AudioServer.set_bus_mute(0, false)
 				Engine.max_fps = 0
 				UI.last_input_ms = Time.get_ticks_msec()
@@ -320,6 +326,62 @@ func _welcome() -> void:
 	skip.pressed.connect(begin)
 	go_btn.pressed.connect(begin)
 
+## One soft toast per unlock. The Collection list is still the source of truth; this only says "well done" once.
+func _on_achievement(id: String) -> void:
+	var d: Dictionary = Game.meta.by_id.get(id, {})
+	show_toast("toast.achievement", {"name": Loc.t(str(d.get("name_key", "ach." + id + ".name")))})
+	Platform.mirror_unlock(str(d.get("gc_id", "")))
+
+## The permission ask, on a small card right after the first restored project: the one moment it means something.
+## Asked once per install: "Not now" sets asked_at and the card never comes back.
+func _ask_nudges_once() -> void:
+	if not Notify.available():
+		return
+	if Game.world.completed.size() != 1:
+		return
+	if str(Game.notify_state.get("permission", "unknown")) != "unknown" or int(Game.notify_state.get("asked_at", 0)) != 0:
+		return
+	var p := DPanel.new("card", 28)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(780, 0)
+	var t := UI.label(Loc.t("nudge.ask_title"), "title", "leaf_dark")
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(t)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	var no := DButton.make(Loc.t("nudge.ask_no"), "secondary", Vector2(280, 84))
+	var yes := DButton.make(Loc.t("nudge.ask_yes"), "primary", Vector2(320, 84))
+	row.add_child(no)
+	row.add_child(UI.spacer())
+	row.add_child(yes)
+	b.add_child(row)
+	var m := _modal(p)
+	no.pressed.connect(func():
+		Game.notify_state["asked_at"] = int(Time.get_unix_time_from_system())
+		Game.save_now()
+		_close(m))
+	yes.pressed.connect(func():
+		_close(m)
+		Notify.request())
+
+## A tapped nudge only ever moves the player to a place (or a letter) that still exists. Otherwise: the page, quietly.
+func _route_nudge(action: Dictionary) -> void:
+	if action.is_empty():
+		return
+	if str(action.get("action", "")) == "letter":
+		var lid := str(action.get("id", ""))
+		for lt in Game.content.letters:
+			if str(lt.id) == lid and not Game.world.letters_read.has(lid):
+				go("collection")
+				await open_letter(lt)
+				go("collection")
+				return
+	var place := str(action.get("place", ""))
+	if place != "" and Game.world.place_open(place):
+		Game.world.current_place = place
+		Game.save_now()
+	go("page")
+
 func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
 	var p := DPanel.new("card", 34)
 	var b := p.body()
@@ -365,6 +427,11 @@ func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
 	if result.granted.is_empty():
 		rr.add_child(UI.label(Loc.t("results.no_new"), "body", "pencil"))
 	b.add_child(rr)
+	if Game.content.levels.get(level_id, {}).get("generated", false):
+		if int(result.get("score", 0)) > 0:
+			b.add_child(UI.label(Loc.t("lb.run", {"n": int(result.score)}), "small", "leaf_dark"))
+		if Platform.best_score() > 0:
+			b.add_child(UI.label(Loc.t("lb.best", {"n": Platform.best_score()}), "small", "pencil"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	var m := _modal(p)
@@ -448,6 +515,7 @@ func open_map() -> void:
 		if id != Game.world.current_place:
 			Game.world.current_place = id
 			Game.track("place_visited", {"place_id": id})
+			Game.meta_event("place_visited", {"place": id, "night": Lighting.current(str(Game.settings.get("time_of_day", "auto"))).name == "night"})
 			Game.save_now()
 			go("page")
 			show_toast("toast.arrived", {"name": Game.garden_title() if id == "quiet_garden" else Loc.t(Game.content.pages[id].name_key)}))
@@ -479,9 +547,11 @@ func deliver(pid: String) -> void:
 	elif pid == "garden_path_project":
 		say("tut.next_puzzle")
 	await _show_new_letter()
+	_ask_nudges_once()
 
 func open_resident(rid: String) -> void:
 	_dialog(rid, Story.talk_key(Game.content, Game.world, rid))
+	Game.meta_event("resident_talked", {"resident": rid})
 	Game.save_now()
 
 ## A letter or memory on paper. Marks it read.
@@ -626,9 +696,10 @@ func _rename(kind: String, id: String) -> void:
 	cancel.pressed.connect(func(): _close(m))
 	var commit := func():
 		if kind == "garden":
-			Game.world.set_garden_name(le.text)
-		else:
-			Game.world.set_resident_name(id, le.text)
+			if Game.world.set_garden_name(le.text) != "":
+				Game.meta_event("named", {"kind": "garden"})
+		elif Game.world.set_resident_name(id, le.text) != "":
+			Game.meta_event("named", {"kind": "resident"})
 		Game.save_now()
 		Sfx.play("place")
 		_close(m)

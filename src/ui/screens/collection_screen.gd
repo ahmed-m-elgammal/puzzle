@@ -19,6 +19,8 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 16)
 	sc.add_child(v)
 	v.add_child(UI.label(Loc.t("nav.collection"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
+	v.add_child(_achievements_panel())
+	v.add_child(_leaderboard_panel())
 	for cid in Game.content.chains:
 		var chain: Dictionary = Game.content.chains[cid]
 		var p := DPanel.new("card", 16)
@@ -138,6 +140,56 @@ func _ready() -> void:
 	if more > 0:
 		lb.add_child(UI.label(Loc.t("collection.letters_more", {"n": more}), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
 	v.add_child(lp)
+
+## Every achievement, unlocked or not, offline. This list is the source of truth even when Game Center is off.
+func _achievements_panel() -> DPanel:
+	var p := DPanel.new("card", 16)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b := p.body()
+	var head := HBoxContainer.new()
+	var t := UI.label(Loc.t("ach.title"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	head.add_child(UI.label(Loc.t("ach.count", {"done": Game.meta.unlocked_count(), "total": Game.meta.total()}), "small", "pencil", HORIZONTAL_ALIGNMENT_RIGHT))
+	b.add_child(head)
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("separation", 18)
+	for d in Game.meta.defs:
+		var id := str(d.get("id", ""))
+		var on := Game.meta.is_unlocked(id)
+		var col := VBoxContainer.new()
+		col.custom_minimum_size = Vector2(320, 0)
+		var nm := UI.label(Loc.t(str(d.get("name_key", ""))), "small", "leaf_dark" if on else "pencil", HORIZONTAL_ALIGNMENT_LEFT)
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(nm)
+		var txt := Loc.t("ach.hidden_hint") if bool(d.get("hidden", false)) and not on else Loc.t(str(d.get("desc_key", "")))
+		if not on and int(d.get("count", 1)) > 1:
+			txt += "  " + Loc.t("ach.progress", {"n": Game.meta.progress(id), "total": Game.meta.target(id)})
+		var ds := UI.label(txt, "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(ds)
+		flow.add_child(col)
+	b.add_child(flow)
+	return p
+
+## The endless-sorting best: always shown locally, and the native board only when the player signed in for it.
+func _leaderboard_panel() -> DPanel:
+	var p := DPanel.new("card", 16)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b := p.body()
+	b.add_child(UI.label(Loc.t("lb.title"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	b.add_child(UI.label(Loc.t("lb.best", {"n": Platform.best_score()}) if Platform.best_score() > 0 else Loc.t("lb.none"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.add_child(UI.label(Loc.t(Platform.status_key()), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	row.add_child(UI.spacer())
+	var btn := DButton.make(Loc.t("lb.open"), "primary", Vector2(340, 76))
+	btn.disabled = not Platform.available()
+	btn.pressed.connect(func(): Platform.open_panels())
+	row.add_child(btn)
+	b.add_child(row)
+	b.add_child(UI.label(Loc.t("lb.local"), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+	return p
 
 func _cap(l: Label) -> Label:
 	l.custom_minimum_size.x = 120

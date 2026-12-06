@@ -2,7 +2,7 @@ class_name SaveService
 extends RefCounted
 ## Versioned, atomic local save with backup recovery and explicit migrations.
 
-const CURRENT_VERSION := 2
+const CURRENT_VERSION := 3
 var path := "user://little_lines_save.json"
 var last_error := ""      # "", "corrupt_recovered", "corrupt_reset", "write_failed"
 
@@ -73,6 +73,8 @@ func migrate(p: Dictionary) -> Dictionary:
 				p = _v0_to_v1(p)
 			1:
 				p = _v1_to_v2(p)
+			2:
+				p = _v2_to_v3(p)
 		v += 1
 		p["schema_version"] = v
 	return p
@@ -90,3 +92,32 @@ func _v1_to_v2(p: Dictionary) -> Dictionary:
 	if not p.has("puzzle_in_progress"):
 		p["puzzle_in_progress"] = {}
 	return p
+
+func _v2_to_v3(p: Dictionary) -> Dictionary:
+	# v3 adds the in-game achievements state, the return-nudge state and the Game Center mirror state.
+	# Every key gets a default, so a v2 save keeps all of its progress and simply gains the new sections.
+	if not (p.get("meta") is Dictionary):
+		p["meta"] = {"counters": {}, "sets": {}, "unlocked": {}}
+	if not (p.get("notify") is Dictionary):
+		p["notify"] = default_notify()
+	if not (p.get("platform") is Dictionary):
+		p["platform"] = default_platform()
+	return p
+
+## A fresh return-nudge section. permission: unknown | granted | denied | off | unavailable.
+static func default_notify() -> Dictionary:
+	return {"permission": "unknown", "last_active": 0, "last_active_date": "", "nudge_count": 0, "last_nudge": 0,
+		"asked_at": 0, "pending": {}, "pending_action": {}}
+
+## A fresh Game Center mirror section. The in-game achievements stay the source of truth even when this is off.
+static func default_platform() -> Dictionary:
+	return {"gc_enabled": false, "gc_authenticated": false, "best_score": 0, "submitted_score": 0,
+		"pending_unlocks": [], "pending_score": 0, "scored_levels": []}
+
+## Fills missing keys in a loaded section from its defaults, so an older or hand-edited save cannot crash a screen.
+static func with_defaults(defaults: Dictionary, loaded: Variant) -> Dictionary:
+	var out := defaults.duplicate(true)
+	if loaded is Dictionary:
+		for k in loaded:
+			out[k] = loaded[k]
+	return out

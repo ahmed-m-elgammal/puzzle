@@ -100,6 +100,7 @@ func _ready() -> void:
 func _on_merged(res: Dictionary) -> void:
 	var nm := UI.item_name(res.item)
 	msg.text = Loc.t("wb.discovered", {"name": nm}) if res.new_discovery else Loc.t("wb.merged", {"name": nm})
+	Game.note_merge(str(res.item), bool(res.new_discovery))
 	refresh()
 
 func _store_selected() -> void:

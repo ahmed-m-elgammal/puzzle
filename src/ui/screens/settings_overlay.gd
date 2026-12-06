@@ -80,6 +80,32 @@ func _build() -> void:
 		_build())
 	tr.add_child(tb2)
 	b.add_child(tr)
+	# Game Center: off until the player says so, and the only thing that ever asks Apple who they are.
+	var gr := HBoxContainer.new()
+	var gl := UI.label(Loc.t("settings.game_center"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	gl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gr.add_child(gl)
+	var gb := DButton.make(Loc.t(Platform.status_key()) if Platform.is_enabled() else Loc.t("settings.off"),
+		"primary" if Platform.is_signed_in() else "secondary", Vector2(240, 68))
+	gb.disabled = not Platform.available()
+	gb.pressed.connect(func(): Platform.set_enabled(not Platform.is_enabled()); _build())
+	gr.add_child(gb)
+	b.add_child(gr)
+	# Come-back nudges: two at most, quiet hours, and nothing to do with the garden's own timers.
+	var nr := HBoxContainer.new()
+	var nl := UI.label(Loc.t("settings.nudges"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nr.add_child(nl)
+	var nb := DButton.make(Loc.t(Notify.status_key()), "primary" if Notify.permission() == "granted" else "secondary", Vector2(240, 68))
+	nb.disabled = not Notify.available()
+	nb.pressed.connect(func():
+		match Notify.permission():
+			"granted": Notify.disable()
+			"denied": Notify.open_system_settings()
+			_: Notify.enable()
+		_build())
+	nr.add_child(nb)
+	b.add_child(nr)
 	var lr := HBoxContainer.new()
 	var ll := UI.label(Loc.t("settings.language"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
