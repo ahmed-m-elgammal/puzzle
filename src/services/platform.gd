@@ -27,6 +27,7 @@ var status := "off"          # off | unavailable | not_asked | signed_out | sign
 var bridge: RefCounted = null
 var _reported: Dictionary = {}    # achievement ids reported this session
 var _asked := false               # this session already asked Apple who the player is
+var _save_queued := false
 var _in_flight_score := 0
 
 ## Never authenticates here: attach() runs during boot, and putting Apple's sign-in sheet over the game before the
@@ -153,6 +154,18 @@ func _queue_unlock(gc_id: String) -> void:
 		return
 	pending.append(gc_id)
 	state["pending_unlocks"] = pending
+	_queue_save()
+
+## One write per burst, not one per achievement: the boot backfill queues up to 23 ids in a single deferred frame and
+## the first sign-in reports up to 25, and each of those used to be its own full save.
+func _queue_save() -> void:
+	if _save_queued:
+		return
+	_save_queued = true
+	_save_deferred.call_deferred()
+
+func _save_deferred() -> void:
+	_save_queued = false
 	Game.save_now()
 
 func _on_achievement_sent(id: String, ok: bool, error: String) -> void:
@@ -166,7 +179,7 @@ func _on_achievement_sent(id: String, ok: bool, error: String) -> void:
 		if pending.has(id):
 			pending.erase(id)
 			state["pending_unlocks"] = pending
-		Game.save_now()
+		_queue_save()
 		return
 	_reported.erase(id)
 	_queue_unlock(id)
