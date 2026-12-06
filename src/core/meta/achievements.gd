@@ -165,6 +165,15 @@ static func _is_num(v: Variant) -> bool:
 		return true
 	return v is String and str(v).is_valid_int()
 
+## The puzzle "type" vocabulary that all_types counts. A hand-made sort and a generated endless run are both "sort";
+## a job keeps its own type. The live path and the save backfill both go through this, so they cannot count different
+## sets: without it an endless run reported the generator's own type (basic_sort, stack_sort) and pushed the
+## vocabulary past the target of 16, unlocking the achievement before the player had played sixteen real kinds.
+static func type_for(kind: String, level: Dictionary) -> String:
+	if kind.ends_with("sort"):
+		return "sort"
+	return str(level.get("type", ""))
+
 ## Unlocks the save has already earned. The live path only ever sees events, so progress that happened before an
 ## achievement existed (an upgrade from a build without them, or a store-less build catching up) would otherwise
 ## never unlock: those events cannot happen again. Pure: it reads the facts below, touches nothing but this object,

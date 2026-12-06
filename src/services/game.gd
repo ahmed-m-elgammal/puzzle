@@ -210,8 +210,10 @@ func reconcile_props() -> Dictionary:
 		# must not backfill it. This reads the best stamps recorded on a sort level, which is a 3-stamp run there.
 		if content.levels.has(id) and int((progression.levels[id] as Dictionary).get("stamps", 0)) >= 3:
 			stamps3 = true
-		# progression.levels holds job levels as well as sorts, and a job carries its own type.
-		var t := str((content.levels.get(id, content.jobs.get(id, {})) as Dictionary).get("type", ""))
+		# progression.levels holds job levels as well as sorts, and a job carries its own type. A hand-made sort level
+		# counts as "sort", exactly as the live path records it.
+		var t := Achievements.type_for("sort" if content.levels.has(id) else "job",
+			content.levels.get(id, content.jobs.get(id, {})))
 		if t != "":
 			types[t] = true
 	var chains_top := 0
@@ -261,7 +263,7 @@ func is_clean_run(stats: Dictionary) -> bool:
 ## Facts every puzzle completion carries, whichever board it came from.
 func _puzzle_props(level_id: String, moves: int, stats: Dictionary, kind: String, first_time: bool, stamps: int, new_stamps: int) -> Dictionary:
 	var lvl: Dictionary = content.jobs.get(level_id, content.levels.get(level_id, {}))
-	return {"level_id": level_id, "kind": kind, "type": "sort" if kind.begins_with("sort") else str(lvl.get("type", "")),
+	return {"level_id": level_id, "kind": kind, "type": Achievements.type_for(kind, lvl),
 		"first_time": first_time, "generated": bool(lvl.get("generated", false)), "stamps": stamps, "new_stamps": new_stamps,
 		"moves": moves, "clean": is_clean_run(stats), "keepsakes": world.keepsakes.size(),
 		"decorations": world.owned_decorations.size(), "outfits": world.owned_outfits.size()}

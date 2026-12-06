@@ -17,6 +17,7 @@ func run() -> void:
 	_migration()
 	_reconcile(c)
 	_bad_save(c)
+	_types(c)
 
 func _counters(c: Content) -> void:
 	var a := Achievements.new().setup(c.achievements)
@@ -204,3 +205,18 @@ func _bad_save(c: Content) -> void:
 	t.check(b.unlocked_count() == 0 and b.progress("first_puzzle") == 0, "sections of the wrong type are ignored")
 	b.observe("puzzle_completed", {"kind": "sort", "type": "sort"})
 	t.check(b.is_unlocked("first_puzzle"), "an empty load does not break later unlocks")
+
+## The type vocabulary all_types counts must be exactly the target, or the achievement unlocks before it is earned.
+func _types(c: Content) -> void:
+	var job_types := {}
+	for id in c.jobs:
+		job_types[Achievements.type_for("job", c.jobs[id])] = true
+	t.check(job_types.size() == 15, "the content has 15 job types")
+	var v := job_types.duplicate()
+	v[Achievements.type_for("sort", {})] = true
+	t.check(v.size() == 16, "job types plus a hand-made sort is exactly the target of 16")
+	v[Achievements.type_for("generated_sort", {"type": "basic_sort"})] = true
+	v[Achievements.type_for("generated_sort", {"type": "stack_sort"})] = true
+	t.check(v.size() == 16, "an endless run adds no type, so all_types cannot unlock early")
+	t.check(Achievements.type_for("generated_job", {"type": "nonogram"}) == "nonogram", "a generated job keeps its own type")
+	t.check(Achievements.type_for("sort", {"type": "basic_sort"}) == "sort", "a hand-made sort is always sort")
