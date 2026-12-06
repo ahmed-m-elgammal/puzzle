@@ -71,7 +71,7 @@ AR = {
 "toast.arrived":"أهلًا بك في {name}","toast.place_open":"فُتح مكان جديد: {name}","toast.place_done":"تم ترميم {name} بالكامل",
 "item.feather_duster.name":"مِنفضة ريش","item.paste_pot.name":"وعاء لاصق","item.letter_opener.name":"فتّاحة رسائل",
 "deco.book_stack":"كومة كتب","deco.paper_lantern":"فانوس ورقي","keepsake.bookshop_keepsake":"فاصل كتاب من زقاق الفوانيس، مضغوط مع زهرة",
-"resident.quill.name":"ريشة","resident.marmalade.name":"مارملاد",
+"resident.quill.name":"ريشة","resident.marmalade.name":"مارماليد",
 "project.shelves.title":"نظّف الرفوف","project.shelves.desc":"ألواح لتعديل الرفوف ومِنفضة ريش لقرنٍ من الغبار.",
 "project.window.title":"أصلح النافذة","project.window.desc":"ملاحظات مطوية لسدّ الشقوق ووعاء لاصق لتثبيتها.",
 "project.counter.title":"أصلح المنضدة","project.counter.desc":"فتّاحة رسائل للطرود وخريطة مرسومة لأول زبائن المكتبة.",
