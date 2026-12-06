@@ -94,7 +94,7 @@ func _find_score_fn() -> Dictionary:
 	var files := U.find_files([
 		"res://src/core/meta/leaderboard.gd", "res://src/core/meta/score.gd", "res://src/core/meta/scores.gd",
 		"res://src/core/meta/leaderboard_score.gd", "res://src/core/meta/achievements.gd",
-	], ["min_moves", "difficulty"])
+	], ["min_moves", "difficulty"], "res://src/core")
 	var variants := [
 		["level", "moves", "stats"],
 		["level", "moves", "hints", "undos", "restarts"],
@@ -110,7 +110,8 @@ func _find_score_fn() -> Dictionary:
 		if o == null:
 			continue
 		for m in U.methods(s):
-			if not str(m.name).to_lower().contains("score"):
+			var mn := str(m.name).to_lower()
+			if not (mn.contains("score") or (mn == "compute" and path.to_lower().contains("score"))):
 				continue
 			for v in variants:
 				if int(m.args) != v.size():

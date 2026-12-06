@@ -6,24 +6,24 @@ extends RefCounted
 ## instead of a parse error that silently stops the whole runner.
 
 ## First existing path wins; otherwise scan res://src for a .gd containing every needle.
-static func find_file(paths: Array, needles: Array = []) -> String:
+static func find_file(paths: Array, needles: Array = [], root: String = "res://src") -> String:
 	for p in paths:
 		if ResourceLoader.exists(p):
 			return p
 	if needles.is_empty():
 		return ""
 	var hits: Array = []
-	_walk("res://src", hits, needles)
+	_walk(root, hits, needles)
 	return "" if hits.is_empty() else hits[0]
 
-static func find_files(paths: Array, needles: Array = []) -> Array:
+static func find_files(paths: Array, needles: Array = [], root: String = "res://src") -> Array:
 	var out: Array = []
 	for p in paths:
 		if ResourceLoader.exists(p) and not out.has(p):
 			out.append(p)
 	if not needles.is_empty():
 		var hits: Array = []
-		_walk("res://src", hits, needles)
+		_walk(root, hits, needles)
 		for h in hits:
 			if not out.has(h):
 				out.append(h)
