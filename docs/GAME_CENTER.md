@@ -115,22 +115,35 @@ Not provable here, and still open:
 
 ## Steps that need a Mac, a device and App Store Connect
 
-1. **Install Godot Apple Plugins** (Game Center module) under `res://addons/`. It is a GDExtension with prebuilt
-   binaries; the GitHub releases API returns nothing, so take it from the Godot Asset Library or the asset store.
+1. **Install Godot Apple Plugins** (Game Center module) under `res://addons/`. It is a GDExtension with
+   prebuilt binaries; take it from Godot's AssetLib tab in the editor (asset 4552, version 1.11, listed for
+   Godot 4.3). The GitHub release asset that the Asset Library points at currently returns 404 and the
+   repository publishes no releases or tags, so AssetLib is the only route that gives you binaries; do not
+   vendor the source tree on its own, a `.gdextension` without its `ios` libraries fails the export.
    `Platform._plugin_present()` looks for `GKAchievement`/`GameCenterManager` in ClassDB or for
-   `res://addons/GodotApplePlugins/godot_apple_plugins.gdextension`. Then the exporter writes the plugin enable flag
-   into the iOS preset (`plugins/<AddonName>=true`) itself; do not hand-write it before the addon exists.
+   `res://addons/GodotApplePlugins/godot_apple_plugins.gdextension`.
+   **Correction to what this file used to say:** a GDExtension addon needs no `plugins/<AddonName>` entry in
+   the iOS preset. That option is only generated for `.gdip` iOS plugins (see `get_plugins()` in Godot's
+   `platform/ios/export/export_plugin.cpp`); the exporter picks up the `.gdextension` for the `ios` feature
+   on its own. Nothing to hand-write in `export_presets.cfg`.
+
 2. **Install a notification plugin** that has a Godot 4.3 build: `godot-notification-scheduler` (v5 line; v6 targets
    4.7). `Notify._plugin_present()` only checks that `res://addons` exists, then `notify_bridge.gd` finds the
    scheduler script by its `has_post_notifications_permission` method and the `NotificationData`/`CustomData`
    classes next to it. If the plugin layout differs, the one place to adjust is `_find()` in `notify_bridge.gd`.
    The fallback if no 4.3 build exists is a small `.gdip` wrapper over `UNUserNotificationCenter` behind the same
    four calls (`has_permission`, `request`, `schedule`, `cancel_all`).
-3. **Entitlement.** Godot 4.3's iOS exporter has no Game Center capability toggle and its entitlements template only
-   substitutes the push placeholder, so either export an Xcode project in CI (`application/export_project_only=true`,
-   patch `godot_ios.entitlements` with `<key>com.apple.developer.game-center</key><true/>`, then `xcodebuild archive`
-   plus `-exportArchive`), or add the capability once in Xcode on a Mac and archive from there. Verify with
-   `codesign -d --entitlements :- Payload/LittleLines.app`.
+3. **Entitlement.** Godot 4.3's iOS exporter has no Game Center capability toggle (its only capabilities are
+   access_wifi, push_notifications, performance_gaming_tier and performance_a12) and its entitlements template
+   only substitutes the push placeholder, so `com.apple.developer.game-center` has to be added to the exported
+   project by hand. Either:
+   - export the Xcode project (`application/export_project_only=true`, or the editor's "Export PCK/ZIP" off and
+     project-only on), then run `python3 tools/ios_game_center_entitlement.py build/ios`, which adds the key to
+     `godot_ios/godot_ios.entitlements` and is safe to run twice, then `xcodebuild archive` plus `-exportArchive`; or
+   - export as usual from the editor, open `godot_ios.xcodeproj` in Xcode, add the Game Center capability under
+     Signing & Capabilities, and archive from Xcode.
+   Either way, verify with `codesign -d --entitlements :- Payload/LittleLines.app` on the exported IPA.
+
 4. **App ID and profile.** Enable Game Center on the App ID, then regenerate the provisioning profile stored as
    `IOS_PROVISIONING_PROFILE_BASE64`, or signing fails with a mismatch.
 5. **App Store Connect.** Enable Game Center on the app record, then create all 30 achievements and the one
