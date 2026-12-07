@@ -77,6 +77,9 @@ func _draw() -> void:
 	if dragging and press_cell >= 0:
 		_draw_item(press_cell, mr.board[press_cell], drag_pos + Vector2(0, -16), 1.15)
 
+## Pips drawn under one item, straight from its tier. Thirty of the items in data/items.json are sortable rather
+## than mergeable, and every one of them can still be brought from the satchel, so reading merge_tier straight off
+## the item used to raise a script error here on every frame it sat on the board.
 func _draw_item(i: int, id: String, c: Vector2, extra: float = 1.0) -> void:
 	var it: Dictionary = Game.content.item(id)
 	var s := (cell - 26.0) * extra
@@ -87,7 +90,7 @@ func _draw_item(i: int, id: String, c: Vector2, extra: float = 1.0) -> void:
 	ItemArt.draw(self, it.shape, it.color, c, s, float(abs(id.hash()) % 97))
 	# tier pips: shape cue for tier, not colour only
 	var pip := maxf(3.0, s * 0.047)
-	for k in int(it.merge_tier):
+	for k in Game.content.tier(it):
 		Doodle.circle(self, c + Vector2(-s * 0.42 + k * s * 0.13, s * 0.5), pip, "sun", float(k), 2.5)
 
 func _gui_input(e: InputEvent) -> void:

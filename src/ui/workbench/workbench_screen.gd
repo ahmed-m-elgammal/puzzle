@@ -93,7 +93,9 @@ func _ready() -> void:
 	board.message.connect(func(k): msg.text = Loc.t(k))
 	board.selection_changed.connect(func(_c): _refresh_buttons())
 	Game.inventory_changed.connect(refresh)
-	refresh()
+	_rebuild_satchel()
+	_refresh_orders()
+	_refresh_buttons()
 	if not Game.flag("tut_wb") and Game.inventory.count("seed_packet") >= 2:
 		msg.text = Loc.t("tut.workbench")
 
@@ -114,7 +116,23 @@ func _refresh_buttons() -> void:
 	var pid := current_project()
 	deliver_btn.disabled = pid == "" or not Game.world.can_deliver(pid, Game.owned)
 
+## Rebuilds everything on the right. The satchel rows themselves wait for the frame to end: a press runs
+## _bring() -> refresh() from inside the button's own pressed signal, so rebuilding here would remove and free the
+## row the player is still touching. Deferring also folds the two refreshes one press causes (one from
+## inventory_changed inside inventory.take, one at the end of _bring) into a single rebuild.
+var _satchel_dirty := false
+
 func refresh() -> void:
+	if not _satchel_dirty:
+		_satchel_dirty = true
+		_rebuild_satchel.call_deferred()
+	_refresh_orders()
+	_refresh_buttons()
+
+func _rebuild_satchel() -> void:
+	_satchel_dirty = false
+	if not is_inside_tree():
+		return
 	UI.clear(satchel_box)
 	var ids: Array = Game.inventory.items.keys()
 	ids.sort()
@@ -136,10 +154,14 @@ func refresh() -> void:
 		b.pressed.connect(func(): _bring(id))
 		row.add_child(b)
 		satchel_box.add_child(row)
-	_refresh_orders()
-	_refresh_buttons()
+
+## One press, one item. A second press that lands before the satchel has rebuilt must not consume a second one.
+var _bringing := false
 
 func _bring(id: String) -> void:
+	if _bringing:
+		return
+	_bringing = true
 	var res := Game.merge.bring_from_satchel(id)
 	if res.ok:
 		Sfx.play("place")
@@ -150,6 +172,7 @@ func _bring(id: String) -> void:
 		msg.text = Loc.t("merge." + res.reason)
 		Sfx.play("invalid")
 	refresh()
+	_bringing = false
 
 func source_text(item_id: String) -> String:
 	var it := Game.content.item(item_id)

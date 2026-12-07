@@ -34,6 +34,7 @@ func _init() -> void:
 		preload("res://tests/test_modals.gd"),
 		preload("res://tests/test_word.gd"),
 		preload("res://tests/test_merge.gd"),
+		preload("res://tests/test_workbench.gd"),
 		preload("res://tests/test_packs.gd"),
 		preload("res://tests/test_purchases.gd"),
 		preload("res://tests/test_generators.gd"),

@@ -120,6 +120,11 @@ static func _ints(lv: Dictionary) -> void:
 func item(id: String) -> Dictionary:
 	return items.get(id, {})
 
+## The tier of one item: its merge tier, or 1 for an item with no merge chain. Sortable items have no merge_tier
+## and can still reach the workbench board, so nothing may read merge_tier without this default.
+func tier(it: Dictionary) -> int:
+	return maxi(1, int(it.get("merge_tier", 1)))
+
 func next_tier_item(item_id: String) -> String:
 	var it := item(item_id)
 	if it.get("kind", "") != "merge":

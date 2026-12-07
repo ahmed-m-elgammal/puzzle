@@ -161,6 +161,52 @@ func _initialize() -> void:
 	check_fits("13_garden_restored")
 	check_cards("13_garden_restored")
 
+	# ---------- To board: a burst of presses on one row must leave the workbench usable ----------
+	await clear_overlay()
+	Game.merge.board.fill("")
+	Game.inventory.items.clear()
+	Game.inventory.add("paper_scraps", 1)
+	Game.inventory.add("rake", 1)
+	Game.inventory.add("seed_packet", 6)
+	main.go("workbench", {})
+	await shot("14_workbench_satchel", 4)
+	var wb = main.current
+	var owned_before: int = _owned_total(Game)
+	var row = _find_button(wb.satchel_box, "wb.bring")
+	check(row != null, "workbench: the satchel offers a To board row")
+	if row != null:
+		# the row a tap lands on is freed only after the frame ends, never from inside its own press
+		var survived := [false]
+		row.pressed.connect(func(): survived[0] = is_instance_valid(row) and row.is_inside_tree(), CONNECT_ONE_SHOT)
+		row.pressed.emit()
+		check(survived[0], "workbench: the tapped satchel row survives its own press")
+		await process_frame
+		await process_frame
+		# a burst on the same spot, faster than the board redraws
+		for k in 4:
+			var next_row = _find_button(wb.satchel_box, "wb.bring")
+			if next_row == null:
+				break
+			_click(next_row)
+			await process_frame
+		check(_owned_total(Game) == owned_before, "workbench: a burst of To board presses loses nothing (%d owned, was %d)" % [_owned_total(Game), owned_before])
+		var on_board: int = Game.merge.board.filter(func(x): return x != "").size()
+		check(on_board > 0, "workbench: the burst put %d item(s) on the board" % on_board)
+		# and the screen still works: one more press moves one more item
+		var again = _find_button(wb.satchel_box, "wb.bring")
+		check(again != null, "workbench: To board is still offered after the burst")
+		if again != null:
+			var before: int = Game.merge.board.filter(func(x): return x != "").size()
+			_click(again)
+			await process_frame
+			check(Game.merge.board.filter(func(x): return x != "").size() == before + 1, "workbench: the workbench still responds after the burst")
+	if Game.content.has_method("tier"):
+		check(Game.content.tier(Game.content.item("rake")) == 1, "workbench: a rake on the board draws one pip, not an error every frame")
+	else:
+		check(false, "workbench: content exposes the tier rule the board draws pips from")
+	await shot("15_workbench_after_burst", 6)
+	check_fits("15_workbench_after_burst")
+
 	print("UI CHECK: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -242,6 +288,16 @@ func _all(n: Node) -> Array:
 		out.append(ch)
 		out.append_array(_all(ch))
 	return out
+
+## Every item the player owns, on the board or in the satchel. A To board press must only move one from one to the other.
+func _owned_total(g) -> int:
+	var n := 0
+	for b in g.merge.board:
+		if b != "":
+			n += 1
+	for id in g.inventory.items.keys():
+		n += g.inventory.count(id)
+	return n
 
 func _find_button(n: Node, text_key: String) -> Node:
 	var want: String = root.get_node("Loc").t(text_key)
