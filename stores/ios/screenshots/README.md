@@ -1,68 +1,81 @@
 # Screenshots
 
-App Store screenshots for the listing, captured from the live web build
-(`https://ahmed-m-elgammal.github.io/puzzle/`, gh-pages `26dba27`) at exact device pixel sizes.
-No frame is upscaled, re-encoded or resized after capture.
+App Store screenshots for the listing, captured from the running game build. No image model, no
+invented interface, no added headline: every frame is the game's own art or the game's own play
+screen.
 
-Apple's current requirements (checked against App Store Connect Help, "Screenshot specifications"):
-.jpeg/.jpg/.png, no alpha channel, up to 10 screenshots per device size. Both sizes below are
-Apple-accepted landscape sizes: iPhone with Dynamic Island (medium display), and iPad 13-inch.
+Apple's requirements, checked against App Store Connect Help, "Screenshot specifications"
+(December 2026): `.jpeg` / `.jpg` / `.png`, no alpha channel, at least one and up to 10 screenshots
+per device size. Required sizes: iPhone with Dynamic Island (medium display) and iPad 13-inch. The
+iOS export preset ships as a universal build (`application/targeted_device_family=2`), so both sets
+are required and both are in this directory.
 
-Each frame is a banner layout: a paper band across the top with the headline, and the real game
-frame underneath, uncropped. Headlines are set in Patrick Hand, the game's own UI font, in the
-game's ink and paper colours, with one accent word in leaf green where the headline has one.
-No image model was used, no interface element was invented, and the app name appears in no frame.
+Both sets are the same eight frames in the same order, so the listing reads as one product on
+either device.
+
+| Order | Frame | iPhone file | iPad file |
+|---|---|---|---|
+| 1 | Split garden | `iphone-6.3-inch/01-split.png` | `ipad-13-inch/01-split.png` |
+| 2 | Bookshop | `iphone-6.3-inch/02-bookshop.png` | `ipad-13-inch/02-bookshop.png` |
+| 3 | Play screen | `iphone-6.3-inch/03-play.png` | `ipad-13-inch/03-play.png` |
+| 4 | Payoff | `iphone-6.3-inch/04-payoff.png` | `ipad-13-inch/04-payoff.png` |
+| 5 | Visitor | `iphone-6.3-inch/05-visitor.png` | `ipad-13-inch/05-visitor.png` |
+| 6 | Beds | `iphone-6.3-inch/06-beds.png` | `ipad-13-inch/06-beds.png` |
+| 7 | Night | `iphone-6.3-inch/07-night.png` | `ipad-13-inch/07-night.png` |
+| 8 | Workbench | `iphone-6.3-inch/08-workbench.png` | `ipad-13-inch/08-workbench.png` |
+
+The order is deliberate: the first three are the hook, the cozy frame and the game itself, because
+those are the three a person deciding whether to download needs to see.
 
 ## iPhone 6.3-inch — `iphone-6.3-inch/`
 
-2622 x 1206 px, landscape, RGB PNG. Band 300 px, headline 210 px on every frame.
+2622 x 1206 px, landscape, RGB PNG, eight frames. Apple's iPhone with Dynamic Island (medium
+display) size.
 
-| Order | File | Headline |
+| Order | File | Frame |
 |---|---|---|
-| 1 | `01-garden.png` | Bring a garden back to life |
-| 2 | `02-sort.png` | Every little thing has a place |
-| 3 | `03-merge.png` | Two become something new |
-| 4 | `04-restore.png` | Watch your garden bloom |
-| 5 | `05-keep.png` | Keep the little treasures |
-| 6 | `06-variety.png` | Sixteen kinds of puzzle |
-
-Frames: 01 Quiet Garden with three jobs restored; 02 the sorting board mid-play; 03 the workbench
-with the merge board, satchel and current order; 04 the bench job just delivered, sparkle ring
-still up; 05 the collection screen; 06 Picture by numbers half solved.
-
-**Save provenance.** Frames 01, 03, 04 and 05 come from a prepared save in the game's own save
-format, so they show real progress rather than an empty garden. 02 is real play. 06 is real play
-on the prepared progress: the game dealt the puzzle and every cell was tapped in the live build.
+| 1 | `01-split.png` | The garden half faded and half restored, joined down a soft vertical seam |
+| 2 | `02-bookshop.png` | The bookshop interior: shelves, the window and the cat on the counter |
+| 3 | `03-play.png` | The sorting puzzle mid-play: Puzzle 10 at move 6, a pebble heart picked up and its drawer lit |
+| 4 | `04-payoff.png` | The restored garden: greenhouse, flower bed, pots, the visitor |
+| 5 | `05-visitor.png` | The visitor whole among the pots, greenhouse flowers behind him |
+| 6 | `06-beds.png` | The tree, fence, bench and flower bed in bloom |
+| 7 | `07-night.png` | The same garden at night, fireflies over the grass |
+| 8 | `08-workbench.png` | The merge bench: the board with a merge just made, the satchel and the current order |
 
 ## iPad 13-inch — `ipad-13-inch/`
 
-2752 x 2064 px, landscape, RGB PNG. Band 300 px, headline 220 px on every frame.
+2752 x 2064 px, landscape, RGB PNG, eight frames, the same eight in the same order.
 
-Four frames: the two iPhone frames that do not hold up at 4:3 (`02-sort`, `04-restore`) are left
-out here. File names keep the iPhone frame numbers so the two sets line up frame for frame.
+Frames 1, 2, 4, 5, 6 and 7 are art cropped 4:3 inside the art, so they show the game's own
+illustration edge to edge and none of the margin band the app draws on a 4:3 screen. Frames 3 and 8
+are the interface captured full screen and uncropped, because on iPad those screens are laid out
+differently from iPhone (the workbench board runs four columns instead of five) and a crop would
+misrepresent the layout.
 
-| Order | File | Headline |
-|---|---|---|
-| 1 | `01-garden.png` | Bring a garden back to life |
-| 2 | `03-merge.png` | Two become something new |
-| 3 | `05-keep.png` | Keep the little treasures |
-| 4 | `06-variety.png` | Sixteen kinds of puzzle |
+## Capture provenance
 
-Frames: 01 Quiet Garden with three jobs restored; 03 the workbench with the merge board, satchel
-and current order; 05 the collection screen; 06 Picture by numbers at 8 of 12 filled.
+No frame carries an added headline or caption. Frames 3 and 8 are the only frames with the
+interface in them, and both are unmodified screens: Back, the level title, the move counter,
+Restart, the drawers, the tray, Hint and Undo on the play screen; Atlas, the board, the satchel and
+the current order on the workbench. They are in the set so the listing shows the app in use, which
+Apple's guideline 2.3.3 asks for.
 
-**Save provenance.** Frames 01, 03 and 05 come from a prepared save in the game's own save format,
-so they show real progress rather than an empty garden. 06 is real play on the prepared progress:
-the game dealt the puzzle and every cell was tapped in the live build.
+Every art frame is a crop of a full-resolution capture (7094 x 2718 px). Nothing is drawn in or
+in-painted, no character is cut by a frame edge, and the app name appears in no frame. The largest
+enlargement anywhere in the set is 1.14x; the iPad art frames are downscales of the same captures.
 
-## How these were captured
+**Save provenance.** The art frames show the garden and the bookshop in their restored state, set by
+the capture script's world state rather than by playing through it. The play frame is real play
+state: the game's own solver played six moves of the real level and the frame shows that position.
+The workbench frame shows a real merge performed through the game's own board code.
 
-Headless Chrome against the live build, viewport set to the CSS size at a device scale factor
-that makes the Godot canvas render natively at the target pixels: 874 x 302 CSS at DSF 3 for the
-iPhone frames (2622 x 906 of game under the band), and 2752 x 1764 CSS at DSF 1 for iPad
-(2752 x 1764 of game under the band, the canvas rendered at native pixels; at DSF 2 on that
-viewport the game's click targets stopped registering). Clicks and drags drive the real game; frames are
-screenshots of the canvas.
+## Known and accepted imperfections
 
-The iOS export preset is iPhone-only today (`targeted_device_family=0`), so the iPad set is only
-needed if iPad support is switched on.
+Two things in these frames are the app's real behaviour, not capture artifacts, and both were
+raised with the owner rather than hidden:
+
+- The workbench current-order card cannot fit two requirement rows in the 810 px design height, so
+  it always clips its last row behind a fade and a scrollbar. Visible in frame 8 on both sizes.
+- The play screen leaves an empty band below the board. It is the real layout; no captured state
+  filled it.
