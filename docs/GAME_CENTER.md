@@ -120,8 +120,12 @@ Not provable here, and still open:
    Godot 4.3). The GitHub release asset that the Asset Library points at currently returns 404 and the
    repository publishes no releases or tags, so AssetLib is the only route that gives you binaries; do not
    vendor the source tree on its own, a `.gdextension` without its `ios` libraries fails the export.
-   `Platform._plugin_present()` looks for `GKAchievement`/`GameCenterManager` in ClassDB or for
-   `res://addons/GodotApplePlugins/godot_apple_plugins.gdextension`.
+   `Platform._plugin_present()` looks for `GKAchievement`/`GameCenterManager` in ClassDB or for a
+   `godot_apple_plugins*.gdextension` under `res://addons/`.
+   **The iOS CI workflow does this for you** (`.github/workflows/ios-testflight.yml`, step "Install Godot Apple
+   Plugins"): it downloads the pinned release from the Xibbon build of the project and copies
+   `GodotApplePluginsRuntime` and `GodotApplePluginsGameCenter` into `addons/` at build time. Nothing is vendored
+   in the repo, and nothing has to be installed by hand for a CI build. For a local editor build, use AssetLib.
    **Correction to what this file used to say:** a GDExtension addon needs no `plugins/<AddonName>` entry in
    the iOS preset. That option is only generated for `.gdip` iOS plugins (see `get_plugins()` in Godot's
    `platform/ios/export/export_plugin.cpp`); the exporter picks up the `.gdextension` for the `ios` feature

@@ -116,8 +116,46 @@ jobs:
           rm -f "$f.bak"
           sed -n '/^\[preset.2.options\]/,$p' "$f"
 
+      - name: Install Godot Apple Plugins (Game Center module)
+        # The prebuilt binaries come from the Xibbon build of Godot Apple Plugins, which is what Godot's
+        # Asset Library lists (asset 4552, 1.11). The Asset Library download link points at a GitHub release
+        # asset on the upstream mirror that now returns 404, so the release on the Xibbon fork is the only
+        # source of binaries. Pinned by commit so a build cannot change under us. The Game Center module
+        # depends on the runtime addon, so both are copied. Nothing is vendored in the repo: 290 MB of
+        # frameworks do not belong in git history.
+        env:
+          GAP_TAG: build-7c2dd33a2cb6869a030f0e975ce5a4bb98a8ab9d
+        run: |
+          set -eu
+          sha="${GAP_TAG#build-}"
+          url="https://github.com/xibbon/GodotApplePlugins/releases/download/${GAP_TAG}/GodotApplePlugins-addons-${sha}.zip"
+          curl -fsSL -o "$RUNNER_TEMP/gap.zip" "$url"
+          rm -rf "$RUNNER_TEMP/gap" && mkdir -p "$RUNNER_TEMP/gap"
+          unzip -q "$RUNNER_TEMP/gap.zip" -d "$RUNNER_TEMP/gap"
+          mkdir -p addons
+          cp -R "$RUNNER_TEMP/gap/dist/addons/GodotApplePluginsRuntime" addons/
+          cp -R "$RUNNER_TEMP/gap/dist/addons/GodotApplePluginsGameCenter" addons/
+          test -f addons/GodotApplePluginsGameCenter/godot_apple_plugins_game_center.gdextension
+          echo "Game Center addon installed: $(du -sh addons | cut -f1)"
+
       - name: Import project
         run: godot --headless --path . --import || true
+      - name: Add the Game Center entitlement to the iOS export template
+        # Godot 4.3 has no Game Center capability switch and its entitlements template substitutes nothing
+        # but the push placeholder, so the key is added to the Xcode project template (ios.zip) before the
+        # export. Godot unpacks that template on every export, so the generated project and the signed app
+        # carry the entitlement, and signing still happens inside Godot exactly as before.
+        run: |
+          set -eu
+          tpl=$(find "$HOME/Library/Application Support/Godot/export_templates" -name ios.zip 2>/dev/null | head -n1)
+          [ -n "$tpl" ] || { echo "ios.zip export template not found"; exit 1; }
+          work="$RUNNER_TEMP/ios_template"
+          rm -rf "$work" && mkdir -p "$work"
+          unzip -q "$tpl" -d "$work"
+          python3 tools/ios_game_center_entitlement.py "$work"
+          ( cd "$work" && zip -qr "$tpl" . )
+          cat "$work/godot_ios/godot_ios.entitlements"
+
 
       - name: Export signed IPA
         run: |
@@ -125,6 +163,21 @@ jobs:
           mkdir -p build/ios
           godot --headless --path . --export-release "iOS" build/ios/LittleLines.ipa
           ls -la build/ios
+
+      - name: Verify the entitlement is inside the built app
+        run: |
+          set -eu
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa"
+          unzip -q build/ios/LittleLines.ipa -d "$RUNNER_TEMP/ipa"
+          app=$(ls -d "$RUNNER_TEMP"/ipa/Payload/*.app | head -n1)
+          echo "app: $app"
+          codesign -d --entitlements :- "$app" > "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true
+          cat "$RUNNER_TEMP/entitlements.plist"
+          grep -q 'com.apple.developer.game-center' "$RUNNER_TEMP/entitlements.plist" || {
+            echo "com.apple.developer.game-center is missing from the built app"; exit 1; }
+          unzip -l build/ios/LittleLines.ipa | grep -i 'GodotApplePluginsGameCenter' || {
+            echo "the Game Center addon is not inside the app bundle"; exit 1; }
+          echo "entitlement and addon present in the app"
 
       - uses: actions/upload-artifact@v4
         with:
