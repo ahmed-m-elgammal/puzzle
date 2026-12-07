@@ -1,0 +1,71 @@
+name: Game Center setup
+
+# Creates the 30 achievements and the one leaderboard in App Store Connect from data/achievements.json.
+# Manual only. Dry run by default: it prints what it would create and touches nothing. Tick apply to write.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Create the missing achievements and leaderboard. Leave unticked for a dry run."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_ID: ${{ vars.PACKAGE_ID }}
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check inputs and configuration
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          P8: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          set -eu
+          [ -n "$PACKAGE_ID" ] || { echo "Repository variable PACKAGE_ID is not set"; exit 1; }
+          [ -n "$KEY_ID" ] || { echo "Secret APPSTORE_API_KEY_ID is not set"; exit 1; }
+          [ -n "$ISSUER" ] || { echo "Secret APPSTORE_API_ISSUER_ID is not set"; exit 1; }
+          [ -n "$P8" ] || { echo "Secret APPSTORE_API_PRIVATE_KEY is not set"; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install signing libraries
+        run: pip install --quiet pyjwt cryptography
+
+      - name: Write the App Store Connect API key
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          P8: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          set -eu
+          printf '%s' "$P8" > "$RUNNER_TEMP/AuthKey_${KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey_${KEY_ID}.p8"
+          echo "APPSTORE_API_KEY_FILE=$RUNNER_TEMP/AuthKey_${KEY_ID}.p8" >> "$GITHUB_ENV"
+
+      - name: Create the Game Center entries
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -eu
+          if [ "$APPLY" = "true" ]; then
+            python3 tools/asc_game_center_setup.py --apply
+          else
+            python3 tools/asc_game_center_setup.py --dry-run
+          fi
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
