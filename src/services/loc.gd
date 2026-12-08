@@ -45,6 +45,8 @@ func is_rtl() -> bool:
 func set_locale(l: String) -> void:
 	if not tables.has(l):
 		return
+	if l == locale:
+		return      # unchanged: a volume slider tick must not rebuild the theme or re-plan the pending nudges
 	locale = l
 	_build_theme()
 	locale_changed.emit()

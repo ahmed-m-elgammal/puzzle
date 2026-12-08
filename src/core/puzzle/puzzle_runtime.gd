@@ -52,7 +52,12 @@ func snapshot() -> Dictionary:
 		pl[k] = placed[k].duplicate()
 	return {"piles": pc, "tray": tray.duplicate(), "placed": pl, "moves": moves, "completed": completed}
 
-func load_snapshot(s: Dictionary) -> void:
+## Restores a snapshot, but only one that still fits this level. A save written before a content change can name a
+## container or a pile the level no longer has, and the runtime indexes those directly. Returns false, leaving the
+## board fresh, when the snapshot does not fit.
+func load_snapshot(s: Dictionary) -> bool:
+	if not _snapshot_fits(s):
+		return false
 	piles = []
 	for p in s.piles:
 		piles.append(Array(p))
@@ -62,6 +67,46 @@ func load_snapshot(s: Dictionary) -> void:
 		placed[k] = Array(s.placed[k])
 	moves = int(s.moves)
 	completed = bool(s.completed)
+	return true
+
+## Every container, every pile, and every object exactly once, and nothing the level does not have.
+func _snapshot_fits(s: Variant) -> bool:
+	if not (s is Dictionary):
+		return false
+	var d: Dictionary = s
+	if not (d.get("piles") is Array) or not (d.get("tray") is Array) or not (d.get("placed") is Dictionary):
+		return false
+	if (d.piles as Array).size() != level.piles.size():
+		return false
+	if (d.placed as Dictionary).size() != container_order.size():
+		return false
+	var seen := {}
+	for p in d.piles:
+		if not (p is Array):
+			return false
+		for o in p:
+			if not _take_object(seen, o):
+				return false
+	for o in d.tray:
+		if not _take_object(seen, o):
+			return false
+	for k in d.placed:
+		if not containers.has(str(k)) or not (d.placed[k] is Array):
+			return false
+		var arr: Array = d.placed[k]
+		if arr.size() > int(containers[str(k)].capacity):
+			return false
+		for o in arr:
+			if not _take_object(seen, o):
+				return false
+	return seen.size() == objects.size()
+
+func _take_object(seen: Dictionary, o: Variant) -> bool:
+	var id := str(o)
+	if not objects.has(id) or seen.has(id):
+		return false
+	seen[id] = true
+	return true
 
 func is_exposed(obj_id: String) -> bool:
 	if tray.has(obj_id):

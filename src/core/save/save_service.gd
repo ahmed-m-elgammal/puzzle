@@ -49,6 +49,9 @@ func read() -> Dictionary:
 	if main == null:
 		return {}
 	if typeof(main) == TYPE_BOOL:
+		# Set the broken file aside before anything else: write() copies the current save over .bak, so leaving the
+		# corrupt file in place meant the next save destroyed the good backup that had just rescued the player.
+		_set_aside_corrupt()
 		var bak = _read(_bak())
 		if typeof(bak) == TYPE_DICTIONARY:
 			last_error = "corrupt_recovered"
@@ -57,11 +60,18 @@ func read() -> Dictionary:
 		return {}
 	return migrate(main)
 
+## Keeps a broken save for a look later instead of letting the next write copy it over the good .bak.
+func _set_aside_corrupt() -> void:
+	var aside := path + ".corrupt"
+	if FileAccess.file_exists(aside):
+		DirAccess.remove_absolute(aside)
+	DirAccess.rename_absolute(path, aside)
+
 func has_save() -> bool:
 	return FileAccess.file_exists(path)
 
 func delete_all() -> void:
-	for p in [path, _bak(), _tmp()]:
+	for p in [path, _bak(), _tmp(), path + ".corrupt"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 

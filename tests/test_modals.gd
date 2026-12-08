@@ -16,3 +16,10 @@ func run() -> void:
 	sc.fit(content, 5000.0)
 	t.check(sc.custom_minimum_size.y == 1006.0, "fit grows to the content when there is room")
 	sc.free()
+	# Android's back gesture: Main handles it, and Godot's own quit-on-back is off so it cannot quit for us.
+	var main_src := FileAccess.get_file_as_string("res://src/app/main.gd")
+	t.check(main_src.contains("NOTIFICATION_WM_GO_BACK_REQUEST") and main_src.contains("func _on_back"), "Main handles the Android back gesture")
+	t.check(FileAccess.get_file_as_string("res://project.godot").contains("config/quit_on_go_back=false"), "Godot does not quit the app on back")
+	# Every card resolves by tag, so a flow waiting on a dialog cannot hang on a button it is not listening to.
+	t.check(main_src.contains("func _await_card") and main_src.contains("_card_done.emit(tag)"), "a card resolves whichever button closed it")
+	t.check(not main_src.contains("WorkbenchScreen.new().source_text"), "the project card does not leak a WorkbenchScreen per row")

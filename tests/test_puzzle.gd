@@ -57,3 +57,17 @@ func run() -> void:
 	var l1b := PuzzleRuntime.new().setup(c.levels["garden_001"], lookup)
 	l1b.load_snapshot(snap)
 	t.check(l1b.state_key() == l1.state_key(), "snapshot roundtrip")
+	t.check(l1b.load_snapshot(l1.snapshot()), "a snapshot that fits is accepted")
+	# A save written before a content change: a container or a pile the level no longer has must not come back
+	# half-restored, because the runtime indexes placed[cid] directly.
+	var stale := l1.snapshot()
+	stale["placed"]["no_such_container"] = []
+	var l1c := PuzzleRuntime.new().setup(c.levels["garden_001"], lookup)
+	t.check(not l1c.load_snapshot(stale), "snapshot naming an unknown container is refused")
+	t.check(l1c.moves == 0 and l1c.placed.size() == l1c.container_order.size(), "a refused snapshot leaves the board fresh")
+	var dropped := l1.snapshot()
+	dropped["piles"].pop_back()
+	t.check(not l1c.load_snapshot(dropped), "snapshot with the wrong number of piles is refused")
+	var duped := l1.snapshot()
+	duped["tray"].append(duped["tray"][0] if not duped["tray"].is_empty() else "garden_spade")
+	t.check(not l1c.load_snapshot(duped), "snapshot with an object in two places at once is refused")

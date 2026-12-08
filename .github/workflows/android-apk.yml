@@ -93,7 +93,10 @@ jobs:
           # This build is a plain APK made from the export templates, so ask for an APK.
           sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=0|' export_presets.cfg
           sed -i 's|^gradle_build/use_gradle_build=.*|gradle_build/use_gradle_build=false|' export_presets.cfg
-          grep -n 'keystore/debug\|gradle_build/' export_presets.cfg
+          # A debug build with its own package id installs beside a store build instead of replacing it, so testing
+          # an APK no longer costs the player the save that the release copy owns.
+          sed -i 's|^package/unique_name=.*|package/unique_name="com.littleline.game.debug"|' export_presets.cfg
+          grep -n 'keystore/debug\|gradle_build/\|package/unique_name' export_presets.cfg
 
       - name: Import project
         run: godot --headless --path . --import || true
@@ -105,6 +108,28 @@ jobs:
           godot --headless --path . --export-debug "Android" build/little_lines_debug.apk
           mv build/little_lines_debug.apk "build/little-lines-debug-${GITHUB_SHA::7}.apk"
           ls -l build
+
+      # Two things this build has been wrong about before, checked on the artifact itself rather than assumed.
+      - name: Check the build is what we asked for
+        run: |
+          set -eu
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          AAPT="$(find "$SDK/build-tools" -name aapt -type f | sort | tail -n1)"
+          f="$(ls build/little-lines-debug-*.apk)"
+          pkg="$("$AAPT" dump badging "$f" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          echo "package id: $pkg"
+          echo "- Package: \`$pkg\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$pkg" != "com.littleline.game.debug" ]; then
+            echo "::error::expected package com.littleline.game.debug, got '$pkg'"
+            exit 1
+          fi
+          # The App Store art (19 PNGs, 24 MB, up to 5244x2950) must not be inside the build.
+          if unzip -Z1 "$f" | grep -qE '^assets/stores/|5244x2950'; then
+            echo "::error::store art is inside the APK"
+            unzip -Z1 "$f" | grep -E '^assets/stores/|5244x2950' | head
+            exit 1
+          fi
+          echo "store art: not in the APK"
 
       - name: Write the run summary
         run: |

@@ -112,7 +112,8 @@ func _ready() -> void:
 	progress_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
 	b.add_child(progress_label)
 	hud.add_child(card)
-	share_btn = DButton.make(Loc.t("page.share"), "secondary", Vector2(220, 84))
+	# A phone has no share sheet to hand this to, so the button says what it actually does there.
+	share_btn = DButton.make(Loc.t("page.share") if OS.has_feature("web") else Loc.t("page.save_pic"), "secondary", Vector2(220, 84))
 	share_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	share_btn.offset_left = -250
 	share_btn.offset_right = -24
@@ -587,6 +588,6 @@ signal shared(error: String)
 func share_garden() -> void:
 	var img: Image = await capture_garden()
 	var err := Game.save_garden_image(img)
-	Game.track("garden_shared", {"ok": err == ""})
+	Game.track("garden_shared", {"ok": err != "share.failed", "web": OS.has_feature("web")})
 	shared.emit(err)
 	msg.text = Loc.t("share.done") if err == "" else Loc.t(err)

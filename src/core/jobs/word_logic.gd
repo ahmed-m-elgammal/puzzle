@@ -5,9 +5,32 @@ extends RefCounted
 ## Each letter tile can be used once per word. Wrong tries cost nothing but a stamp.
 
 const MIN_LEN := 3
+const BANK_PATH := "res://data/word_bank.json"
+static var _bank: Dictionary = {}
 
+## The project's own word list for a language: what the generator draws from, and the only dictionary this game has.
+static func bank(locale: String) -> Array:
+	if _bank.is_empty():
+		var d = Content.read_json(BANK_PATH)
+		_bank = d if d is Dictionary else {"en": [], "ar": []}
+	return _bank.get(locale, [])
+
+## The accepted set for a level: what the author listed, plus every bank word the letters can spell. Authors should
+## not have to list every real word: BUS is a word whether or not word_02 says so, and the player has no way to tell
+## a listed extra from an unlisted one. Returns a copy, so the level data itself is never touched.
 static func set_for(level: Dictionary, locale: String) -> Dictionary:
-	return level.sets.get(locale, level.sets.en)
+	var out: Dictionary = level.sets.get(locale, level.sets.en).duplicate(true)
+	var targets: Array = out.get("targets", [])
+	var extras: Array = (out.get("extras", []) as Array).duplicate()
+	var letters: Array = out.get("letters", [])
+	for w in bank(locale):
+		var word := str(w).to_upper()
+		if word.length() < MIN_LEN or targets.has(word) or extras.has(word):
+			continue
+		if can_spell(letters, word):
+			extras.append(word)
+	out["extras"] = extras
+	return out
 
 static func can_spell(letters: Array, word: String) -> bool:
 	var pool := {}

@@ -341,7 +341,8 @@ func make_runtime(level_id: String) -> PuzzleRuntime:
 func start_puzzle(level_id: String) -> PuzzleRuntime:
 	var rt := make_runtime(level_id)
 	if puzzle_in_progress.get("level_id", "") == level_id:
-		rt.load_snapshot(puzzle_in_progress.snapshot)
+		if not rt.load_snapshot(puzzle_in_progress.get("snapshot", {})):
+			puzzle_in_progress = {}      # written for an older shape of this level: start fresh, not half-restored
 	track("puzzle_started", {"level_id": level_id})
 	return rt
 
@@ -378,7 +379,8 @@ func garden_title() -> String:
 func resident_name(rid: String) -> String:
 	return world.names.get(rid, Loc.t("resident." + rid + ".name"))
 
-## Saves the garden picture. Web: starts a browser download. Elsewhere: writes user://my_garden.png. Returns "" or an error key.
+## Saves the garden picture. Web: a real browser download, returns "". Elsewhere: writes user://my_garden.png and
+## returns "share.saved_app", because that file is inside the app's own storage and no gallery can see it.
 func save_garden_image(img: Image) -> String:
 	if img == null or img.is_empty():
 		return "share.failed"
@@ -387,7 +389,9 @@ func save_garden_image(img: Image) -> String:
 		var b64 := Marshalls.raw_to_base64(png)
 		JavaScriptBridge.eval("(function(){var a=document.createElement('a');a.href='data:image/png;base64,%s';a.download='my-garden.png';document.body.appendChild(a);a.click();a.remove();})()" % b64)
 		return ""
-	return "" if img.save_png("user://my_garden.png") == OK else "share.failed"
+	if img.save_png("user://my_garden.png") != OK:
+		return "share.failed"
+	return "share.saved_app"
 
 # --- garden jobs (water paths, tool repair, pattern planting) ---
 func is_job(id: String) -> bool:

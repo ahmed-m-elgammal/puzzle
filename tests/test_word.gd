@@ -23,6 +23,14 @@ func run() -> void:
 			t.check(WordLogic.next_target(s, found) == -1, "%s %s no hint target once solved" % [id, loc])
 			for w in s.extras:
 				t.check(WordLogic.try_word(s, [], [], w).kind == "extra", "%s %s extra %s accepted" % [id, loc, w])
+			# The bank is the only dictionary this game has, so a word it lists that these letters can spell must be
+			# accepted whether the level lists it or not. This is the check that would have caught HEAT in EARTH.
+			var refused := []
+			for w in WordLogic.bank(loc):
+				if String(w).length() >= WordLogic.MIN_LEN and WordLogic.can_spell(s.letters, w) \
+						and WordLogic.try_word(s, [], [], str(w)).kind == "miss":
+					refused.append(w)
+			t.check(refused.is_empty(), "%s %s accepts every bank word its letters spell: %s" % [id, loc, str(refused)])
 			t.check(WordLogic.try_word(s, [], [], "ZZZ").kind == "miss" and WordLogic.try_word(s, [], [], "").kind == "short", "%s %s miss and short" % [id, loc])
 		prev_len = max(prev_len, lv.sets.en.letters.size())
 	t.check(c.jobs[ids[0]].sets.en.letters.size() < c.jobs[ids[ids.size() - 1]].sets.en.letters.size(), "levels grow")
@@ -44,3 +52,9 @@ func run() -> void:
 			found_type = true
 	t.check(found_type, "dealer has the word garden type")
 	t.check(FileAccess.get_file_as_string("res://src/ui/jobs/job_screen.gd").contains("WordBoard.new()"), "JobScreen makes a WordBoard")
+	# The word Ali typed on the phone and was told was wrong.
+	var w2: Dictionary = WordLogic.set_for(c.jobs["word_02"], "en")
+	t.check(WordLogic.try_word(w2, [], [], "BUS").kind == "extra", "word_02 accepts BUS")
+	t.check(WordLogic.is_solved(w2, [0, 1, 2]) and not WordLogic.is_solved(w2, [0, 1]), "an accepted extra never finishes the board")
+	t.check(not c.jobs["word_02"].sets.en.extras.has("BUS"), "expanding the accepted set leaves the level data alone")
+	t.check(WordLogic.bank("en").size() > 200 and WordLogic.bank("ar").size() >= 0, "the word bank loads")

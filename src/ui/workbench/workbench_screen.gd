@@ -174,7 +174,9 @@ func _bring(id: String) -> void:
 	refresh()
 	_bringing = false
 
-func source_text(item_id: String) -> String:
+## Static on purpose: the project card on the garden asks for this text without a WorkbenchScreen on screen, and
+## WorkbenchScreen.new() there leaked a node for every requirement row, every time the card was opened.
+static func source_text(item_id: String) -> String:
 	var it := Game.content.item(item_id)
 	if int(it.get("merge_tier", 1)) > 1:
 		var chain: Dictionary = Game.content.chains[it.merge_chain_id]

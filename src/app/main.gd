@@ -1,6 +1,11 @@
 extends Control
 ## AppBootstrap + Navigation: starts services, owns the screen stack, rail and overlays. Holds no game rules.
 
+## A card (dialog) resolves by tag, not by listening for one button: Continue, Rename and the Android back gesture can
+## all close it, and whichever one did has to let the flow that is waiting on it carry on.
+signal _card_done(tag: int)
+var _card_seq := 0
+
 var rail: VBoxContainer
 var holder: Control
 var overlay: Control
@@ -27,6 +32,9 @@ func _ready() -> void:
 	apply_safe_area()
 	get_viewport().size_changed.connect(apply_safe_area)
 	Game.toast.connect(show_toast)
+	# Connected once, here. _build_shell runs again on a language change, and reconnecting this signal there printed
+	# a "signal already connected" error every time the player switched language.
+	Game.inventory_changed.connect(_update_counters)
 	Loc.locale_changed.connect(_apply_layout_direction)
 	_build_shell()
 	add_child(SplashOverlay.new())
@@ -62,6 +70,8 @@ func _notification(what: int) -> void:
 				AudioServer.set_bus_mute(0, false)
 				Engine.max_fps = 0
 				UI.last_input_ms = Time.get_ticks_msec()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_on_back()
 
 func _apply_layout_direction() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_RTL if Loc.is_rtl() else Control.LAYOUT_DIRECTION_LTR
@@ -117,7 +127,6 @@ func _build_shell() -> void:
 	toast_label.add_theme_color_override("font_color", Doodle.col("card"))
 	toast_label.add_theme_stylebox_override("normal", _toast_style())
 	overlay.add_child(toast_label)
-	Game.inventory_changed.connect(_update_counters)
 	_update_counters()
 
 func _toast_style() -> StyleBoxFlat:
@@ -193,6 +202,66 @@ func _run_toasts() -> void:
 		tw.tween_property(toast_label, "modulate:a", 0.0, 0.4)
 		await tw.finished
 	_toast_busy = false
+
+# ---------- the Android back gesture ----------
+## Back is the first thing a player tries on a phone, and nothing used to handle it, so Godot quit the app outright.
+## Now it closes what is on top, steps out of a puzzle or job (keeping the puzzle), and only asks before quitting.
+func _on_back() -> void:
+	if _dismiss_top():
+		return
+	if current_name == "puzzle" or current_name == "job":
+		_leave_play()
+	elif current_name != "" and current_name != "page":
+		go("page")
+	elif current_name == "page":
+		_confirm_exit()
+
+## Closes the topmost thing over the game: a card, Settings, the map, a speech bubble. False when nothing was open.
+func _dismiss_top() -> bool:
+	if not is_instance_valid(overlay):
+		return false
+	var kids := overlay.get_children()
+	for i in range(kids.size() - 1, -1, -1):
+		var c := kids[i]
+		if c == toast_label or not (c is Control) or not c.visible or c.is_queued_for_deletion():
+			continue
+		if bool(c.get_meta("no_back", false)):
+			return true      # this card refuses back: swallow the gesture rather than leave a blank screen behind it
+		if c is PipBubble:
+			close_bubble()
+		else:
+			_close(c)
+		return true
+	return false
+
+func _leave_play() -> void:
+	if current is PuzzleScreen:
+		var ps := current as PuzzleScreen
+		Game.save_puzzle(ps.level_id, ps.rt)
+	go("page")
+
+## The last back press, from the garden itself: ask, so a stray gesture does not end the session.
+func _confirm_exit() -> void:
+	var p := DPanel.new("card", 30)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(760, 0)
+	b.add_child(UI.label(Loc.t("quit.title"), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
+	var l := UI.label(Loc.t("quit.body"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(l)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	var stay := DButton.make(Loc.t("ui.cancel"), "secondary", Vector2(260, 84))
+	var leave := DButton.make(Loc.t("quit.leave"), "primary", Vector2(280, 84))
+	row.add_child(stay)
+	row.add_child(UI.spacer())
+	row.add_child(leave)
+	b.add_child(row)
+	var m := _modal(p)
+	stay.pressed.connect(func(): _close(m))
+	leave.pressed.connect(func():
+		Game.on_pause()
+		get_tree().quit())
 
 func go(screen: String, args: Dictionary = {}) -> void:
 	if current:
@@ -272,6 +341,8 @@ func _modal(child: Control) -> Control:
 	cc.add_child(sc)
 	m.add_child(cc)
 	overlay.add_child(m)
+	_card_seq += 1
+	m.set_meta("card_tag", _card_seq)
 	_fit_modal.call_deferred(sc, child, m)
 	child.scale = Vector2(0.9, 0.9) if not UI.reduced_motion() else Vector2.ONE
 	child.pivot_offset = child.size / 2
@@ -287,8 +358,23 @@ func _fit_modal(sc: DragScroll, child: Control, m: Control) -> void:
 	sc.fit(child, vis - 24.0)
 
 func _close(m: Control) -> void:
-	if is_instance_valid(m):
-		m.queue_free()
+	if not is_instance_valid(m):
+		return
+	var tag := int(m.get_meta("card_tag", -1))
+	m.set_meta("card_tag", -1)
+	m.queue_free()
+	if tag >= 0:
+		_card_done.emit(tag)
+
+## Waits until this card is closed, whichever button or gesture closed it. A card with no tag resolves at once.
+func _await_card(m: Control) -> void:
+	var tag := int(m.get_meta("card_tag", -1)) if is_instance_valid(m) else -1
+	if tag < 0:
+		return
+	while true:
+		var done: int = await _card_done
+		if done == tag:
+			return
 
 func open_settings() -> void:
 	var s := SettingsOverlay.new()
@@ -342,6 +428,7 @@ func _welcome() -> void:
 	row.add_child(go_btn)
 	b.add_child(row)
 	var m := _modal(p)
+	m.set_meta("no_back", true)      # closing this one would leave a screen with no rail and no game behind it
 	var begin := func():
 		_close(m)
 		Game.set_flag("tut_welcome")
@@ -406,6 +493,12 @@ func _route_nudge(action: Dictionary) -> void:
 	go("page")
 
 func _on_puzzle_finished(level_id: String, result: Dictionary) -> void:
+	# The beat before the card, so the last move lands. It lives here rather than in the puzzle screen because Main
+	# outlives that screen: tapping Back during the wait used to throw the results card away with the screen.
+	var wait := float(result.get("card_delay", 0.0))
+	if wait > 0.0 and not UI.reduced_motion():
+		await get_tree().create_timer(wait).timeout
+	Sfx.play("complete")
 	var p := DPanel.new("card", 34)
 	var b := p.body()
 	b.custom_minimum_size = Vector2(880, 0)
@@ -504,7 +597,7 @@ func open_project(pid: String) -> void:
 			row.add_child(ic)
 			var col := VBoxContainer.new()
 			col.add_child(UI.label("%s   %d / %d" % [UI.item_name(r.item_id), r.have, r.need], "body", "ink" if r.have >= r.need else "invalid", HORIZONTAL_ALIGNMENT_LEFT))
-			col.add_child(UI.label(WorkbenchScreen.new().source_text(r.item_id), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
+			col.add_child(UI.label(WorkbenchScreen.source_text(r.item_id), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
 			row.add_child(col)
 			b.add_child(row)
 	var row := HBoxContainer.new()
@@ -594,7 +687,7 @@ func open_letter(lt: Dictionary) -> void:
 	b.add_child(ok)
 	var m := _modal(p)
 	ok.pressed.connect(func(): _close(m); _update_counters())
-	await ok.pressed
+	await _await_card(m)
 
 ## Shows the oldest unread letter, if any (used after something unlocks one).
 func _show_new_letter() -> void:
@@ -671,7 +764,7 @@ func _dialog_text(title: String, text: String) -> void:
 	b.add_child(ok)
 	var m := _modal(p)
 	ok.pressed.connect(func(): _close(m))
-	await ok.pressed
+	await _await_card(m)
 
 func _dialog(rid: String, key: String) -> void:
 	var p := DPanel.new("card", 30)
@@ -691,9 +784,15 @@ func _dialog(rid: String, key: String) -> void:
 	var m := _modal(p)
 	ok.pressed.connect(func(): _close(m))
 	ren.pressed.connect(func():
+		# Renaming is a detour, not a dismissal: the delivery waiting on this card must not carry on underneath the
+		# rename box, so this card hands its own resolution to the rename card and continues when that one closes.
+		var tag := int(m.get_meta("card_tag", -1))
+		m.set_meta("card_tag", -1)
 		_close(m)
-		_rename("resident", rid))
-	await ok.pressed
+		await _rename("resident", rid)
+		if tag >= 0:
+			_card_done.emit(tag))
+	await _await_card(m)
 
 ## Name the garden or a resident. Empty text goes back to the default name. Nothing else changes.
 func _rename(kind: String, id: String) -> void:
@@ -731,6 +830,7 @@ func _rename(kind: String, id: String) -> void:
 	save.pressed.connect(commit)
 	le.text_submitted.connect(func(_t): commit.call())
 	le.grab_focus()
+	await _await_card(m)
 
 func _page_complete() -> void:
 	var p := DPanel.new("card", 36)

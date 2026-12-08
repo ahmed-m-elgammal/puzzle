@@ -143,4 +143,25 @@ func run() -> void:
 		t.check(int(back.get("platform", {}).get("best_score", 0)) == 1180, "best score round trips")
 		t.check(int(back.get("schema_version", 0)) == 3, "a written save stays at schema 3")
 
+	# ---------- a corrupt save is set aside, not copied over the backup that rescued it ----------
+	U.remove_save(P)
+	if FileAccess.file_exists(P + ".corrupt"):
+		DirAccess.remove_absolute(P + ".corrupt")
+	var keeper := U.build_v2_profile()
+	U.write_raw(P, keeper)                       # this is what the next write copies to .bak
+	t.check(saver.write(keeper), "a good save writes")
+	t.check(FileAccess.file_exists(P + ".bak"), "the write leaves a backup")
+	var broken := FileAccess.open(P, FileAccess.WRITE)
+	broken.store_string("{ this is not a save")
+	broken.close()
+	var recovered: Dictionary = saver.read()
+	t.check(saver.last_error == "corrupt_recovered", "a corrupt main save recovers from the backup: got %s" % saver.last_error)
+	t.check(not recovered.is_empty(), "the recovered save is usable")
+	t.check(FileAccess.file_exists(P + ".corrupt"), "the corrupt file is kept aside")
+	t.check(saver.write(recovered), "the recovered save writes back")
+	t.check(FileAccess.file_exists(P + ".bak"), "the backup survives the next write")
+	t.check(JSON.parse_string(FileAccess.get_file_as_string(P + ".bak")) is Dictionary, "the backup is still a real save, not the corrupt copy")
+	if FileAccess.file_exists(P + ".corrupt"):
+		DirAccess.remove_absolute(P + ".corrupt")
+
 	U.remove_save(P)

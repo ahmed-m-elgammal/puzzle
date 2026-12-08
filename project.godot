@@ -8,6 +8,7 @@ boot_splash/image="res://assets/icon/icon_1024.png"
 boot_splash/fullsize=false
 boot_splash/use_filter=true
 run/main_scene="res://src/app/main.tscn"
+config/quit_on_go_back=false
 run/low_processor_mode=true
 run/low_processor_mode_sleep_usec=16600
 config/features=PackedStringArray("4.3", "GL Compatibility")
