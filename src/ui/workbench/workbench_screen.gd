@@ -14,6 +14,8 @@ var order_box: VBoxContainer
 var deliver_btn: DButton
 var order_panel: DPanel
 var order_holder: Control
+var satchel_panel: DPanel
+var satchel_holder: Control
 var right_col: VBoxContainer
 var msg: Label
 var store_btn: DButton
@@ -57,8 +59,9 @@ func _ready() -> void:
 	right_col = right
 	right.add_theme_constant_override("separation", GAP)
 	var sat := DPanel.new("card", 18)
-	sat.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sat.size_flags_stretch_ratio = 1.0
+	# The satchel keeps a height its own rows need (never less than one row) and the order card takes the rest,
+	# so growing the order card can no longer squeeze the satchel below a single row of its content.
+	satchel_panel = sat
 	var sb := sat.body()
 	sb.add_child(UI.label(Loc.t("wb.satchel"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
 	var sc := DragScroll.new()
@@ -68,11 +71,11 @@ func _ready() -> void:
 	satchel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	satchel_box.add_theme_constant_override("separation", 8)
 	sc.add_child(satchel_box)
-	sb.add_child(_fade_wrap(sc))
+	satchel_holder = _fade_wrap(sc)
+	sb.add_child(satchel_holder)
 	right.add_child(sat)
 	var ord := DPanel.new("card", 18)
-	# No EXPAND here: the order card is exactly as tall as its rows need (_fit_order_card), so a two-item order is
-	# readable instead of being cut off under the Deliver button, and the satchel takes whatever is left.
+	ord.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	order_panel = ord
 	var ob := ord.body()
 	ob.add_child(UI.label(Loc.t("wb.order"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
@@ -104,7 +107,7 @@ func _ready() -> void:
 	_refresh_buttons()
 	if not Game.flag("tut_wb") and Game.inventory.count("seed_packet") >= 2:
 		msg.text = Loc.t("tut.workbench")
-	resized.connect(func(): _fit_order_card.call_deferred())
+	resized.connect(func(): _fit_cards.call_deferred())
 
 func _on_merged(res: Dictionary) -> void:
 	var nm := UI.item_name(res.item)
@@ -225,17 +228,19 @@ func _refresh_orders() -> void:
 	var eff := UI.label(Loc.t("order.effect", {"effect": Loc.t(p.desc_key)}), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
 	eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	order_box.add_child(eff)
-	_fit_order_card.call_deferred()
+	_fit_cards.call_deferred()
 
-## As tall as the rows need, up to a share of the column. The card used to get a fixed share of the column and the
-## second requirement was cut off under the Deliver button, so the player could not see what the order wanted.
-func _fit_order_card() -> void:
-	if not is_instance_valid(order_holder) or not is_instance_valid(order_box):
-		return
-	var rows: float = order_box.get_combined_minimum_size().y + 6.0
+## Both right-hand cards are given the height their own rows need, never less than one row, and the order card takes
+## the remainder of the column. A fixed split cut the second requirement off under the Deliver button, and handing
+## the satchel "whatever is left" then squeezed it below one row, which sliced the quantity in half.
+func _fit_cards() -> void:
 	var column: float = right_col.size.y if is_instance_valid(right_col) else 560.0
-	var room: float = maxf(120.0, column * 0.62 - 170.0)      # 170: title, Deliver button, card margins, gaps
-	order_holder.custom_minimum_size.y = clampf(rows, 60.0, room)
+	if is_instance_valid(satchel_holder) and is_instance_valid(satchel_box):
+		var srows: float = satchel_box.get_combined_minimum_size().y + 6.0
+		satchel_holder.custom_minimum_size.y = clampf(srows, 132.0, maxf(132.0, column * 0.45))
+	if is_instance_valid(order_holder) and is_instance_valid(order_box):
+		var orows: float = order_box.get_combined_minimum_size().y + 6.0
+		order_holder.custom_minimum_size.y = clampf(orows, 60.0, maxf(60.0, column * 0.62 - 170.0))
 
 
 ## Wraps a scroll area so a row cut by its bottom edge fades into the card colour and reads as
