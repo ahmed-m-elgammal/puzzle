@@ -89,7 +89,11 @@ jobs:
           SETTINGS
           # The preset carries no keystore entries; write the debug ones in beside package/signed.
           sed -i "s|^package/signed=true$|package/signed=true\nkeystore/debug=\"${RUNNER_TEMP}/debug.keystore\"\nkeystore/debug_user=\"androiddebugkey\"\nkeystore/debug_password=\"android\"|" export_presets.cfg
-          grep -n 'keystore/debug' export_presets.cfg
+          # The preset asks for an AAB, and Godot only allows that with a Gradle build.
+          # This build is a plain APK made from the export templates, so ask for an APK.
+          sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=0|' export_presets.cfg
+          sed -i 's|^gradle_build/use_gradle_build=.*|gradle_build/use_gradle_build=false|' export_presets.cfg
+          grep -n 'keystore/debug\|gradle_build/' export_presets.cfg
 
       - name: Import project
         run: godot --headless --path . --import || true
