@@ -82,6 +82,7 @@ func _build_shell() -> void:
 		if c is SplashOverlay:
 			continue
 		c.queue_free()
+	current = null      # the screen was one of those children
 	var bg := ColorRect.new()
 	bg.color = Doodle.col("paper")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -264,10 +265,13 @@ func _confirm_exit() -> void:
 		get_tree().quit())
 
 func go(screen: String, args: Dictionary = {}) -> void:
-	if current:
-		holder.remove_child(current)
+	# A language change rebuilds the shell, which frees the screen that was on it: the old reference must not be
+	# touched again, or going back to the same screen raises "previously freed instance" on the reparent.
+	if is_instance_valid(current):
+		if current.get_parent() != null:
+			holder.remove_child(current)
 		current.queue_free()
-		current = null
+	current = null
 	close_bubble()
 	current_name = screen
 	var fullscreen := screen == "puzzle" or screen == "job"

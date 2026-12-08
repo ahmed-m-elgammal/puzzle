@@ -48,6 +48,28 @@ static func weights(content: Content, world: WorldState, owned: Callable) -> Dic
 				w[bu.base] = minf(CAP, w[bu.base] + PER_UNIT * deficit)
 	return w
 
+## Swaps every flex reward row for a need-aware base item, and never hands out the same item twice. Two flex rows
+## used to draw independently: both could land on the same base item, so the results card showed "x2 Seed packet"
+## twice and the reward that had been listed instead was gone.
+static func apply(w: Dictionary, rws: Array, rng: RandomNumberGenerator) -> Array:
+	var out := []
+	var taken := {}
+	for r in rws:
+		if not (r.get("flex", false) and str(r.get("type", "")) == "item"):
+			taken[str(r.get("id", ""))] = true      # a fixed row keeps its item
+	for r in rws:
+		var c: Dictionary = r.duplicate()
+		if c.get("flex", false) and str(c.get("type", "")) == "item":
+			var pool := {}
+			for k in w:
+				if not taken.has(str(k)):
+					pool[k] = w[k]
+			if not pool.is_empty():
+				c["id"] = pick(pool, rng)
+			taken[str(c.get("id", ""))] = true
+		out.append(c)
+	return out
+
 static func pick(w: Dictionary, rng: RandomNumberGenerator) -> String:
 	var total := 0.0
 	for k in w:

@@ -5,20 +5,37 @@ extends Control
 signal closed
 signal language_changed
 
+var _sc: DragScroll
+var _rows: Control
+var _footer: Control
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(0.17, 0.16, 0.2, 0.55)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	resized.connect(_refit)
 	_build()
 
 func _fit_scroll(sc: DragScroll, rows: Control, footer: Control) -> void:
 	if not is_instance_valid(sc) or not is_instance_valid(rows) or not is_instance_valid(footer):
 		return
 	# card padding (30 x 2) + gap + shadow, then the footer stays pinned below the scroll area
-	var room := get_viewport_rect().size.y - footer.get_combined_minimum_size().y - 60.0 - 12.0 - 16.0
+	var vis: float = size.y if size.y > 0.0 else get_viewport_rect().size.y
+	var room := vis - footer.get_combined_minimum_size().y - 60.0 - 12.0 - 16.0
 	sc.fit(rows, room)
+
+func _refit() -> void:
+	if is_instance_valid(_sc) and is_instance_valid(_rows) and is_instance_valid(_footer):
+		_fit_scroll(_sc, _rows, _footer)
+
+## The footer has not been measured on the first idle frame, so the first fit can hand the scroll more room than the
+## screen has and the last rows (Game Center, the nudges) end up below the bottom edge. Fit again once settled.
+func _settle() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_refit()
 
 func _build() -> void:
 	for c in get_children():
@@ -127,7 +144,11 @@ func _build() -> void:
 	close.pressed.connect(func(): closed.emit())
 	rr.add_child(close)
 	outer.add_child(rr)
+	_sc = sc
+	_rows = b
+	_footer = rr
 	_fit_scroll.call_deferred(sc, b, rr)
+	_settle.call_deferred()
 
 func _confirm_reset() -> void:
 	for c in get_children():

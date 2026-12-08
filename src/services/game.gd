@@ -350,7 +350,7 @@ func save_puzzle(level_id: String, rt: PuzzleRuntime) -> void:
 	if rt.completed or rt.moves == 0 or content.levels[level_id].get("generated", false):
 		puzzle_in_progress = {}
 	else:
-		puzzle_in_progress = {"level_id": level_id, "snapshot": rt.snapshot()}
+		puzzle_in_progress = {"level_id": level_id, "snapshot": rt.save_state()}
 	save_now()
 
 ## Applies a finished puzzle exactly once. Returns {first_time, stamps, new_stamps, granted}.
@@ -512,14 +512,11 @@ func _apply_need_drops(level_id: String, rws: Array) -> Array:
 	var w := NeedDrops.weights(content, world, func(id): return owned(id))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(level_id) + progression.levels.size() * 7919
-	for r in rws:
-		var c: Dictionary = r.duplicate()
-		if c.get("flex", false) and c.type == "item":
-			var pick := NeedDrops.pick(w, rng)
-			if pick != c.id:
-				track("need_drop_swapped", {"level_id": level_id, "from": c.id, "to": pick})
-			c.id = pick
-		out.append(c)
+	out = NeedDrops.apply(w, rws, rng)
+	for i in out.size():
+		var c: Dictionary = out[i]
+		if c.get("flex", false) and c.type == "item" and i < rws.size() and str(c.id) != str(rws[i].get("id", "")):
+			track("need_drop_swapped", {"level_id": level_id, "from": rws[i].id, "to": c.id})
 	return out
 
 # --- endless (generated) puzzles ---

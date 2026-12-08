@@ -12,6 +12,9 @@ var board: MergeBoardView
 var satchel_box: VBoxContainer
 var order_box: VBoxContainer
 var deliver_btn: DButton
+var order_panel: DPanel
+var order_holder: Control
+var right_col: VBoxContainer
 var msg: Label
 var store_btn: DButton
 
@@ -51,6 +54,7 @@ func _ready() -> void:
 	# the other card or the Deliver button off the screen
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col = right
 	right.add_theme_constant_override("separation", GAP)
 	var sat := DPanel.new("card", 18)
 	sat.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -67,8 +71,9 @@ func _ready() -> void:
 	sb.add_child(_fade_wrap(sc))
 	right.add_child(sat)
 	var ord := DPanel.new("card", 18)
-	ord.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	ord.size_flags_stretch_ratio = 1.15
+	# No EXPAND here: the order card is exactly as tall as its rows need (_fit_order_card), so a two-item order is
+	# readable instead of being cut off under the Deliver button, and the satchel takes whatever is left.
+	order_panel = ord
 	var ob := ord.body()
 	ob.add_child(UI.label(Loc.t("wb.order"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
 	var osc := DragScroll.new()
@@ -78,7 +83,8 @@ func _ready() -> void:
 	order_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	order_box.add_theme_constant_override("separation", 8)
 	osc.add_child(order_box)
-	ob.add_child(_fade_wrap(osc))
+	order_holder = _fade_wrap(osc)
+	ob.add_child(order_holder)
 	# pinned under the scrolling order rows, so it is always reachable
 	deliver_btn = DButton.make(Loc.t("order.deliver"), "primary", Vector2(240, 76))
 	deliver_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -98,6 +104,7 @@ func _ready() -> void:
 	_refresh_buttons()
 	if not Game.flag("tut_wb") and Game.inventory.count("seed_packet") >= 2:
 		msg.text = Loc.t("tut.workbench")
+	resized.connect(func(): _fit_order_card.call_deferred())
 
 func _on_merged(res: Dictionary) -> void:
 	var nm := UI.item_name(res.item)
@@ -218,6 +225,17 @@ func _refresh_orders() -> void:
 	var eff := UI.label(Loc.t("order.effect", {"effect": Loc.t(p.desc_key)}), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
 	eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	order_box.add_child(eff)
+	_fit_order_card.call_deferred()
+
+## As tall as the rows need, up to a share of the column. The card used to get a fixed share of the column and the
+## second requirement was cut off under the Deliver button, so the player could not see what the order wanted.
+func _fit_order_card() -> void:
+	if not is_instance_valid(order_holder) or not is_instance_valid(order_box):
+		return
+	var rows: float = order_box.get_combined_minimum_size().y + 6.0
+	var column: float = right_col.size.y if is_instance_valid(right_col) else 560.0
+	var room: float = maxf(120.0, column * 0.62 - 170.0)      # 170: title, Deliver button, card margins, gaps
+	order_holder.custom_minimum_size.y = clampf(rows, 60.0, room)
 
 
 ## Wraps a scroll area so a row cut by its bottom edge fades into the card colour and reads as

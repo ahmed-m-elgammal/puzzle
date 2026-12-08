@@ -68,6 +68,15 @@ func run() -> void:
 	var dropped := l1.snapshot()
 	dropped["piles"].pop_back()
 	t.check(not l1c.load_snapshot(dropped), "snapshot with the wrong number of piles is refused")
+	# Undo survives a resume: the saved state carries the last few steps, so the button is not disabled on a board
+	# that clearly still has a move to take back.
+	var saved := l1.save_state()
+	t.check((saved.get("history", []) as Array).size() == 2, "the saved state carries the undo steps")
+	var l1e := PuzzleRuntime.new().setup(c.levels["garden_001"], lookup)
+	t.check(l1e.load_snapshot(saved), "a saved state with history restores")
+	t.check(l1e.can_undo(), "undo is available after a resume")
+	var before_moves := l1e.moves
+	t.check(l1e.undo() and l1e.moves == before_moves - 1, "undo after a resume takes the move back")
 	var duped := l1.snapshot()
 	duped["tray"].append(duped["tray"][0] if not duped["tray"].is_empty() else "garden_spade")
 	t.check(not l1c.load_snapshot(duped), "snapshot with an object in two places at once is refused")

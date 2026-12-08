@@ -5,6 +5,7 @@ extends RefCounted
 ## State: piles (Array of Array of object ids, last element = exposed top), tray, placed (container -> ids).
 
 const MAX_HISTORY := 500
+const SAVED_UNDO := 12       # undo steps carried in the save, so a resumed puzzle can still be taken back
 
 var level: Dictionary = {}
 var tags_of_item: Callable          # (item_id) -> Array of tag strings
@@ -67,7 +68,22 @@ func load_snapshot(s: Dictionary) -> bool:
 		placed[k] = Array(s.placed[k])
 	moves = int(s.moves)
 	completed = bool(s.completed)
+	# Undo steps come back with a saved state, but never from an undo: those states carry no history of their own.
+	if s.has("history"):
+		history = []
+		var hs = s.get("history")
+		if hs is Array:
+			for h in hs:
+				if _snapshot_fits(h):
+					history.append(h)
 	return true
+
+## What goes into the save: the board plus the last few undo steps. Undo used to be lost on resume, so the button
+## came back disabled on a board that plainly still had a move to take back.
+func save_state() -> Dictionary:
+	var s := snapshot()
+	s["history"] = history.slice(maxi(0, history.size() - SAVED_UNDO))
+	return s
 
 ## Every container, every pile, and every object exactly once, and nothing the level does not have.
 func _snapshot_fits(s: Variant) -> bool:
