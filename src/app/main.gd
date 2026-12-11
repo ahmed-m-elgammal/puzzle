@@ -46,6 +46,7 @@ func _ready() -> void:
 		_welcome()
 	else:
 		go("page")
+	_show_whats_new_once.call_deferred()
 	var pending_nudge := Notify.take_pending()
 	if not pending_nudge.is_empty():
 		_route_nudge.call_deferred(pending_nudge)
@@ -446,37 +447,24 @@ func _on_achievement(id: String) -> void:
 	show_toast("toast.achievement", {"name": Loc.t(str(d.get("name_key", "ach." + id + ".name")))})
 	Platform.mirror_unlock(str(d.get("gc_id", "")))
 
-## The permission ask, on a small card right after the first restored project: the one moment it means something.
-## Asked once per install: "Not now" sets asked_at and the card never comes back.
-func _ask_nudges_once() -> void:
-	if not Notify.available():
+## Once, on the first launch after the 1.1 update: what is new, and the one permission ask. The ask used to be
+## reachable only from the project-delivery flow, which every 1.0 owner has already been through.
+func _show_whats_new_once() -> void:
+	if Game.flag("seen_1_1") or not Game.has_progress() or not Notify.available():
 		return
-	# Once per install, on the next project the player restores, whatever their save already holds. Keying this to
-	# "exactly one project completed" meant every save past its first project was never asked at all.
-	if str(Game.notify_state.get("permission", "unknown")) != "unknown" or int(Game.notify_state.get("asked_at", 0)) != 0:
+	Game.set_flag("seen_1_1")
+	await get_tree().create_timer(2.2).timeout      # after the splash, not over it
+	if not is_inside_tree():
 		return
-	var p := DPanel.new("card", 28)
-	var b := p.body()
-	b.custom_minimum_size = Vector2(780, 0)
-	var t := UI.label(Loc.t("nudge.ask_title"), "title", "leaf_dark")
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_child(t)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	var no := DButton.make(Loc.t("nudge.ask_no"), "secondary", Vector2(280, 84))
-	var yes := DButton.make(Loc.t("nudge.ask_yes"), "primary", Vector2(320, 84))
-	row.add_child(no)
-	row.add_child(UI.spacer())
-	row.add_child(yes)
-	b.add_child(row)
-	var m := _modal(p)
-	no.pressed.connect(func():
+	var box := [null]
+	var yes := func():
+		_close(box[0])
+		Notify.request()
+	var no := func():
 		Game.notify_state["asked_at"] = int(Time.get_unix_time_from_system())
 		Game.save_now()
-		_close(m))
-	yes.pressed.connect(func():
-		_close(m)
-		Notify.request())
+		_close(box[0])
+	box[0] = _modal(WhatsNewCard.make(yes, no))
 
 ## The one rating ask: the first spot the player restores, once per install. Only reachable from a delivery that
 ## succeeded, so a failed puzzle never brings it up, and the flag is set as the card is shown, so "Not now" is final.
@@ -685,7 +673,6 @@ func deliver(pid: String) -> void:
 	elif pid == "garden_path_project":
 		say("tut.next_puzzle")
 	await _show_new_letter()
-	_ask_nudges_once()
 	_ask_for_rating_once()
 
 func open_resident(rid: String) -> void:

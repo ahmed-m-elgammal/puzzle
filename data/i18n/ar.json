@@ -569,10 +569,10 @@
  "nudge.visitor.body": "{resident} لا يزال ينتظر {item}. لا عجلة، فقط عندما تعود.",
  "nudge.letter.title": "وصلت رسالة",
  "nudge.letter.body": "هناك رسالة من {resident} تنتظرك في {place}.",
- "nudge.project.title": "{place} يفتقدك",
+ "nudge.project.title": "بقي شيء صغير",
  "nudge.project.body": "{project} ما زال يحتاج {item}. كل شيء كما تركته.",
  "nudge.fallback.title": "حديقتك هادئة",
- "nudge.fallback.body": "مرّت {days} أيام. تعال متى شئت.",
+ "nudge.fallback.body": "كل شيء كما تركته. تعال متى شئت.",
  "nudge.second.title": "لا عجلة",
  "nudge.second.body": "كل شيء في {place} كما تركته.",
  "ach.first_puzzle.name": "أول سطور",
@@ -638,5 +638,9 @@
  "review.title": "هل الحديقة تعجبك؟",
  "review.body": "كلمات طيبة على App Store تساعد غيرك من اللاعبين على إيجاد اللعبة.",
  "review.rate": "التقييم",
- "review.later": "ليس الآن"
+ "review.later": "ليس الآن",
+ "whats_new.title": "ما الجديد في 1.1",
+ "whats_new.share": "زر المشاركة في الحديقة يرسل صورتها إلى صديق.",
+ "nudge.channel_name": "تنبيهات الحديقة",
+ "nudge.channel_desc": "كلمة هادئة إن اشتاقت إليك الحديقة."
 }
