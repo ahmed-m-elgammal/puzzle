@@ -196,6 +196,16 @@ jobs:
           done
           ls -la ios/plugins
 
+      - name: Keep the built plugin libraries
+        # The same four files that are committed under ios/plugins, built here so they can be refreshed from a
+        # run rather than from someone's Mac. Downloading this artifact is how the committed copies are updated.
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-plugins-godot-${{ env.GODOT_VERSION }}
+          path: ios/plugins/*.a
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Export signed IPA
         run: |
           set -eu
