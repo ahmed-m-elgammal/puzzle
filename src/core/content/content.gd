@@ -88,11 +88,25 @@ func load_all(root: String = "res://data") -> void:
 					_ints(lv)
 					jobs[lv.id] = lv
 					job_order[jt].append(lv.id)
+	_grow_word_bank()
 	theme = read_json(root + "/theme.json")
 	audio_events = read_json(root + "/audio_events.json").get("events", {})
 	var af = read_json(root + "/achievements.json")
 	if af is Dictionary:
 		achievements = af.get("achievements", [])
+
+## Every word a word-garden level ships joins the dictionary, in both languages. The bank file is what the generator
+## draws from; this makes it complete at run time, so a word one level teaches is accepted everywhere it can be spelled.
+func _grow_word_bank() -> void:
+	for loc in ["en", "ar"]:
+		var words := []
+		for id in jobs:
+			if str(jobs[id].get("type", "")) != "word_garden":
+				continue
+			var s: Dictionary = jobs[id].get("sets", {}).get(loc, {})
+			for w in s.get("targets", []) + s.get("extras", []):
+				words.append(w)
+		WordLogic.add_words(loc, words)
 
 ## JSON numbers load as floats; vine boards use tile numbers as dictionary keys, so make them whole numbers.
 static func _ints(lv: Dictionary) -> void:
