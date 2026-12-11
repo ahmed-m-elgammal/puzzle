@@ -478,6 +478,24 @@ func _ask_nudges_once() -> void:
 		_close(m)
 		Notify.request())
 
+## The one rating ask: the first spot the player restores, once per install. Only reachable from a delivery that
+## succeeded, so a failed puzzle never brings it up, and the flag is set as the card is shown, so "Not now" is final.
+func _ask_for_rating_once() -> void:
+	if Game.flag("rating_asked") or not ReviewCard.available():
+		return
+	if Game.world.completed.size() != 1:
+		return
+	Game.set_flag("rating_asked")
+	# The card is built before the modal exists, so the two answers reach it through a box rather than a
+	# captured local: a GDScript lambda captures a local by value, and this one would capture null.
+	var box := [null]
+	var rate := func():
+		_close(box[0])
+		ReviewCard.open_store()
+	var later := func():
+		_close(box[0])
+	box[0] = _modal(ReviewCard.make(rate, later))
+
 ## A tapped nudge only ever moves the player to a place (or a letter) that still exists. Otherwise: the page, quietly.
 func _route_nudge(action: Dictionary) -> void:
 	if action.is_empty():
@@ -668,6 +686,7 @@ func deliver(pid: String) -> void:
 		say("tut.next_puzzle")
 	await _show_new_letter()
 	_ask_nudges_once()
+	_ask_for_rating_once()
 
 func open_resident(rid: String) -> void:
 	_dialog(rid, Story.talk_key(Game.content, Game.world, rid))
