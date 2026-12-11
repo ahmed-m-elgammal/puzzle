@@ -28,6 +28,10 @@ permissions:
 env:
   GODOT_VERSION: "4.3.0"
   PACKAGE_ID: ${{ vars.PACKAGE_ID }}
+  # The App Store version this listing belongs to. deliver is told to edit this one and no other, so a stray
+  # editable version cannot receive 1.1's notes. Empty means "whatever is editable", which a dry run reports and a
+  # write refuses.
+  APP_VERSION: "1.1.0"
   # i18n code -> App Store Connect locale.
   STORE_LOCALES: '{"en":"en-US","ar":"ar-SA","es":"es-ES","fr":"fr-FR","de":"de-DE"}'
 
@@ -104,6 +108,14 @@ jobs:
           keywords = (root / "en-US/keywords.txt").read_text(encoding="utf-8").strip()
           if ", " in keywords:
               raise SystemExit("English keywords must have no spaces after commas")
+
+          pinned = os.environ.get("APP_VERSION", "").strip()
+          if pinned:
+              print(f"App Store version pinned to {pinned}: deliver edits that version and no other.")
+          else:
+              print("No APP_VERSION set: the write would target whichever version is editable.")
+              if os.environ.get("DRY_RUN") == "false":
+                  raise SystemExit("Refusing to write without APP_VERSION: a write must name the version it edits.")
           print("Bundle ID, language coverage and metadata field limits verified.")
           PY
 
@@ -135,6 +147,7 @@ jobs:
           print(f"- Next editable version/review/release: name, subtitle, keywords, description and release notes for "
                 f"{', '.join(expected)}, and any of those localizations that do not exist yet are created.")
           print("- No screenshots, binary upload, or App Review submission.")
+          print(f"- Version pinned: {os.environ.get('APP_VERSION') or 'none, so a write would be refused'}.")
           print("- Write mode requires `game_fixes_ready=true`.")
           PY
           echo "Dry run only; no App Store Connect request was made."
@@ -196,11 +209,21 @@ jobs:
           # Everything else is staged on the existing editable App Store version. --languages is what makes App
           # Store Connect create a localization that does not exist yet: fastlane activates every locale in that
           # list before it writes, so a language added to the manifest and given a folder appears in one run.
+          # The version is pinned so deliver cannot edit a different one: with --app_version it makes sure that
+          # version exists on App Store Connect and targets it.
+          version_flag=()
+          if [ -n "${APP_VERSION:-}" ]; then
+            version_flag=(--app_version "$APP_VERSION")
+          else
+            echo "APP_VERSION is empty; refusing to write to an unknown version"
+            exit 1
+          fi
           fastlane deliver \
             --api_key_path "$ASC_API_KEY_JSON" \
             --app_identifier "$PACKAGE_ID" \
             --metadata_path store/fastlane/metadata \
             --languages "$STORE_LOCALE_LIST" \
+            "${version_flag[@]}" \
             --edit_live false \
             --skip_binary_upload true \
             --skip_screenshots true \
