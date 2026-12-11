@@ -461,12 +461,7 @@ var _ar_bank: Array = []
 
 func start_generated_job(type: String, seed_value: int, difficulty: int, twist: int) -> String:
 	if _ar_bank.is_empty():
-		for jid in content.jobs:
-			if content.jobs[jid].type == "word_garden" and not content.jobs[jid].get("generated", false):
-				var ar: Dictionary = content.jobs[jid].sets.ar
-				for w in ar.targets + ar.extras:
-					if not _ar_bank.has(w):
-						_ar_bank.append(w)
+		_ar_bank = WordLogic.bank("ar")   # the dictionary Content completed with every word the levels ship
 	var lvl := JobGenerator.generate(type, seed_value, difficulty, twist, _ar_bank)
 	if lvl.is_empty():
 		return ""

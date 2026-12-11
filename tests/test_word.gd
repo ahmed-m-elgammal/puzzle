@@ -57,4 +57,11 @@ func run() -> void:
 	t.check(WordLogic.try_word(w2, [], [], "BUS").kind == "extra", "word_02 accepts BUS")
 	t.check(WordLogic.is_solved(w2, [0, 1, 2]) and not WordLogic.is_solved(w2, [0, 1]), "an accepted extra never finishes the board")
 	t.check(not c.jobs["word_02"].sets.en.extras.has("BUS"), "expanding the accepted set leaves the level data alone")
-	t.check(WordLogic.bank("en").size() > 200 and WordLogic.bank("ar").size() >= 0, "the word bank loads")
+	t.check(WordLogic.bank("en").size() > 200, "the English bank loads")
+	t.check(WordLogic.bank("ar").size() >= 20, "the Arabic bank carries the words the levels ship")
+	for id in ids:
+		for w in c.jobs[id].sets.ar.targets + c.jobs[id].sets.ar.extras:
+			t.check(WordLogic.bank("ar").has(str(w).to_upper()), "the Arabic bank lists " + str(w))
+	var before := WordLogic.bank("ar").size()
+	WordLogic.add_words("ar", ["بحر", "ززززززز"])
+	t.check(WordLogic.bank("ar").size() == before + 1, "adding a shipped word twice adds it once")
