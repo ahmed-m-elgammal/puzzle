@@ -1,134 +1,172 @@
 class_name CollectionScreen
 extends Control
+## Collection: everything the garden has given up so far, as shelves that fill.
+## The number at the top right is the whole collection; each shelf keeps its own quiet count.
+## A thing that has not been found yet is a faint sketch of its own shape, with no label.
 
 signal letter_requested(letter: Dictionary)
-## Collection: discovered merge items (silhouettes for unknown), keepsakes, completed pages.
+signal view_chosen(id: String)
+
+const MARGIN := 28
+const CHAIN_ICON := 88.0
+const CHAIN_ROW := 156.0
+const KEEPSAKE_ICON := 84.0
+const KEEPSAKE_ROW := 152.0
+const DECO_ICON := 72.0
+const DECO_ROW := 148.0
+const OUTFIT_ICON := 80.0
+const OUTFIT_ROW := 148.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for s in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + s, 28)
+		m.add_theme_constant_override("margin_" + s, MARGIN)
 	add_child(m)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	m.add_child(sc)
+	# Room on the right for the scroll bar, so no shelf count and no shelf edge runs under it.
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_right", 20)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(pad)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 16)
-	sc.add_child(v)
-	v.add_child(UI.label(Loc.t("nav.collection"), "title", "ink", HORIZONTAL_ALIGNMENT_LEFT))
-	v.add_child(_achievements_panel())
-	v.add_child(_leaderboard_panel())
-	Platform.note_panel_opened()
+	v.add_theme_constant_override("separation", 0)
+	pad.add_child(v)
+	var head := ViewHeader.new().setup(
+		[{"id": "collection", "text": Loc.t("nav.collection")}, {"id": "achievements", "text": Loc.t("ach.title")}],
+		"collection", _total_count())
+	head.chosen.connect(func(id: String): view_chosen.emit(id))
+	v.add_child(head)
 	for cid in Game.content.chains:
-		var chain: Dictionary = Game.content.chains[cid]
-		var p := DPanel.new("card", 16)
-		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var b := p.body()
-		var tiers_found := 0
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 24)
-		for t in chain.tiers:
-			var known := Game.merge.discovered.has(t.item_id)
-			if known:
-				tiers_found += 1
-			var col := VBoxContainer.new()
-			var ic := ItemIcon.new().setup(t.item_id)
-			ic.silhouette = not known
-			ic.custom_minimum_size = Vector2(110, 110)
-			col.add_child(ic)
-			col.add_child(UI.label(UI.item_name(t.item_id) if known else Loc.t("collection.unknown"), "small", "ink" if known else "pencil"))
-			row.add_child(col)
-		b.add_child(UI.label(("%s   %d من %d" if Loc.is_rtl() else "%s   %d / %d") % [Loc.t(chain.name_key), tiers_found, chain.tiers.size()], "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-		b.add_child(row)
-		v.add_child(p)
-	# golden rares: merge-kind items tagged category:golden, discovered via merge play or golden rewards
-	var gp := DPanel.new("card", 16)
-	gp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var gb := gp.body()
-	gb.add_child(UI.label(Loc.t("collection.golden"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	var grow2 := HFlowContainer.new()
-	grow2.add_theme_constant_override("separation", 24)
+		v.add_child(_chain_shelf(str(cid)))
+	v.add_child(_golden_shelf())
+	v.add_child(_keepsake_shelf())
+	v.add_child(_decoration_shelf())
+	v.add_child(_outfit_shelf())
+	v.add_child(UI.spacer(Vector2(0, 28), false))
+	v.add_child(_letters_panel())
+	v.add_child(UI.spacer(Vector2(0, 24), false))
+	v.add_child(_leaderboard_panel())
+	v.add_child(UI.spacer(Vector2(0, 28), false))
+	Platform.note_panel_opened()
+
+## "found / total" across every shelf, so the whole collection has one number.
+func _total_count() -> String:
+	var found := 0
+	var total := 0
+	for cid in Game.content.chains:
+		for t in (Game.content.chains[cid].tiers as Array):
+			total += 1
+			if Game.merge.discovered.has(str(t.item_id)):
+				found += 1
+	for iid in _golden_ids():
+		total += 1
+		if Game.merge.discovered.has(iid):
+			found += 1
+	for kid in Game.content.keepsakes:
+		total += 1
+		if Game.world.keepsakes.has(kid):
+			found += 1
+	for did in Game.content.decorations:
+		total += 1
+		if Game.world.owned_decorations.has(did):
+			found += 1
+	for oid in Game.content.outfits:
+		total += 1
+		if Game.world.owned_outfits.has(oid):
+			found += 1
+	return "%d / %d" % [found, total]
+
+func _chain_shelf(cid: String) -> CollectionShelf:
+	var chain: Dictionary = Game.content.chains[cid]
+	var entries := []
+	var found := 0
+	for t in (chain.tiers as Array):
+		var id := str(t.item_id)
+		var known := Game.merge.discovered.has(id)
+		if known:
+			found += 1
+		entries.append(_entry(id, known, false))
+	return CollectionShelf.new().setup(Loc.t(str(chain.name_key)), "%d / %d" % [found, entries.size()],
+		entries, CHAIN_ICON, CHAIN_ROW)
+
+func _golden_shelf() -> CollectionShelf:
+	var entries := []
+	var found := 0
+	for id in _golden_ids():
+		var known := Game.merge.discovered.has(id)
+		if known:
+			found += 1
+		entries.append(_entry(id, known, false))
+	return CollectionShelf.new().setup(Loc.t("collection.golden"), "%d / %d" % [found, entries.size()],
+		entries, CHAIN_ICON, CHAIN_ROW)
+
+func _keepsake_shelf() -> CollectionShelf:
+	var entries := []
+	var found := 0
+	for kid in Game.content.keepsakes:
+		var owned := Game.world.keepsakes.has(kid)
+		if owned:
+			found += 1
+		var d: Dictionary = Game.content.keepsakes[kid]
+		entries.append({"shape": str(d.get("shape", "heart")), "color": str(d.get("color", "rose")),
+			"label": _keepsake_label(str(kid), d), "found": owned})
+	return CollectionShelf.new().setup(Loc.t("collection.keepsakes"), "%d / %d" % [found, entries.size()],
+		entries, KEEPSAKE_ICON, KEEPSAKE_ROW, 6)
+
+## Keepsakes keep their full name for the card that opens on tap; on a shelf they need the short one,
+## because the full names are phrases up to forty-eight characters and cannot sit under an icon.
+func _keepsake_label(id: String, d: Dictionary) -> String:
+	var short_key := "keepsake.short." + id
+	if Loc.has_key(short_key):
+		return Loc.t(short_key)
+	return Loc.t(str(d.get("name_key", "")))
+
+func _decoration_shelf() -> CollectionShelf:
+	var entries := []
+	var found := 0
+	for did in Game.content.decorations:
+		var owned := Game.world.owned_decorations.has(did)
+		if owned:
+			found += 1
+		var d: Dictionary = Game.content.decorations[did]
+		entries.append({"shape": str(d.get("shape", "round")), "color": str(d.get("color", "wood")),
+			"label": Loc.t(str(d.get("name_key", ""))), "found": owned})
+	return CollectionShelf.new().setup(Loc.t("collection.decorations"), "%d / %d" % [found, entries.size()],
+		entries, DECO_ICON, DECO_ROW, 5)
+
+func _outfit_shelf() -> CollectionShelf:
+	var entries := []
+	var found := 0
+	for oid in Game.content.outfits:
+		var owned := Game.world.owned_outfits.has(oid)
+		if owned:
+			found += 1
+		var d: Dictionary = Game.content.outfits[oid]
+		entries.append({"shape": str(d.get("shape", "folded")), "color": str(d.get("color", "sky")),
+			"label": Loc.t(str(d.get("name_key", ""))), "found": owned})
+	return CollectionShelf.new().setup(Loc.t("collection.outfits"), "%d / %d" % [found, entries.size()],
+		entries, OUTFIT_ICON, OUTFIT_ROW, 4)
+
+func _entry(id: String, known: bool, _unused: bool) -> Dictionary:
+	var it: Dictionary = Game.content.item(id)
+	return {"shape": str(it.get("shape", "round")), "color": str(it.get("color", "sky")),
+		"label": UI.item_name(id), "found": known}
+
+func _golden_ids() -> Array:
+	var out := []
 	for iid in Game.content.items:
 		var it: Dictionary = Game.content.items[iid]
-		if not it.get("tags", []).has("category:golden"):
-			continue
-		var gknown := Game.merge.discovered.has(iid)
-		var gcol := VBoxContainer.new()
-		var gic := ItemIcon.new().setup(iid)
-		gic.silhouette = not gknown
-		gic.custom_minimum_size = Vector2(110, 110)
-		gcol.add_child(gic)
-		gcol.add_child(_cap(UI.label(UI.item_name(iid) if gknown else Loc.t("collection.unknown"), "small", "ink" if gknown else "pencil")))
-		grow2.add_child(gcol)
-	gb.add_child(grow2)
-	v.add_child(gp)
-	# keepsakes, data-driven from data/keepsakes.json
-	var kp := DPanel.new("card", 16)
-	kp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var kb := kp.body()
-	kb.add_child(UI.label(Loc.t("collection.keepsakes"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	var krow := HFlowContainer.new()
-	krow.add_theme_constant_override("separation", 24)
-	for kid in Game.content.keepsakes:
-		var kdef: Dictionary = Game.content.keepsakes[kid]
-		var kowned := Game.world.keepsakes.has(kid)
-		var kcol := VBoxContainer.new()
-		var kic := ItemIcon.new()
-		kic.shape = kdef.get("shape", "heart")
-		kic.color_token = kdef.get("color", "rose")
-		kic.silhouette = not kowned
-		kic.custom_minimum_size = Vector2(110, 110)
-		kcol.add_child(kic)
-		kcol.add_child(_cap(UI.label(Loc.t(kdef.name_key) if kowned else Loc.t("collection.unknown"), "small", "ink" if kowned else "pencil")))
-		krow.add_child(kcol)
-	kb.add_child(krow)
-	v.add_child(kp)
-	# decorations and furniture, owned via world.owned_decorations
-	var dp := DPanel.new("card", 16)
-	dp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var db := dp.body()
-	db.add_child(UI.label(Loc.t("collection.decorations"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	var drow := HFlowContainer.new()
-	drow.add_theme_constant_override("separation", 24)
-	for did in Game.content.decorations:
-		var ddef: Dictionary = Game.content.decorations[did]
-		var downed := Game.world.owned_decorations.has(did)
-		var dcol := VBoxContainer.new()
-		var dic := ItemIcon.new().setup(did, true)
-		dic.silhouette = not downed
-		dic.custom_minimum_size = Vector2(110, 110)
-		dcol.add_child(dic)
-		dcol.add_child(_cap(UI.label(Loc.t(ddef.name_key) if downed else Loc.t("collection.unknown"), "small", "ink" if downed else "pencil")))
-		drow.add_child(dcol)
-	db.add_child(drow)
-	v.add_child(dp)
-	# outfits, owned via world.owned_outfits
-	var op := DPanel.new("card", 16)
-	op.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var ob := op.body()
-	ob.add_child(UI.label(Loc.t("collection.outfits"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	var orow := HFlowContainer.new()
-	orow.add_theme_constant_override("separation", 24)
-	for oid in Game.content.outfits:
-		var odef: Dictionary = Game.content.outfits[oid]
-		var oowned := Game.world.owned_outfits.has(oid)
-		var ocol := VBoxContainer.new()
-		var oic := ItemIcon.new()
-		oic.shape = odef.get("shape", "folded")
-		oic.color_token = odef.get("color", "sky")
-		oic.silhouette = not oowned
-		oic.custom_minimum_size = Vector2(110, 110)
-		ocol.add_child(oic)
-		ocol.add_child(_cap(UI.label(Loc.t(odef.name_key) if oowned else Loc.t("collection.unknown"), "small", "ink" if oowned else "pencil")))
-		orow.add_child(ocol)
-	ob.add_child(orow)
-	v.add_child(op)
-	# Air at the end of the list, so the last row is never half-shown at rest.
-	v.add_child(UI.spacer(Vector2(0, 28), false))
-	# letters and memories
+		if (it.get("tags", []) as Array).has("category:golden"):
+			out.append(str(iid))
+	return out
+
+## Letters are papers, not shelf things: they keep their own card and their own buttons.
+func _letters_panel() -> DPanel:
 	var lp := DPanel.new("card", 16)
 	lp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var lb := lp.body()
@@ -136,49 +174,14 @@ func _ready() -> void:
 	var got := Story.unlocked_letters(Game.content, Game.world)
 	for lt in got:
 		var is_new := not Game.world.letters_read.has(lt.id)
-		var btn := DButton.make(Loc.t(lt.title_key) + ("  (" + Loc.t("letter.new_tag") + ")" if is_new else ""), "primary" if is_new else "secondary", Vector2(700, 78))
+		var btn := DButton.make(Loc.t(lt.title_key) + ("  (" + Loc.t("letter.new_tag") + ")" if is_new else ""),
+			"secondary", Vector2(700, 78))
 		btn.pressed.connect(func(): letter_requested.emit(lt))
 		lb.add_child(btn)
 	var more := Game.content.letters.size() - got.size()
 	if more > 0:
 		lb.add_child(UI.label(Loc.t("collection.letters_more", {"n": more}), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
-	v.add_child(lp)
-
-## Every achievement, unlocked or not, offline. This list is the source of truth even when Game Center is off.
-func _achievements_panel() -> DPanel:
-	var p := DPanel.new("card", 16)
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var b := p.body()
-	var head := HBoxContainer.new()
-	var t := UI.label(Loc.t("ach.title"), "body", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(t)
-	head.add_child(UI.label(Loc.t("ach.count", {"done": Game.meta.unlocked_count(), "total": Game.meta.total()}), "small", "pencil", HORIZONTAL_ALIGNMENT_RIGHT))
-	b.add_child(head)
-	# A real grid, not a flow: the grid gives every cell in a row the height of the tallest one and every cell in a
-	# column the same width, so a description that wraps to two lines in one language cannot push the rows below it
-	# out of line with the columns beside it.
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 18)
-	for d in Game.meta.defs:
-		var id := str(d.get("id", ""))
-		var on := Game.meta.is_unlocked(id)
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var nm := UI.label(Loc.t(str(d.get("name_key", ""))), "small", "leaf_dark" if on else "pencil", HORIZONTAL_ALIGNMENT_LEFT)
-		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(nm)
-		var txt := Loc.t("ach.hidden_hint") if bool(d.get("hidden", false)) and not on else Loc.t(str(d.get("desc_key", "")))
-		if not on and int(d.get("count", 1)) > 1:
-			txt += "  " + Loc.t("ach.progress", {"n": Game.meta.progress(id), "total": Game.meta.target(id)})
-		var ds := UI.label(txt, "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
-		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(ds)
-		grid.add_child(col)
-	b.add_child(grid)
-	return p
+	return lp
 
 ## The endless-sorting best: always shown locally, and the native board only when the player signed in for it.
 func _leaderboard_panel() -> DPanel:
@@ -203,9 +206,3 @@ func _leaderboard_panel() -> DPanel:
 	b.add_child(row)
 	b.add_child(UI.label(Loc.t("lb.local"), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT))
 	return p
-
-func _cap(l: Label) -> Label:
-	l.custom_minimum_size.x = 120
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l

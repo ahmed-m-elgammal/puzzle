@@ -633,5 +633,13 @@
  "ach.three_stamps.name": "Neat and Tidy",
  "ach.three_stamps.desc": "Earn three stamps on a sorting puzzle.",
  "ach.clean_run.name": "No Help Needed",
- "ach.clean_run.desc": "Finish a puzzle with no hint, undo or restart."
+ "ach.clean_run.desc": "Finish a puzzle with no hint, undo or restart.",
+ "keepsake.short.garden_keepsake": "Pressed flower",
+ "keepsake.short.traveler_keepsake": "Brass button",
+ "keepsake.short.bookshop_keepsake": "Bookmark",
+ "keepsake.short.market_keepsake": "Ribbon spool",
+ "keepsake.short.greenhouse_keepsake": "Glass shard",
+ "keepsake.short.nook_keepsake": "Nook button",
+ "keepsake.short.button_jar_keepsake": "Button jar",
+ "keepsake.short.market_bell_keepsake": "Copper bell"
 }
