@@ -28,6 +28,12 @@ func attach(s: Dictionary) -> void:
 func available() -> bool:
 	return bridge != null
 
+## Whether asking the player is worth anything here. The bridge loads the plugin's script wherever the addon is,
+## but only a phone has a system that can deliver a notification: on desktop and in the browser the ask would be
+## a dead button, so the card does not offer it there.
+func can_ask() -> bool:
+	return bridge != null and (OS.has_feature("ios") or OS.has_feature("android"))
+
 func permission() -> String:
 	return str(state.get("permission", "unknown"))
 

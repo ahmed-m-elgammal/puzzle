@@ -114,7 +114,7 @@ func _build() -> void:
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nr.add_child(nl)
 	var nb := DButton.make(Loc.t(Notify.status_key()), "primary" if Notify.permission() == "granted" else "secondary", Vector2(240, 68))
-	nb.disabled = not Notify.available()
+	nb.disabled = not Notify.can_ask()      # the same gate as the card: nowhere to deliver a nudge, nothing to offer
 	nb.pressed.connect(func():
 		match Notify.permission():
 			"granted": Notify.disable()

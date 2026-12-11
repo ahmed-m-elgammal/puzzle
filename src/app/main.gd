@@ -471,7 +471,7 @@ func _show_whats_new_once() -> void:
 		Game.notify_state["asked_at"] = int(Time.get_unix_time_from_system())
 		Game.save_now()
 		_close(box[0])
-	box[0] = _modal(WhatsNewCard.make(yes, no))
+	box[0] = _modal(WhatsNewCard.make(yes, no, Notify.can_ask()))
 
 ## The one rating ask: the first spot the player restores, once per install. Only reachable from a delivery that
 ## succeeded, so a failed puzzle never brings it up, and the flag is set as the card is shown, so "Not now" is final.
