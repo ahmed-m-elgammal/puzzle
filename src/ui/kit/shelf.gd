@@ -41,6 +41,9 @@ func _draw() -> void:
 	if cols <= 0:
 		return
 	var cell := size.x / float(cols)
+	# Every cell reserves the same label line whether or not it has one: an empty slot keeps the
+	# grid, so items, labels and shelf edges line up row after row and every shelf is one height.
+	var label_band := 26.0
 	for i in entries.size():
 		var e: Dictionary = entries[i]
 		var r := i / cols
@@ -52,8 +55,8 @@ func _draw() -> void:
 		var label := str(e.get("label", ""))
 		if found and label != "":
 			var w := cell - 10.0
-			draw_multiline_string(f, Vector2(cx - w * 0.5, top + icon + 22.0), label, HORIZONTAL_ALIGNMENT_CENTER,
-				w, small, 1, Doodle.col("ink"))
+			draw_multiline_string(f, Vector2(cx - w * 0.5, top + icon + label_band), label,
+				HORIZONTAL_ALIGNMENT_CENTER, w, small, 1, Doodle.col("ink"))
 	for r in rows():
 		var edge := float(r) * row_h + row_h - 6.0
 		Doodle.line(self, Vector2(0, edge), Vector2(size.x, edge), Doodle.col("wood", 0.5), 3.0, _seed + float(r))

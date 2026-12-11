@@ -13,7 +13,7 @@ const CHAIN_ROW := 156.0
 const KEEPSAKE_ICON := 84.0
 const KEEPSAKE_ROW := 152.0
 const DECO_ICON := 72.0
-const DECO_ROW := 140.0
+const DECO_ROW := 148.0
 const OUTFIT_ICON := 80.0
 const OUTFIT_ROW := 148.0
 
