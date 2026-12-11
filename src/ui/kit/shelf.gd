@@ -12,6 +12,8 @@ var icon := 88.0
 var row_h := 152.0
 var _seed := 1.0
 
+signal item_tapped(entry: Dictionary)
+
 func setup(t: String, c: String, list: Array, icon_px: float, row_px: float, cells_per_row: int = 0) -> CollectionShelf:
 	title = t
 	count = c
@@ -21,7 +23,7 @@ func setup(t: String, c: String, list: Array, icon_px: float, row_px: float, cel
 	per_row = cells_per_row
 	_seed = float(abs(t.hash()) % 40)
 	custom_minimum_size = Vector2(0, row_h * float(rows()))
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 	return self
 
@@ -29,6 +31,22 @@ func rows() -> int:
 	if per_row <= 0:
 		return 1
 	return int(ceil(float(entries.size()) / float(per_row)))
+
+## Each thing on the shelf is its own target, at least a comfortable touch tall.
+func _gui_input(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var cols := entries.size() if per_row <= 0 else per_row
+	if cols <= 0:
+		return
+	var cell := size.x / float(cols)
+	var hit_h := maxf(UI.min_touch(), row_h)
+	for i in entries.size():
+		var r := i / cols
+		var top := float(r) * row_h
+		if Rect2(cell * float(i % cols), top, cell, hit_h).has_point(e.position):
+			item_tapped.emit(entries[i])
+			return
 
 func _draw() -> void:
 	var f := get_theme_default_font()

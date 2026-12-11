@@ -647,5 +647,14 @@
  "ach.group.people": "The neighbours",
  "ach.group.letters": "Letters",
  "ach.group.workbench": "The workbench",
- "ach.group.touch": "Small touches"
+ "ach.group.touch": "Small touches",
+ "keepsake.from_place": "From {place}",
+ "keepsake.line.garden_keepsake": "Picked the day the beds came back, and pressed between two pages so it would keep.",
+ "keepsake.line.traveler_keepsake": "It came off a coat that had been further than the lane. Nobody came back for it.",
+ "keepsake.line.bookshop_keepsake": "Quill marked his place with it, then gave it away. The flower has not moved since.",
+ "keepsake.line.market_keepsake": "Left on the counter after the ribbons were measured out. Tansy said to keep it.",
+ "keepsake.line.greenhouse_keepsake": "A corner of the roof pane that broke the winter before. It still lets the light through.",
+ "keepsake.line.nook_keepsake": "One of the buttons off the nook cushion. Marmalade pulled it loose and rolled it under the bench.",
+ "keepsake.line.button_jar_keepsake": "Odd buttons from seven coats, kept in a jar on the shelf because no two of them match.",
+ "keepsake.line.market_bell_keepsake": "It hung over the stall and rang when the wind got under the awning. The wind is still in it."
 }
