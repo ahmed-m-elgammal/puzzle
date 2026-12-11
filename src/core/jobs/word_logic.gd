@@ -15,6 +15,20 @@ static func bank(locale: String) -> Array:
 		_bank = d if d is Dictionary else {"en": [], "ar": []}
 	return _bank.get(locale, [])
 
+## Widens the bank with words the game itself ships. The JSON is the authored source; this only completes the
+## dictionary at run time, so a word one level teaches is accepted in every level whose letters can spell it.
+static func add_words(locale: String, words: Array) -> void:
+	var list := bank(locale)
+	var added := false
+	for w in words:
+		var up := str(w).to_upper()
+		if up.length() < MIN_LEN or list.has(up):
+			continue
+		list.append(up)
+		added = true
+	if added or not _bank.has(locale):
+		_bank[locale] = list
+
 ## The accepted set for a level: what the author listed, plus every bank word the letters can spell. Authors should
 ## not have to list every real word: BUS is a word whether or not word_02 says so, and the player has no way to tell
 ## a listed extra from an unlisted one. Returns a copy, so the level data itself is never touched.

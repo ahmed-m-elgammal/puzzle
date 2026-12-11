@@ -1,5 +1,5 @@
 {
- "note": "Words the word-garden generator may use. Add words here (EN freely; AR only after review, see docs/ARABIC_WORDS.md). The AR list starts as the words already in the hand-made levels; the game also adds those at run time.",
+ "note": "Words the word-garden generator may use, and the only dictionary this game has. Add words here (EN freely; AR only after review, see docs/ARABIC_WORDS.md). The AR list holds the words the hand-made levels already use; Content adds every word the levels ship at run time, so a word one level teaches is accepted in every level whose letters can spell it.",
  "en": [
   "ABLE",
   "ABS",
@@ -266,5 +266,35 @@
   "WORD",
   "WRIST"
  ],
- "ar": []
+ "ar": [
+  "بحر",
+  "حبر",
+  "زهرة",
+  "زهر",
+  "هرة",
+  "ورقة",
+  "ورق",
+  "شجرة",
+  "شجر",
+  "جرة",
+  "كتاب",
+  "كتب",
+  "تاب",
+  "حديقة",
+  "قدح",
+  "حدة",
+  "مدينة",
+  "مدين",
+  "دين",
+  "مكتبة",
+  "مكتب",
+  "شمسية",
+  "شمس",
+  "تفاحة",
+  "تفاح",
+  "فراشة",
+  "فراش",
+  "وردة",
+  "ورد"
+ ]
 }
