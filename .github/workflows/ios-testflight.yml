@@ -216,12 +216,14 @@ jobs:
             echo "com.apple.developer.game-center is missing from the built app"; exit 1; }
           unzip -l build/ios/LittleLines.ipa | grep -i 'GodotApplePluginsGameCenter' || {
             echo "the Game Center addon is not inside the app bundle"; exit 1; }
-          # The nudge plugin is a static library linked into the binary, not a file in the bundle, so the proof
-          # that it is inside the app is its own init symbol in the executable. This is the check that would have
-          # caught a build where the game asks for a permission it cannot use.
+          # The nudge plugin is a static library linked into the binary, not a file in the bundle. Its sources are
+          # compiled with -fvisibility=hidden, so the init function is not an exported symbol and nm -g cannot see
+          # it (checking that failed a build whose plugin was linked fine). The Objective-C class the plugin
+          # registers survives in the executable whatever the visibility, so that is the proof that the code is
+          # inside the app: a build that asks for the notification permission without the plugin cannot pass.
           bin="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
-          if ! { nm -g "$bin" 2>/dev/null | grep -q notification_scheduler_plugin_init || strings "$bin" | grep -q notification_scheduler_plugin_init; }; then
-            echo "NotificationSchedulerPlugin is not linked into the app: the nudge permission would be asked by a game that cannot schedule a notification"; exit 1
+          if ! strings "$bin" | grep -q 'NSPService'; then
+            echo "NotificationSchedulerPlugin is not inside the app: no NSPService class in the executable"; exit 1
           fi
           echo "entitlement, Game Center addon and NotificationSchedulerPlugin present in the app"
 
