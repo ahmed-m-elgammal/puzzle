@@ -641,5 +641,11 @@
  "keepsake.short.greenhouse_keepsake": "قطعة زجاج",
  "keepsake.short.nook_keepsake": "زرّ الركن",
  "keepsake.short.button_jar_keepsake": "جرة أزرار",
- "keepsake.short.market_bell_keepsake": "جرس نحاسي صغير"
+ "keepsake.short.market_bell_keepsake": "جرس نحاسي صغير",
+ "ach.group.garden": "الحديقة",
+ "ach.group.playing": "اللعب",
+ "ach.group.people": "الجيران",
+ "ach.group.letters": "الرسائل",
+ "ach.group.workbench": "طاولة العمل",
+ "ach.group.touch": "لمسات صغيرة"
 }
