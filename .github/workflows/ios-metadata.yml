@@ -1,0 +1,209 @@
+---
+name: App Store metadata (manual only)
+
+# Installed but never run by itself: workflow_dispatch only, dry run by default, and write mode refuses unless the
+# game fixes are confirmed. It never uploads a binary, never touches screenshots and never submits for review.
+#
+# Which languages it pushes is read from data/i18n/locales.json, the same manifest the game reads, so a language
+# added to the game reaches the store without a second list to remember. The i18n code -> App Store locale mapping
+# is the one thing that stays written down here, because it is the one thing the manifest cannot know.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview proposed metadata only. Keep enabled until ready to write."
+        required: true
+        type: boolean
+        default: true
+      game_fixes_ready:
+        description: "Confirm game fixes are in the intended release build. Required for any metadata write."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.3.0"
+  PACKAGE_ID: ${{ vars.PACKAGE_ID }}
+  # i18n code -> App Store Connect locale.
+  STORE_LOCALES: '{"en":"en-US","ar":"ar-SA","es":"es-ES","fr":"fr-FR","de":"de-DE"}'
+
+jobs:
+  metadata:
+    runs-on: macos-14
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve the store locales from the language manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          from pathlib import Path
+          store = json.loads(os.environ["STORE_LOCALES"])
+          manifest = json.loads(Path("data/i18n/locales.json").read_text(encoding="utf-8"))
+          # Primary first, then the manifest's own order, without repeating the primary: the manifest lists it
+          # in "primary" and again in "locales".
+          codes = []
+          for code in [manifest["primary"]] + [e["code"] for e in manifest["locales"]]:
+              if code not in codes:
+                  codes.append(code)
+          unknown = [c for c in codes if c not in store]
+          if unknown:
+              raise SystemExit(f"language(s) in data/i18n/locales.json with no App Store locale: {unknown}")
+          locales = [store[c] for c in codes]
+          print("STORE_LOCALE_LIST=" + ",".join(locales))
+          print("STORE_LOCALE_COUNT=" + str(len(locales)))
+          print(f"Store locales from the manifest: {', '.join(locales)}")
+          PY
+
+      - name: Verify bundle ID, language coverage and metadata limits
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          test -n "$PACKAGE_ID" || { echo "Repository variable PACKAGE_ID is missing"; exit 1; }
+          test "$PACKAGE_ID" = "com.littleline.game" || { echo "PACKAGE_ID does not match the verified iOS preset and live listing"; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path("store/fastlane/metadata")
+          expected = os.environ["STORE_LOCALE_LIST"].split(",")
+          folders = sorted(p.name for p in root.iterdir() if p.is_dir())
+
+          extra = [f for f in folders if f not in expected]
+          if extra:
+              raise SystemExit(f"metadata folder(s) for a language the game does not speak: {extra}. "
+                               f"The manifest names {expected}.")
+
+          missing = [loc for loc in expected if loc not in folders]
+          if missing:
+              print(f"no listing copy yet for: {', '.join(missing)}")
+              if os.environ.get("DRY_RUN") == "false":
+                  raise SystemExit("Refusing to write: the game speaks " + ", ".join(expected) +
+                                   " and these have no metadata yet: " + ", ".join(missing))
+
+          for locale in expected:
+              folder = root / locale
+              if not folder.is_dir():
+                  continue
+              for field in ("name", "subtitle", "keywords", "promotional_text", "description", "release_notes"):
+                  if not (folder / f"{field}.txt").is_file():
+                      raise SystemExit(f"Missing {folder / (field + '.txt')}")
+              for field, limit in (("name", 30), ("subtitle", 30), ("keywords", 100)):
+                  if len((folder / f"{field}.txt").read_text(encoding="utf-8").strip()) > limit:
+                      raise SystemExit(f"{field} exceeds {limit} characters for {locale}")
+
+          keywords = (root / "en-US/keywords.txt").read_text(encoding="utf-8").strip()
+          if ", " in keywords:
+              raise SystemExit("English keywords must have no spaces after commas")
+          print("Bundle ID, language coverage and metadata field limits verified.")
+          PY
+
+      - name: Print exact proposed changes only
+        if: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import os
+          from pathlib import Path
+          root = Path("store/fastlane/metadata")
+          expected = os.environ["STORE_LOCALE_LIST"].split(",")
+          print("## Proposed listing fields (dry run)")
+          print("No App Store Connect request was made. Nothing was changed.\n")
+          print(f"Locales from data/i18n/locales.json: {', '.join(expected)}\n")
+          for locale in expected:
+              print(f"### {locale}")
+              folder = root / locale
+              if not folder.is_dir():
+                  print("- no listing copy yet, so this locale would be skipped and a write refused\n")
+                  continue
+              for field in ("name", "subtitle", "keywords", "promotional_text", "description", "release_notes"):
+                  value = (folder / f"{field}.txt").read_text(encoding="utf-8").strip()
+                  print(f"- **{field}**: {value}")
+              print()
+          print("### Effect")
+          print("- Immediate live edit: en-US promotional text only.")
+          print(f"- Next editable version/review/release: name, subtitle, keywords, description and release notes for "
+                f"{', '.join(expected)}, and any of those localizations that do not exist yet are created.")
+          print("- No screenshots, binary upload, or App Review submission.")
+          print("- Write mode requires `game_fixes_ready=true`.")
+          PY
+          echo "Dry run only; no App Store Connect request was made."
+
+      - name: Stop unless fixes are confirmed
+        if: ${{ !inputs.dry_run && !inputs.game_fixes_ready }}
+        run: |
+          echo "Write blocked: confirm game_fixes_ready only after fixes are in the intended build."
+          exit 1
+
+      - name: Set up Ruby
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Fastlane
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+        run: gem install fastlane --no-document
+
+      - name: Upload metadata only
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PACKAGE_ID" || { echo "PACKAGE_ID is missing"; exit 1; }
+          test -n "$APPSTORE_API_KEY_ID" || { echo "APPSTORE_API_KEY_ID is missing"; exit 1; }
+          test -n "$APPSTORE_API_ISSUER_ID" || { echo "APPSTORE_API_ISSUER_ID is missing"; exit 1; }
+          test -n "$APPSTORE_API_PRIVATE_KEY" || { echo "APPSTORE_API_PRIVATE_KEY is missing"; exit 1; }
+          export ASC_API_KEY_JSON="$RUNNER_TEMP/appstore-connect-api-key.json"
+          trap 'rm -f "$ASC_API_KEY_JSON"' EXIT
+          python3 - <<'PY'
+          import json, os
+          payload = {
+              "key_id": os.environ["APPSTORE_API_KEY_ID"],
+              "issuer_id": os.environ["APPSTORE_API_ISSUER_ID"],
+              "key": os.environ["APPSTORE_API_PRIVATE_KEY"],
+              "in_house": False,
+          }
+          with open(os.environ["ASC_API_KEY_JSON"], "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
+          PY
+          # Only the live-editable en-US promotional text is written to the live page.
+          fastlane deliver \
+            --api_key_path "$ASC_API_KEY_JSON" \
+            --app_identifier "$PACKAGE_ID" \
+            --metadata_path store/fastlane/metadata-live \
+            --edit_live true \
+            --skip_binary_upload true \
+            --skip_screenshots true \
+            --skip_metadata false \
+            --submit_for_review false \
+            --overwrite_screenshots false
+          # Everything else is staged on the existing editable App Store version. --languages is what makes App
+          # Store Connect create a localization that does not exist yet: fastlane activates every locale in that
+          # list before it writes, so a language added to the manifest and given a folder appears in one run.
+          fastlane deliver \
+            --api_key_path "$ASC_API_KEY_JSON" \
+            --app_identifier "$PACKAGE_ID" \
+            --metadata_path store/fastlane/metadata \
+            --languages "$STORE_LOCALE_LIST" \
+            --edit_live false \
+            --skip_binary_upload true \
+            --skip_screenshots true \
+            --skip_metadata false \
+            --submit_for_review false \
+            --overwrite_screenshots false
