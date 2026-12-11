@@ -10,7 +10,7 @@ signal completed(steps: int, stamps: int)
 
 var level: Dictionary
 var wset: Dictionary
-var arabic := false
+var rtl_letters := false   # from the manifest: joined letters read right to left
 var order: Array = []          # tile slot -> letter index
 var picked: Array = []         # slots in the order tapped
 var found: Array = []
@@ -35,7 +35,7 @@ var _btns := {}                # name -> Rect2
 
 func setup(lv: Dictionary, _content: Content) -> void:
 	level = lv
-	arabic = Loc.locale == "ar"
+	rtl_letters = Locales.letter_joining(Loc.locale)
 	wset = WordLogic.set_for(lv, Loc.locale)
 	restart()
 
@@ -230,7 +230,7 @@ func _draw() -> void:
 		var y0 := _slots.position.y + ti * rowh + (rowh - bs) / 2.0
 		var done := found.has(ti)
 		for k in L:
-			var kx := (L - 1 - k) if arabic else k
+			var kx := (L - 1 - k) if rtl_letters else k
 			var r := Rect2(Vector2(x0 + kx * (bs + 6.0), y0), Vector2(bs, bs))
 			var glow := hint_target == ti and hint_tier != 1
 			Doodle.shape(self, Doodle.round_rect_pts(r, bs * 0.2), "leaf" if done else "card", float(ti * 9 + k), 3.0, "ink", 1.0 if done else 0.85)

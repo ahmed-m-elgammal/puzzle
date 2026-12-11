@@ -137,14 +137,23 @@ static func apply(c: Content, pack: Dictionary) -> Array:
 ## New keys only, and every key must exist in both languages.
 static func validate_i18n(i18n: Dictionary) -> Array:
 	var errs: Array = []
-	var en: Dictionary = i18n.get("en", {})
-	var ar: Dictionary = i18n.get("ar", {})
-	for k in en:
-		if not ar.has(k):
-			errs.append("string %s has no Arabic text" % k)
-	for k in ar:
-		if not en.has(k):
-			errs.append("string %s has no English text" % k)
+	var primary := Locales.primary()
+	var base: Dictionary = i18n.get(primary, {})
+	if base.is_empty():
+		for code in i18n:
+			if not (i18n[code] as Dictionary).is_empty():
+				errs.append("string pack has %s text but no %s text" % [code, primary])
+		return errs
+	for code in i18n:
+		if code == primary:
+			continue
+		var other: Dictionary = i18n.get(code, {})
+		for k in base:
+			if not other.has(k):
+				errs.append("string %s has no %s text" % [k, code])
+		for k in other:
+			if not base.has(k):
+				errs.append("string %s has no %s text" % [k, primary])
 	return errs
 
 ## Full pipeline used by the game and tests. Loads built-ins, applies packs in order, validates.
@@ -154,7 +163,9 @@ static func build_content(packs: Array, root: String = "res://data") -> Dictiona
 	c.load_all(root)
 	var applied: Array = []
 	var rejected: Array = []
-	var strings := {"en": {}, "ar": {}}
+	var strings := {}
+	for code in Locales.codes():
+		strings[code] = {}
 	for p in packs:
 		var trial := Content.new()
 		trial.load_all(root)

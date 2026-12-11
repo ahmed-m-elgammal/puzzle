@@ -20,7 +20,6 @@ const MERGE_ROOTS := ["seed_packet", "twig_bundle", "paper_scraps"]
 const HINTS := {"water_path": "hint.water_plain", "tool_repair": "hint.tool_plain", "pattern_plant": "hint.plant_copy", "route_connect": "hint.route_plain", "vine_trail": "hint.vine_plain", "seed_rows": "hint.seed_plain", "shelf_order": "hint.shelf_plain", "torn_page": "hint.torn_plain", "fair_scales": "hint.scales_plain", "exact_change": "hint.change_plain",
 	"spot_find": "hint.spot_plain", "memory_sequence": "hint.chime_plain", "nonogram": "hint.nono_plain", "word_garden": "hint.word_plain", "merge_board": "hint.merge_plain"}
 
-static var _bank: Dictionary = {}
 
 static func level_id(type: String, seed_value: int, difficulty: int, twist: int) -> String:
 	return "gen_%s_%d_%d_%d" % [type, seed_value, difficulty, twist]
@@ -334,10 +333,7 @@ static func _nono(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
 
 # ---------------------------------------------------------------- word garden
 static func _bank_words(locale: String, extra: Array) -> Array:
-	if _bank.is_empty():
-		var d = Content.read_json("res://data/word_bank.json")
-		_bank = d if d is Dictionary else {"en": [], "ar": []}
-	var out: Array = (_bank.get(locale, []) as Array).duplicate()
+	var out: Array = WordLogic.bank(locale).duplicate()
 	for w in extra:
 		if not out.has(w):
 			out.append(w)
@@ -351,15 +347,29 @@ static func _word_set(rng: RandomNumberGenerator, words: Array, d: int, tw: int)
 	var bases := words.filter(func(w): return w.length() >= min_base and w.length() <= 3 + d + 1 and w.length() <= 7)
 	if bases.is_empty():
 		return {}
-	var base: String = _pick(rng, bases)
+	# a small dictionary can pick a base whose letters spell almost nothing: try a few before giving up, so a
+	# language with a modest word list still gets boards at every difficulty
+	var base := ""
 	var letters := []
-	for i in base.length():
-		letters.append(base[i])
-	letters = _shuffle(rng, letters)
-	var sub := words.filter(func(w): return w.length() >= WordLogic.MIN_LEN and _spellable(letters, w) and w != base)
-	sub = _shuffle(rng, sub)
-	var targets := [base]
+	var sub := []
 	var n_t := mini(2 + d, 6)
+	for attempt in mini(bases.size(), 12):
+		var cand: String = _pick(rng, bases)
+		var cl := []
+		for i in cand.length():
+			cl.append(cand[i])
+		cl = _shuffle(rng, cl)
+		var csub := words.filter(func(w): return w.length() >= WordLogic.MIN_LEN and _spellable(cl, w) and w != cand)
+		if 1 + csub.size() < 3:
+			continue
+		base = cand
+		letters = cl
+		sub = _shuffle(rng, csub)
+		if 1 + sub.size() >= n_t:
+			break
+	if base == "":
+		return {}
+	var targets := [base]
 	for w in sub:
 		if targets.size() >= n_t:
 			break
@@ -376,12 +386,18 @@ static func _word_set(rng: RandomNumberGenerator, words: Array, d: int, tw: int)
 	targets.sort_custom(func(a, b): return a.length() > b.length())
 	return {"letters": letters, "targets": targets, "extras": extras}
 
-static func _word(rng: RandomNumberGenerator, d: int, tw: int, extra_ar: Array) -> Dictionary:
-	var en := _word_set(rng, _bank_words("en", []), d, tw)
-	var ar := _word_set(rng, _bank_words("ar", extra_ar), d, tw)
-	if en.is_empty() or ar.is_empty():
-		return {}
-	return {"sets": {"en": en, "ar": ar}, "min_moves": en.targets.size()}
+static func _word(rng: RandomNumberGenerator, d: int, tw: int, extra: Array) -> Dictionary:
+	# one set per language in the manifest. A board must be playable in every language the game ships: if one
+	# language's dictionary cannot make a board, the generator gives up and the caller replays a hand-made level,
+	# rather than handing an Arabic player a board of Latin letters
+	var sets := {}
+	for code in Locales.codes():
+		var s := _word_set(rng, _bank_words(code, extra), d, tw)
+		if s.is_empty():
+			return {}
+		sets[code] = s
+	var first: Dictionary = sets[Locales.primary()]
+	return {"sets": sets, "min_moves": first.targets.size()}
 
 # ---------------------------------------------------------------- merge basket
 static func _merge(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:

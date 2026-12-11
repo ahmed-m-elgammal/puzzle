@@ -40,8 +40,31 @@ func run() -> void:
 	bad.sets.en.targets = ["RAIN", "ZEBRA"]
 	t.check(not WordLogic.validate(bad).is_empty(), "word that cannot be spelled is rejected")
 	var bad2: Dictionary = c.jobs["word_01"].duplicate(true)
-	bad2.sets.erase("ar")
-	t.check(not WordLogic.validate(bad2).is_empty(), "missing Arabic set is rejected")
+	bad2.sets.erase(Locales.primary())
+	t.check(not WordLogic.validate(bad2).is_empty(), "a level with no primary-language set is rejected")
+	var other := ""
+	for code in Locales.codes():
+		if code != Locales.primary():
+			other = code
+			break
+	var bad3: Dictionary = c.jobs["word_01"].duplicate(true)
+	bad3.sets.erase(other)
+	t.check(WordLogic.validate(bad3).is_empty(), "a missing non-primary set falls back instead of failing")
+
+	# a generated board must be playable in every language the game ships, or not be offered at all
+	var generated := 0
+	var incomplete := 0
+	for seed_value in [1, 7, 23, 101, 777, 4242]:
+		for difficulty in [1, 2, 3, 4]:
+			var glv: Dictionary = JobGenerator.generate("word_garden", seed_value, difficulty, 0)
+			if glv.is_empty():
+				continue
+			generated += 1
+			for code in Locales.codes():
+				if not glv.sets.has(code):
+					incomplete += 1
+	t.check(generated > 0, "the generator still makes word boards")
+	t.check(incomplete == 0, "every generated word board carries a set for every manifest language")
 	var doc := FileAccess.get_file_as_string("res://docs/ARABIC_WORDS.md")
 	for id in ids:
 		for w in c.jobs[id].sets.ar.targets:

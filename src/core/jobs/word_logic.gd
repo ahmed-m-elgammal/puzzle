@@ -12,7 +12,7 @@ static var _bank: Dictionary = {}
 static func bank(locale: String) -> Array:
 	if _bank.is_empty():
 		var d = Content.read_json(BANK_PATH)
-		_bank = d if d is Dictionary else {"en": [], "ar": []}
+		_bank = d if d is Dictionary else {}
 	return _bank.get(locale, [])
 
 ## Widens the bank with words the game itself ships. The JSON is the authored source; this only completes the
@@ -33,7 +33,7 @@ static func add_words(locale: String, words: Array) -> void:
 ## not have to list every real word: BUS is a word whether or not word_02 says so, and the player has no way to tell
 ## a listed extra from an unlisted one. Returns a copy, so the level data itself is never touched.
 static func set_for(level: Dictionary, locale: String) -> Dictionary:
-	var out: Dictionary = level.sets.get(locale, level.sets.en).duplicate(true)
+	var out: Dictionary = level.sets.get(locale, level.sets.get(Locales.primary(), {})).duplicate(true)
 	var targets: Array = out.get("targets", [])
 	var extras: Array = (out.get("extras", []) as Array).duplicate()
 	var letters: Array = out.get("letters", [])
@@ -88,10 +88,13 @@ static func stamps_for(misses: int) -> int:
 static func validate(level: Dictionary) -> Array:
 	var errs := []
 	var id: String = level.get("id", "?")
-	for loc in ["en", "ar"]:
-		if not level.get("sets", {}).has(loc):
-			errs.append("%s has no %s word set" % [id, loc])
-			continue
+	# the primary language must be playable; any other language may be missing and falls back to it
+	for loc in level.get("sets", {}).keys():
+		if not Locales.has(loc):
+			errs.append("%s has a word set for unknown locale %s" % [id, loc])
+	if not level.get("sets", {}).has(Locales.primary()):
+		errs.append("%s has no %s word set" % [id, Locales.primary()])
+	for loc in level.get("sets", {}).keys():
 		var s: Dictionary = level.sets[loc]
 		if s.letters.size() < 3 or s.letters.size() > 7:
 			errs.append("%s %s needs 3 to 7 letters" % [id, loc])

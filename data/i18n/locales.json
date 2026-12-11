@@ -1,0 +1,27 @@
+{
+  "primary": "en",
+  "locales": [
+    {
+      "code": "en",
+      "name": "English",
+      "direction": "ltr",
+      "font": "",
+      "order": 10
+    },
+    {
+      "code": "ar",
+      "name": "العربية",
+      "direction": "rtl",
+      "font": "res://assets/fonts/NotoNaskhArabic.ttf",
+      "order": 20,
+      "letter_joining": true
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "direction": "ltr",
+      "font": "",
+      "order": 30
+    }
+  ]
+}

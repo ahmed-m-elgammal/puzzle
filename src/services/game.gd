@@ -17,7 +17,7 @@ var rewards: RewardService
 var dealer: PuzzleDealer
 var deal_rng := RandomNumberGenerator.new()
 var saver := SaveService.new()
-var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "music_vol": 0.5, "audio_v": 2, "sfx_vol": 0.9, "locale": "en", "time_of_day": "auto"}
+var settings := {"music": true, "sfx": true, "haptics": true, "reduced_motion": false, "music_vol": 0.5, "audio_v": 2, "sfx_vol": 0.9, "locale": Locales.primary(), "time_of_day": "auto"}
 var tutorial: Dictionary = {}
 var puzzle_in_progress: Dictionary = {}
 var analytics_log: Array = []   # local only, never transmitted
@@ -138,6 +138,8 @@ func apply_settings() -> void:
 	Sfx.sfx_on = settings.sfx
 	Sfx.volume = float(settings.get("sfx_vol", 0.9))
 	Music.refresh()
+	if not Locales.has(str(settings.locale)):
+		settings.locale = Locales.primary()      # a save from a build that shipped a language this one does not
 	Loc.set_locale(settings.locale)
 	settings_changed.emit()
 
@@ -448,12 +450,10 @@ func _level_for(d: Dictionary) -> String:
 		return "" if order.is_empty() else order[int(d.seed) % order.size()]
 	return start_generated(int(d.seed), int(d.difficulty))
 
-var _ar_bank: Array = []
-
 func start_generated_job(type: String, seed_value: int, difficulty: int, twist: int) -> String:
-	if _ar_bank.is_empty():
-		_ar_bank = WordLogic.bank("ar")   # the dictionary Content completed with every word the levels ship
-	var lvl := JobGenerator.generate(type, seed_value, difficulty, twist, _ar_bank)
+	# WordLogic's dictionary already holds every word the levels ship (Content completes it on load), so the
+	# generator needs no per-language list handed to it here
+	var lvl := JobGenerator.generate(type, seed_value, difficulty, twist, [])
 	if lvl.is_empty():
 		return ""
 	content.jobs[lvl.id] = lvl

@@ -127,9 +127,13 @@ func _build() -> void:
 	var ll := UI.label(Loc.t("settings.language"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lr.add_child(ll)
-	for loc in ["en", "ar"]:
-		var lb := DButton.make("English" if loc == "en" else "العربية", "primary" if Game.settings.locale == loc else "secondary", Vector2(180, 68))
-		lb.pressed.connect(func(): Game.set_setting("locale", loc); language_changed.emit())
+	# one button per language in data/i18n/locales.json: the name comes from the manifest, and the row shares its
+	# width between however many there are, so a fourth language cannot overflow it
+	for e in Locales.entries():
+		var code: String = e.code
+		var lb := DButton.make(Locales.display_name(code), "primary" if Game.settings.locale == code else "secondary", Vector2(120, 68))
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lb.pressed.connect(func(): Game.set_setting("locale", code); language_changed.emit())
 		lr.add_child(lb)
 	b.add_child(lr)
 	var priv := UI.label(Loc.t("settings.privacy"), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)

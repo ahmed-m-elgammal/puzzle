@@ -98,7 +98,7 @@ func load_all(root: String = "res://data") -> void:
 ## Every word a word-garden level ships joins the dictionary, in both languages. The bank file is what the generator
 ## draws from; this makes it complete at run time, so a word one level teaches is accepted everywhere it can be spelled.
 func _grow_word_bank() -> void:
-	for loc in ["en", "ar"]:
+	for loc in Locales.codes():
 		var words := []
 		for id in jobs:
 			if str(jobs[id].get("type", "")) != "word_garden":

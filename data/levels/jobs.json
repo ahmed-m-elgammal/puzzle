@@ -6825,6 +6825,20 @@
       "حبر"
      ],
      "extras": []
+    },
+    "es": {
+     "letters": [
+      "R",
+      "O",
+      "S",
+      "A"
+     ],
+     "targets": [
+      "ROSA",
+      "OSA",
+      "ORA"
+     ],
+     "extras": []
     }
    },
    "min_moves": 3,
@@ -6875,6 +6889,18 @@
       "هرة"
      ],
      "extras": []
+    },
+    "es": {
+     "letters": [
+      "S",
+      "O",
+      "L"
+     ],
+     "targets": [
+      "SOL",
+      "LOS"
+     ],
+     "extras": []
     }
    },
    "min_moves": 3,
@@ -6920,6 +6946,22 @@
      "targets": [
       "ورقة",
       "ورق"
+     ],
+     "extras": []
+    },
+    "es": {
+     "letters": [
+      "F",
+      "L",
+      "O",
+      "R",
+      "A"
+     ],
+     "targets": [
+      "FLOR",
+      "FLORA",
+      "OLA",
+      "LORA"
      ],
      "extras": []
     }
@@ -6969,6 +7011,21 @@
       "شجرة",
       "شجر",
       "جرة"
+     ],
+     "extras": []
+    },
+    "es": {
+     "letters": [
+      "H",
+      "O",
+      "J",
+      "A",
+      "S"
+     ],
+     "targets": [
+      "HOJA",
+      "HOJAS",
+      "OSA"
      ],
      "extras": []
     }
@@ -7028,6 +7085,22 @@
      "extras": [
       "تاب"
      ]
+    },
+    "es": {
+     "letters": [
+      "T",
+      "I",
+      "E",
+      "R",
+      "R",
+      "A"
+     ],
+     "targets": [
+      "TIERRA",
+      "TIRA",
+      "ARTE"
+     ],
+     "extras": []
     }
    },
    "min_moves": 5,
@@ -7097,6 +7170,23 @@
      "extras": [
       "حدة"
      ]
+    },
+    "es": {
+     "letters": [
+      "P",
+      "L",
+      "A",
+      "N",
+      "T",
+      "A"
+     ],
+     "targets": [
+      "PLANTA",
+      "PLATA",
+      "PALA",
+      "TAPA"
+     ],
+     "extras": []
     }
    },
    "min_moves": 5,
@@ -7163,6 +7253,21 @@
       "دين"
      ],
      "extras": []
+    },
+    "es": {
+     "letters": [
+      "F",
+      "U",
+      "E",
+      "N",
+      "T",
+      "E"
+     ],
+     "targets": [
+      "FUENTE",
+      "ENTE"
+     ],
+     "extras": []
     }
    },
    "min_moves": 4,
@@ -7227,6 +7332,24 @@
       "كتب"
      ],
      "extras": []
+    },
+    "es": {
+     "letters": [
+      "T",
+      "I",
+      "J",
+      "E",
+      "R",
+      "A",
+      "S"
+     ],
+     "targets": [
+      "TIJERAS",
+      "TIJERA",
+      "ARTE",
+      "TIRA"
+     ],
+     "extras": []
     }
    },
    "min_moves": 4,
@@ -7279,6 +7402,23 @@
      "targets": [
       "شمسية",
       "شمس"
+     ],
+     "extras": []
+    },
+    "es": {
+     "letters": [
+      "S",
+      "E",
+      "M",
+      "I",
+      "L",
+      "L",
+      "A"
+     ],
+     "targets": [
+      "SEMILLA",
+      "MISA",
+      "LIMA"
      ],
      "extras": []
     }
@@ -7341,6 +7481,20 @@
       "تفاح"
      ],
      "extras": []
+    },
+    "es": {
+     "letters": [
+      "V",
+      "E",
+      "R",
+      "D",
+      "E"
+     ],
+     "targets": [
+      "VERDE",
+      "VER"
+     ],
+     "extras": []
     }
    },
    "min_moves": 4,
@@ -7393,6 +7547,22 @@
      "targets": [
       "فراشة",
       "فراش"
+     ],
+     "extras": []
+    },
+    "es": {
+     "letters": [
+      "S",
+      "O",
+      "M",
+      "B",
+      "R",
+      "A"
+     ],
+     "targets": [
+      "SOMBRA",
+      "RAMO",
+      "SOM"
      ],
      "extras": []
     }
@@ -7459,6 +7629,21 @@
      "targets": [
       "وردة",
       "ورد"
+     ],
+     "extras": []
+    },
+    "es": {
+     "letters": [
+      "C",
+      "A",
+      "M",
+      "I",
+      "N",
+      "O"
+     ],
+     "targets": [
+      "CAMINO",
+      "MANO"
      ],
      "extras": []
     }

@@ -211,7 +211,13 @@ func _draw_container(cid: String, is_valid: bool) -> void:
 	var f := get_theme_default_font()
 	# symbol + label (rule never conveyed by colour alone)
 	_draw_symbol(cdef.get("symbol", "star"), rr.position + Vector2(50, 44), 26.0)
-	draw_string(f, rr.position + Vector2(92, 56), Loc.t(cdef.label_key), HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 110, 34, Doodle.col("ink"))
+	# a label that is longer than the drawer shrinks to fit instead of being cut off
+	var lbl := Loc.t(cdef.label_key)
+	var lw := rr.size.x - 110.0
+	var fs := 34
+	while fs > 20 and f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > lw:
+		fs -= 2
+	draw_string(f, rr.position + Vector2(92, 56), lbl, HORIZONTAL_ALIGNMENT_LEFT, lw, fs, Doodle.col("ink"))
 	# capacity pips
 	var cap := int(cdef.capacity)
 	var cnt: int = rt.placed[cid].size()

@@ -2474,6 +2474,21 @@
       "EVIL",
       "VILE"
      ]
+    },
+    "es": {
+     "letters": [
+      "V",
+      "I",
+      "E",
+      "N",
+      "T",
+      "O"
+     ],
+     "targets": [
+      "VIENTO",
+      "VINO"
+     ],
+     "extras": []
     }
    },
    "twist": 0,
@@ -2525,6 +2540,21 @@
       "POSH",
       "HOP"
      ]
+    },
+    "es": {
+     "letters": [
+      "P",
+      "O",
+      "S",
+      "T",
+      "E"
+     ],
+     "targets": [
+      "POSTE",
+      "PESO",
+      "TOPE"
+     ],
+     "extras": []
     }
    },
    "twist": 1,

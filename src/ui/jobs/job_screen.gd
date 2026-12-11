@@ -99,7 +99,7 @@ func _ready() -> void:
 	bm.add_theme_constant_override("margin_bottom", 10)
 	bm.add_child(bottom)
 	root.add_child(bm)
-	msg_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_RIGHT if Loc.locale == "ar" else HORIZONTAL_ALIGNMENT_LEFT)
+	msg_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_RIGHT if Loc.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT)
 	msg_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(msg_label)
