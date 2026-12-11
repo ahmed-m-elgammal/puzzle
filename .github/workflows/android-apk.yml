@@ -15,6 +15,7 @@ on:
     paths:
       - "src/**"
       - "assets/**"
+      - "addons/**"
       - "data/**"
       - "packs/**"
       - "project.godot"
