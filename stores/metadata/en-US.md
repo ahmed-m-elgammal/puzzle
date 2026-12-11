@@ -47,7 +47,7 @@ No two pages ask the same thing:
 - Merge basket: pair up pieces until the goal is built
 - Vine trail, Seed rows, Shelf order, Torn page, Fair scales and Exact change
 
-Nothing is timed. There are no lives and no energy. When a page gets stubborn, a hint starts to glow on its own, and gentle stamps keep score without ever stopping you.
+Nothing is timed. There are no lives and no energy. When a page gets stubborn, a hint starts to glow on its own, and gentle stars keep score without ever stopping you.
 
 A PLACE THAT COMES BACK
 Every restored spot changes the drawing. A path clears, a greenhouse roof closes, a lamp post goes up and the lane begins to glow. The residents notice. They write letters, remember what you fixed, and ask for small favours in their own time.
