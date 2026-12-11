@@ -41,6 +41,40 @@ static func cost_of(st: Array) -> int:
 		c += int(v)
 	return c
 
+## The fewest taps that balance the pans, with one placement that does it: {cost, state}. Every weight has
+## three places, so a board of seven weights is a few thousand states, cheap enough to prove rather than trust.
+## Returns {-1, []} when nothing balances.
+static func cheapest(level: Dictionary) -> Dictionary:
+	var n: int = level.weights.size()
+	if n < 1 or n > 8:
+		return {"cost": -1, "state": []}
+	var total := 1
+	for i in n:
+		total *= 3
+	var best := -1
+	var best_state := []
+	for k in total:
+		var st := []
+		var left := int(level.fixed)
+		var right := 0
+		var cost := 0
+		var v := k
+		for i in n:
+			var place := v % 3
+			v = v / 3
+			st.append(place)
+			cost += place
+			if place == 1:
+				right += int(level.weights[i])
+			elif place == 2:
+				left += int(level.weights[i])
+		if left != right:
+			continue
+		if best < 0 or cost < best:
+			best = cost
+			best_state = st
+	return {"cost": best, "state": best_state}
+
 ## {weight, to}: the first weight not yet where the stored answer wants it. {} when solved.
 static func hint(level: Dictionary, st: Array) -> Dictionary:
 	if is_solved(level, st):
@@ -69,6 +103,13 @@ static func validate(level: Dictionary) -> Array:
 		errs.append("%s stored answer does not balance" % id)
 	if int(level.min_moves) != cost_of(level.solution):
 		errs.append("%s min_moves is wrong" % id)
+	# The stored answer must be the cheapest balance, or the board finishes earlier than it claims and a
+	# player who taps the obvious pair is done before the puzzle starts.
+	var cheap := cheapest(level)
+	if int(cheap.cost) < 0:
+		errs.append("%s cannot balance at all" % id)
+	elif int(cheap.cost) != cost_of(level.solution):
+		errs.append("%s can be balanced in %d taps, but its stored answer takes %d" % [id, int(cheap.cost), cost_of(level.solution)])
 	if is_solved(level, new_state(level)):
 		errs.append("%s starts balanced" % id)
 	return errs

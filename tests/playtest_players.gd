@@ -625,16 +625,20 @@ static func scales(level: Dictionary) -> Dictionary:
 	var id := str(level.id)
 	var st: Array = ScalesLogic.new_state(level)
 	var want: Array = level.solution
+	var answer_cost := ScalesLogic.cost_of(want)
+	var taps := 0
 	for i in st.size():
 		var turns := 0
 		while int(st[i]) != int(want[i]) and turns < 3:
 			st = ScalesLogic.cycled(st, i)
 			r.moves += 1
+			taps += 1
 			turns += 1
+			# The stored answer is the cheapest balance, so nothing shorter may already balance.
+			if ScalesLogic.is_solved(level, st) and taps != answer_cost:
+				r.errors.append("%s: balanced after %d taps, its answer takes %d" % [id, taps, answer_cost])
 		if int(st[i]) != int(want[i]):
 			r.errors.append("%s: weight %d cannot reach its pan" % [id, i])
-		if ScalesLogic.is_solved(level, st) and i != st.size() - 1:
-			r.errors.append("%s: balanced after %d of %d weights" % [id, i + 1, st.size()])
 	if not ScalesLogic.is_solved(level, st):
 		r.errors.append("%s: the pans never balance" % id)
 	r.min = int(level.min_moves)
