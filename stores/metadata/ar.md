@@ -46,7 +46,7 @@ Long version, fits 100 characters but not 100 bytes:
 No spaces after commas. Words already in the name and subtitle (خطوط، صغيرة، ألغاز، هادئة، حديقة، تعود، للحياة، إعلانات) are left out on purpose, since Apple indexes those already.
 
 ### Description [4000]
-1670 characters / 3006 bytes (limit 4000).
+1636 characters / 2944 bytes (limit 4000).
 ```
 دفتر رسم تُرك ناقصاً.
 
@@ -77,7 +77,7 @@ No spaces after commas. Words already in the name and subtitle (خطوط، صغ�
 
 بلغتين: العب بالعربية أو بالإنجليزية، بتخطيط من اليمين إلى اليسار وخط عربي.
 
-صنعه مطوّر واحد يحب الأشياء الصغيرة المرتبة. فإن كنت تحب الألغاز البطيئة والأدراج المرتبة والصفحات التي تمتلئ أمام عينيك، فهذا الدفتر تُرك لك.
+صنعه شخص واحد يحب الأشياء الصغيرة المرتبة. وإن كنت تحب الألغاز الهادئة والأدراج المرتبة، فهذا الدفتر ينتظرك.
 ```
 
 ### What's New, 1.1 (version page)
