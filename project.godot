@@ -33,3 +33,8 @@ Music="*res://src/services/music.gd"
 Game="*res://src/services/game.gd"
 Platform="*res://src/services/platform.gd"
 Notify="*res://src/services/notify.gd"
+ShareSheet="*res://src/services/share_sheet.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg")
