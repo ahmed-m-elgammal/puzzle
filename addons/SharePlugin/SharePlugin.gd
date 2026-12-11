@@ -1,6 +1,13 @@
 #
 # © 2024-present https://github.com/cengiz-pz
 #
+## Little Lines local change, two lines, both needed for the CI build:
+##  - the dependency below is written in Gradle's group:artifact:version form. The plugin shipped
+##    "androidx-appcompat:1.7.1", which Gradle reads as group "androidx-appcompat", artifact "1.7.1", version "" and
+##    cannot resolve ("Could not find androidx-appcompat:1.7.1:").
+##  - add_custom_type is called with a null icon: the shipped line preloads icon.png, and a preload of a texture
+##    fails wherever the asset import cache has not been built yet (a fresh CI checkout), which makes the whole
+##    plugin script fail to parse.
 
 @tool
 extends EditorPlugin
@@ -9,7 +16,7 @@ const PLUGIN_NODE_TYPE_NAME = "Share"
 const PLUGIN_PARENT_NODE_TYPE = "Node"
 const PLUGIN_NAME: String = "SharePlugin"
 const PLUGIN_PACKAGE: String = "org.godotengine.plugin.android.share"
-const PLUGIN_DEPENDENCIES: Array = [ "androidx-appcompat:1.7.1" ]
+const PLUGIN_DEPENDENCIES: Array = [ "androidx.appcompat:appcompat:1.7.1" ]
 const IOS_FRAMEWORKS: Array = [ "Foundation.framework", "UIKit.framework" ]
 const IOS_LINKER_FLAGS: Array = [ "-ObjC" ]
 
@@ -27,7 +34,7 @@ var ios_export_plugin: IosExportPlugin
 
 
 func _enter_tree() -> void:
-	add_custom_type(PLUGIN_NODE_TYPE_NAME, PLUGIN_PARENT_NODE_TYPE, preload("%s.gd" % PLUGIN_NODE_TYPE_NAME), preload("icon.png"))
+	add_custom_type(PLUGIN_NODE_TYPE_NAME, PLUGIN_PARENT_NODE_TYPE, preload("%s.gd" % PLUGIN_NODE_TYPE_NAME), null)
 	android_export_plugin = AndroidExportPlugin.new()
 	add_export_plugin(android_export_plugin)
 	ios_export_plugin = IosExportPlugin.new()
