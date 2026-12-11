@@ -28,7 +28,7 @@
  "puzzle.level_title": "Rätsel {n}",
  "puzzle.moves": "Züge: {n}  (2 Sterne bei {goal})",
  "puzzle.hint": "Tipp",
- "puzzle.undo": "Zurück",
+ "puzzle.undo": "Rückgängig",
  "puzzle.tray": "Ablage",
  "puzzle.full": "Voll",
  "puzzle.locked_by": "Öffnet nach: {name}",
