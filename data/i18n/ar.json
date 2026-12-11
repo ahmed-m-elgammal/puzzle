@@ -634,5 +634,9 @@
  "ach.three_stamps.name": "مرتّب وأنيق",
  "ach.three_stamps.desc": "احصل على ثلاث نجوم في لغز فرز.",
  "ach.clean_run.name": "بلا مساعدة",
- "ach.clean_run.desc": "أكمل لغزًا بلا تلميح أو تراجع أو إعادة."
+ "ach.clean_run.desc": "أكمل لغزًا بلا تلميح أو تراجع أو إعادة.",
+ "review.title": "هل الحديقة تعجبك؟",
+ "review.body": "كلمات طيبة على App Store تساعد غيرك من اللاعبين على إيجاد اللعبة.",
+ "review.rate": "التقييم",
+ "review.later": "ليس الآن"
 }
