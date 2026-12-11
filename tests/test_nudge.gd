@@ -85,7 +85,7 @@ func _copy() -> void:
 	var fallback: Array = NudgePlan.plan(facts, now, 0).get("items", [])
 	t.check(str(fallback[0].copy) == "fallback", "with nothing true in the save, the fallback copy is used")
 	t.check(str(fallback[0].title_key) == "nudge.fallback.title", "the fallback title key is the planner's")
-	t.check(int(fallback[0].args.days) == NudgePlan.FIRST_DAYS, "the fallback says how many days it will have been")
+	t.check(not (fallback[0].args as Dictionary).has("days"), "the quiet line no longer counts the days away")
 	# a waiting visitor wins
 	var with_visitor := facts.duplicate()
 	with_visitor["visitor"] = {"resident": "visitor:juniper", "item": "folded_note", "place": "quiet_garden"}

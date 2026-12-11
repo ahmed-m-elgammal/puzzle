@@ -132,4 +132,4 @@ static func _copy(facts: Dictionary, index: int, days: int) -> Dictionary:
 		var pp := str(pj.get("place", place))
 		return {"copy": "project", "args": {"project": str(pj.get("id", "")), "item": str(pj.get("item", "")), "place": pp},
 			"action": {"action": "page", "place": pp}}
-	return {"copy": "fallback", "args": {"days": days, "place": place}, "action": {"action": "page", "place": place}}
+	return {"copy": "fallback", "args": {"place": place}, "action": {"action": "page", "place": place}}

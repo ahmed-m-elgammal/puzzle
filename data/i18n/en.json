@@ -569,10 +569,10 @@
  "nudge.visitor.body": "{resident} is still waiting in {place} for {item}.",
  "nudge.letter.title": "A letter arrived",
  "nudge.letter.body": "There is a letter from {resident} waiting in {place}.",
- "nudge.project.title": "{place} misses you",
+ "nudge.project.title": "One small thing left",
  "nudge.project.body": "The {project} still needs {item}. Everything else is as you left it.",
  "nudge.fallback.title": "Your garden is quiet",
- "nudge.fallback.body": "It has been {days} days. Come back whenever you like.",
+ "nudge.fallback.body": "Everything is as you left it. Come back whenever you like.",
  "nudge.second.title": "No rush at all",
  "nudge.second.body": "Everything is as you left it in {place}.",
  "ach.first_puzzle.name": "First Lines",
@@ -661,5 +661,9 @@
  "review.title": "Enjoying the garden?",
  "review.body": "A few kind words on the App Store help other gardeners find it.",
  "review.rate": "Rate it",
- "review.later": "Not now"
+ "review.later": "Not now",
+ "whats_new.title": "What is new in 1.1",
+ "whats_new.share": "The share button on the garden sends a picture of it to a friend.",
+ "nudge.channel_name": "Garden nudges",
+ "nudge.channel_desc": "A quiet word when the garden misses you."
 }

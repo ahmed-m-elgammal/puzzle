@@ -37,4 +37,4 @@ ShareSheet="*res://src/services/share_sheet.gd"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg")
+enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg", "res://addons/NotificationSchedulerPlugin/plugin.cfg")
