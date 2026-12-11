@@ -1,1 +1,1 @@
-Fixed valid-word answers in Word Garden, repaired sharing, and improved the rating prompt.
+Spanish, French and German are here, so the game now speaks five languages. Fixed valid-word answers in Word Garden, repaired sharing, and improved the rating prompt.

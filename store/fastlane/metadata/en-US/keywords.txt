@@ -1,1 +1,1 @@
-nonogram,picross,word,sort,merge,tidy,calm,offline,noads,garden,doodle,logic,kids,restore,brain
+nonogram,numbers,sort,word,letters,tidy,calm,sketch,doodle,offline,garden,story,kids,brain,logic

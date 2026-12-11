@@ -4,7 +4,7 @@ Ready to paste. Character counts are the App Store limits in brackets.
 
 ## App name [30]
 ```
-Little Lines: Cozy Puzzle
+Cozy Puzzle: Little Lines
 ```
 25 characters. "Little Lines" alone is already used by other App Store apps, so confirm the name in App Store Connect before submitting. Alternatives: `Cozy Puzzle: Little Lines` (25), `Pip's Sketchbook: Cozy Puzzle` (29).
 

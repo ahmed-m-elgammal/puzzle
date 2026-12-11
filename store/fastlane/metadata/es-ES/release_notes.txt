@@ -1,0 +1,1 @@
+El juego ya habla cinco idiomas: español, inglés, árabe, francés y alemán. Arreglamos las palabras válidas del Jardín de palabras, la función de compartir y el aviso de valoración.
