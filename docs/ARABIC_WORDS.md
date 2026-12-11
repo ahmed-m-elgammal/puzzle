@@ -19,3 +19,6 @@ Each row is a level. Please check that every word is common, correctly spelled a
 New levels 7 to 12 added on Ali's request for more Arabic words. Unsure: مدين (indebted) is correct but less common; فراش as bedding is everyday in some dialects, فراشة the butterfly is standard. Easy to swap. Tiles show each letter on its own, so joining shapes appear only in the spelled word at the top.
 
 Unsure: هرة is correct but less common than قطة for cat; قدح is a cup but literary; حدة is rarely used.
+
+## What is in the code now
+Every word in this table is also in `data/word_bank.json` under `"ar"`, which is the dictionary the game accepts from. `Content` adds any word a level ships to that dictionary at run time as well, so a word one level teaches is accepted in every level whose letters can spell it, exactly as the English bank already works. Adding new words still needs a native check first; this table is the place to list them before they go in.
