@@ -89,14 +89,30 @@ jobs:
           SETTINGS
           # The preset carries no keystore entries; write the debug ones in beside package/signed.
           sed -i "s|^package/signed=true$|package/signed=true\nkeystore/debug=\"${RUNNER_TEMP}/debug.keystore\"\nkeystore/debug_user=\"androiddebugkey\"\nkeystore/debug_password=\"android\"|" export_presets.cfg
-          # The preset asks for an AAB, and Godot only allows that with a Gradle build.
-          # This build is a plain APK made from the export templates, so ask for an APK.
+          # An APK, not an AAB.
           sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=0|' export_presets.cfg
-          sed -i 's|^gradle_build/use_gradle_build=.*|gradle_build/use_gradle_build=false|' export_presets.cfg
+          # Gradle build on, because the project ships Android plugins (the share sheet and the notification
+          # scheduler) and Godot refuses to export the preset at all when plugins are present without it. The
+          # template is installed in the next step.
+          sed -i 's|^gradle_build/use_gradle_build=.*|gradle_build/use_gradle_build=true|' export_presets.cfg
           # A debug build with its own package id installs beside a store build instead of replacing it, so testing
           # an APK no longer costs the player the save that the release copy owns.
           sed -i 's|^package/unique_name=.*|package/unique_name="com.littleline.game.debug"|' export_presets.cfg
           grep -n 'keystore/debug\|gradle_build/\|package/unique_name' export_presets.cfg
+
+      - name: Install the Godot Android build template
+        # A Gradle build needs the template in android/build, and the plugin aars are merged by Gradle rather
+        # than copied into the APK. Same source the release workflow uses: the export templates setup-godot
+        # already installed.
+        run: |
+          set -eu
+          T="$HOME/.local/share/godot/export_templates/${GODOT_VERSION%.0}.stable"
+          [ -d "$T" ] || T="$(find "$HOME" -type d -path '*export_templates/4.3*' -prune | head -n1)"
+          [ -f "$T/android_source.zip" ] || { echo "android_source.zip not found in $T"; exit 1; }
+          mkdir -p android/build
+          unzip -q -o "$T/android_source.zip" -d android/build
+          echo "${GODOT_VERSION%.0}.stable" > android/.build_version
+          ls android/build | head -5
 
       - name: Import project
         run: godot --headless --path . --import || true

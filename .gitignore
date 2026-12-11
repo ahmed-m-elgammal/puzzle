@@ -1,5 +1,8 @@
 *.idsig
 *.import
+# ...except the two addon icons: their EditorPlugins preload them, and without the .import file the plugin
+# script fails to parse in CI, which silently unregisters its export plugin.
+!addons/*/icon.png.import
 .godot/
 build/
 store_shots/
