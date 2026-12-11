@@ -157,7 +157,7 @@ jobs:
           cat "$work/godot_ios/godot_ios.entitlements"
 
 
-      - name: Build the two iOS plugins from source against Godot 4.3
+      - name: Rebuild both iOS plugins from source and check the committed libraries
         # The published v5.0 libraries for both plugins were compiled against Godot 4.5 and cannot link into a
         # 4.3 app: the archive dies on Span-based core symbols (Object::_uses_signal_mutex,
         # String::append_latin1(Span<char>), Object::assign_class_name_static) that 4.3 does not have. Both
@@ -187,12 +187,27 @@ jobs:
           cp -R "$work/share/ios/godot" "$work/notify/ios/godot"
           ( cd "$work/share/ios" && ./script/build.sh -b )
           ( cd "$work/notify/ios" && ./script/build.sh -b )
+          # The committed libraries under ios/plugins are what the export links, so a fresh clone is correct on
+          # its own. This build is the proof that they can be regenerated against the same engine: each built
+          # library must define the same symbols as its committed copy. Byte equality is not expected, since an
+          # archive carries timestamps, but a library built for another engine or another source differs here.
           for pair in share:SharePlugin notify:NotificationSchedulerPlugin; do
             dir="${pair%%:*}"
             name="${pair##*:}"
-            ls -la "$work/$dir/ios/build/lib"
-            cp "$work/$dir/ios/build/lib/$name.release.a" "ios/plugins/$name.release.a"
-            cp "$work/$dir/ios/build/lib/$name.debug.a" "ios/plugins/$name.debug.a"
+            for target in release debug; do
+              built="$work/$dir/ios/build/lib/$name.$target.a"
+              committed="ios/plugins/$name.$target.a"
+              [ -f "$built" ] || { echo "the source build produced no $name.$target.a"; exit 1; }
+              [ -f "$committed" ] || { echo "ios/plugins/$name.$target.a is missing from the repo"; exit 1; }
+              nm -g --defined-only "$built" | awk 'NF >= 3 {print $NF}' | sort -u > "$RUNNER_TEMP/built.txt"
+              nm -g --defined-only "$committed" | awk 'NF >= 3 {print $NF}' | sort -u > "$RUNNER_TEMP/committed.txt"
+              if ! diff -q "$RUNNER_TEMP/built.txt" "$RUNNER_TEMP/committed.txt" > /dev/null; then
+                echo "ios/plugins/$name.$target.a does not match a fresh build from source:"
+                diff "$RUNNER_TEMP/built.txt" "$RUNNER_TEMP/committed.txt" | head -n 20
+                exit 1
+              fi
+              echo "$name.$target.a: $(wc -l < "$RUNNER_TEMP/committed.txt" | tr -d ' ') symbols, matches the source build"
+            done
           done
           ls -la ios/plugins
 
