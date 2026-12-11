@@ -633,5 +633,13 @@
  "ach.three_stamps.name": "مرتّب وأنيق",
  "ach.three_stamps.desc": "احصل على ثلاث نجوم في لغز فرز.",
  "ach.clean_run.name": "بلا مساعدة",
- "ach.clean_run.desc": "أكمل لغزًا بلا تلميح أو تراجع أو إعادة."
+ "ach.clean_run.desc": "أكمل لغزًا بلا تلميح أو تراجع أو إعادة.",
+ "keepsake.short.garden_keepsake": "زهرة مضغوطة",
+ "keepsake.short.traveler_keepsake": "زرّ نحاسي",
+ "keepsake.short.bookshop_keepsake": "علامة كتاب",
+ "keepsake.short.market_keepsake": "بكرة شريط",
+ "keepsake.short.greenhouse_keepsake": "قطعة زجاج",
+ "keepsake.short.nook_keepsake": "زرّ الركن",
+ "keepsake.short.button_jar_keepsake": "جرة أزرار",
+ "keepsake.short.market_bell_keepsake": "جرس نحاسي صغير"
 }
