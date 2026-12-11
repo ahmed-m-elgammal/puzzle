@@ -6,6 +6,9 @@ extends Control
 ## store line because the friend who receives it is the only free install channel this game has.
 
 const SIZE := Vector2i(1080, 1920)
+## The big title is the game's own name and the small line under it is the App Store listing's name. They
+## disagree today on purpose: the listing is still "Cozy Puzzle: Little Lines" and the rename to "Little Lines"
+## lands with the next version. When it does, change `listing` (and the store line if it moves) so the two agree.
 
 var garden: Texture2D
 var title_en := ""
