@@ -641,5 +641,11 @@
  "keepsake.short.greenhouse_keepsake": "Glass shard",
  "keepsake.short.nook_keepsake": "Nook button",
  "keepsake.short.button_jar_keepsake": "Button jar",
- "keepsake.short.market_bell_keepsake": "Copper bell"
+ "keepsake.short.market_bell_keepsake": "Copper bell",
+ "ach.group.garden": "The garden",
+ "ach.group.playing": "Playing",
+ "ach.group.people": "The neighbours",
+ "ach.group.letters": "Letters",
+ "ach.group.workbench": "The workbench",
+ "ach.group.touch": "Small touches"
 }
