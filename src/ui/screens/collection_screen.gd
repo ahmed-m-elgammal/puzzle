@@ -41,18 +41,33 @@ func _ready() -> void:
 		"collection", _total_count())
 	head.chosen.connect(func(id: String): view_chosen.emit(id))
 	v.add_child(head)
-	for cid in Game.content.chains:
-		v.add_child(_chain_shelf(str(cid)))
-	v.add_child(_golden_shelf())
-	v.add_child(_keepsake_shelf())
-	v.add_child(_decoration_shelf())
-	v.add_child(_outfit_shelf())
+	for sh in _shelves():
+		sh.item_tapped.connect(_open_card)
+		v.add_child(sh)
 	v.add_child(UI.spacer(Vector2(0, 28), false))
 	v.add_child(_letters_panel())
 	v.add_child(UI.spacer(Vector2(0, 24), false))
 	v.add_child(_leaderboard_panel())
 	v.add_child(UI.spacer(Vector2(0, 28), false))
 	Platform.note_panel_opened()
+
+func _shelves() -> Array:
+	var out := []
+	for cid in Game.content.chains:
+		out.append(_chain_shelf(str(cid)))
+	out.append(_golden_shelf())
+	out.append(_keepsake_shelf())
+	out.append(_decoration_shelf())
+	out.append(_outfit_shelf())
+	return out
+
+## The card opens over the dimmed shelf; tapping anywhere on it closes it again.
+func _open_card(entry: Dictionary) -> void:
+	if entry.is_empty():
+		return
+	var card := ItemCard.new().setup(entry)
+	card.dismissed.connect(func(): card.queue_free())
+	add_child(card)
 
 ## "found / total" across every shelf, so the whole collection has one number.
 func _total_count() -> String:
@@ -114,7 +129,9 @@ func _keepsake_shelf() -> CollectionShelf:
 			found += 1
 		var d: Dictionary = Game.content.keepsakes[kid]
 		entries.append({"shape": str(d.get("shape", "heart")), "color": str(d.get("color", "rose")),
-			"label": _keepsake_label(str(kid), d), "found": owned})
+			"label": _keepsake_label(str(kid), d), "found": owned,
+			"full": Loc.t(str(d.get("name_key", ""))), "place": _place_line(d),
+			"line": Loc.t("keepsake.line." + str(kid)) if Loc.has_key("keepsake.line." + str(kid)) else ""})
 	return CollectionShelf.new().setup(Loc.t("collection.keepsakes"), "%d / %d" % [found, entries.size()],
 		entries, KEEPSAKE_ICON, KEEPSAKE_ROW, 6)
 
@@ -126,6 +143,16 @@ func _keepsake_label(id: String, d: Dictionary) -> String:
 		return Loc.t(short_key)
 	return Loc.t(str(d.get("name_key", "")))
 
+## Where it came from, from the keepsake's own place, so the line needs no new content.
+func _place_line(d: Dictionary) -> String:
+	var place_id := str(d.get("place_id", ""))
+	if place_id == "" or not Loc.has_key("keepsake.from_place"):
+		return ""
+	var page: Dictionary = Game.content.pages.get(place_id, {}) if Game.content.pages != null else {}
+	if page.is_empty():
+		return ""
+	return Loc.t("keepsake.from_place", {"place": Loc.t(str(page.get("name_key", "")))})
+
 func _decoration_shelf() -> CollectionShelf:
 	var entries := []
 	var found := 0
@@ -135,7 +162,7 @@ func _decoration_shelf() -> CollectionShelf:
 			found += 1
 		var d: Dictionary = Game.content.decorations[did]
 		entries.append({"shape": str(d.get("shape", "round")), "color": str(d.get("color", "wood")),
-			"label": Loc.t(str(d.get("name_key", ""))), "found": owned})
+			"label": Loc.t(str(d.get("name_key", ""))), "full": "", "place": "", "line": "", "found": owned})
 	return CollectionShelf.new().setup(Loc.t("collection.decorations"), "%d / %d" % [found, entries.size()],
 		entries, DECO_ICON, DECO_ROW, 5)
 
@@ -148,14 +175,14 @@ func _outfit_shelf() -> CollectionShelf:
 			found += 1
 		var d: Dictionary = Game.content.outfits[oid]
 		entries.append({"shape": str(d.get("shape", "folded")), "color": str(d.get("color", "sky")),
-			"label": Loc.t(str(d.get("name_key", ""))), "found": owned})
+			"label": Loc.t(str(d.get("name_key", ""))), "full": "", "place": "", "line": "", "found": owned})
 	return CollectionShelf.new().setup(Loc.t("collection.outfits"), "%d / %d" % [found, entries.size()],
 		entries, OUTFIT_ICON, OUTFIT_ROW, 4)
 
 func _entry(id: String, known: bool, _unused: bool) -> Dictionary:
 	var it: Dictionary = Game.content.item(id)
 	return {"shape": str(it.get("shape", "round")), "color": str(it.get("color", "sky")),
-		"label": UI.item_name(id), "found": known}
+		"label": UI.item_name(id), "full": "", "place": "", "line": "", "found": known}
 
 func _golden_ids() -> Array:
 	var out := []

@@ -647,5 +647,14 @@
  "ach.group.people": "الجيران",
  "ach.group.letters": "الرسائل",
  "ach.group.workbench": "طاولة العمل",
- "ach.group.touch": "لمسات صغيرة"
+ "ach.group.touch": "لمسات صغيرة",
+ "keepsake.from_place": "من {place}",
+ "keepsake.line.garden_keepsake": "قُطفت يوم عادت الأحواض، وضُغطت بين صفحتين لتبقى.",
+ "keepsake.line.traveler_keepsake": "سقطت عن معطفٍ سافر أبعد من الزقاق. ولم يعد أحد لأخذها.",
+ "keepsake.line.bookshop_keepsake": "وضعها كُويل علامةً في كتابه ثم أهداها. والزهرة لم تتحرك منذ ذلك اليوم.",
+ "keepsake.line.market_keepsake": "بقيت على الطاولة بعد أن قيست الشرائط. وقالت تانزي: احتفظ بها.",
+ "keepsake.line.greenhouse_keepsake": "قطعة من زجاج السقف الذي انكسر قبل الشتاء. وما زالت تمرّر الضوء.",
+ "keepsake.line.nook_keepsake": "زرّ من وسادة الركن. شدّه مارمَلَيد حتى انفصل ودحرجه تحت المقعد.",
+ "keepsake.line.button_jar_keepsake": "أزرار متفرقة من سبعة معاطف، في جرة على الرف لأن أيّ زرّين منها لا يتشابهان.",
+ "keepsake.line.market_bell_keepsake": "كانت معلّقة فوق البسطة تدقّ حين تدخل الريح تحت المظلّة. والريح ما زالت فيها."
 }
