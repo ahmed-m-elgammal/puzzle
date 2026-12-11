@@ -384,20 +384,6 @@ func garden_title() -> String:
 func resident_name(rid: String) -> String:
 	return world.names.get(rid, Loc.t("resident." + rid + ".name"))
 
-## Saves the garden picture. Web: a real browser download, returns "". Elsewhere: writes user://my_garden.png and
-## returns "share.saved_app", because that file is inside the app's own storage and no gallery can see it.
-func save_garden_image(img: Image) -> String:
-	if img == null or img.is_empty():
-		return "share.failed"
-	var png := img.save_png_to_buffer()
-	if OS.has_feature("web"):
-		var b64 := Marshalls.raw_to_base64(png)
-		JavaScriptBridge.eval("(function(){var a=document.createElement('a');a.href='data:image/png;base64,%s';a.download='my-garden.png';document.body.appendChild(a);a.click();a.remove();})()" % b64)
-		return ""
-	if img.save_png("user://my_garden.png") != OK:
-		return "share.failed"
-	return "share.saved_app"
-
 # --- garden jobs (water paths, tool repair, pattern planting) ---
 func is_job(id: String) -> bool:
 	return content.jobs.has(id)
