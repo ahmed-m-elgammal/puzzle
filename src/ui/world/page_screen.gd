@@ -54,6 +54,7 @@ var msg: Label
 var label_rects: Dictionary = {}
 var card_lines: Dictionary = {}   # card key -> text actually drawn, read by tests/ui_check.gd
 var capture := false
+var sharing := false
 var hover_free := Vector2.ZERO
 var title_label: Label
 var share_btn: DButton
@@ -112,8 +113,8 @@ func _ready() -> void:
 	progress_label = UI.label("", "body", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
 	b.add_child(progress_label)
 	hud.add_child(card)
-	# A phone has no share sheet to hand this to, so the button says what it actually does there.
-	share_btn = DButton.make(Loc.t("page.share") if OS.has_feature("web") else Loc.t("page.save_pic"), "secondary", Vector2(220, 84))
+	# One button, one thing: the picture goes to the phone's share sheet (or to the browser as a download).
+	share_btn = DButton.make(Loc.t("page.share"), "secondary", Vector2(220, 84))
 	share_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	share_btn.offset_left = -250
 	share_btn.offset_right = -24
@@ -162,7 +163,7 @@ func refresh() -> void:
 	play_btn.text = Loc.t("page.next_puzzle")
 	prev_btn.visible = not Game.dealer.history.is_empty() and not deco_mode
 	title_label.text = _title()
-	share_btn.visible = not deco_mode
+	share_btn.visible = not deco_mode and ShareSheet.available()
 	deco_btn.visible = not Game.world.owned_decorations.is_empty() and _is_garden()
 	deco_btn.text = Loc.t("page.done") if deco_mode else Loc.t("page.decorate")
 	_rebuild_deco_bar()
@@ -325,11 +326,8 @@ func _draw_labels(ci: CanvasItem, off: Vector2, k: float) -> void:
 	label_rects.clear()
 	card_lines.clear()
 	if capture:
-		var cf := get_theme_default_font()
-		var cap := "%s  -  %s" % [_title(), Loc.t("game.title")]
-		var cr := Rect2(Vector2(size.x / 2.0 - 360.0, size.y - 120.0), Vector2(720, 84))
-		Doodle.shape(ci, Doodle.round_rect_pts(cr, 18), "card", 4.0, 4.0)
-		ci.draw_string(cf, cr.position + Vector2(0, 56), cap, HORIZONTAL_ALIGNMENT_CENTER, cr.size.x, 42, Doodle.col("ink"))
+		# The share card in src/ui/share/share_card.gd carries the name and the place, so the picture of the
+		# garden itself is captured clean: no caption card burned into the image.
 		return
 	if deco_mode:
 		return
@@ -586,8 +584,38 @@ func capture_garden() -> Image:
 
 signal shared(error: String)
 func share_garden() -> void:
-	var img: Image = await capture_garden()
-	var err := Game.save_garden_image(img)
-	Game.track("garden_shared", {"ok": err != "share.failed", "web": OS.has_feature("web")})
+	if sharing:
+		return
+	sharing = true
+	var img: Image = await capture_share_card()
+	var err := ShareSheet.share_image(img, _title())
+	Game.track("garden_shared", {"ok": err == "", "web": OS.has_feature("web")})
 	shared.emit(err)
 	msg.text = Loc.t("share.done") if err == "" else Loc.t(err)
+	sharing = false
+
+## The picture that leaves the game: portrait, the garden, the game's name and the words App Store.
+func capture_share_card() -> Image:
+	var garden_img: Image = await capture_garden()
+	var vp := SubViewport.new()
+	vp.size = ShareCard.SIZE
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var card := ShareCard.new()
+	card.size = Vector2(ShareCard.SIZE)
+	if garden_img != null and not garden_img.is_empty():
+		card.garden = ImageTexture.create_from_image(garden_img)
+	card.title_en = Loc.t("game.name_en")
+	card.title_ar = Loc.t("game.name_ar")
+	card.store_line = Loc.t("share.store_line")
+	card.listing = Loc.t("share.listing")
+	card.font_main = Loc.font_main
+	card.font_ar = Loc.font_ar
+	vp.add_child(card)
+	add_child(vp)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	return img
