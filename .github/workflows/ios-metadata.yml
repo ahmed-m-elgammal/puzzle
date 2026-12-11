@@ -72,8 +72,6 @@ jobs:
           PY
           cat "$RUNNER_TEMP/store_locales.env" >> "$GITHUB_ENV"
           echo "Store locales from the manifest: $(sed -n 's/^STORE_LOCALE_LIST=//p' "$RUNNER_TEMP/store_locales.env")"
-          printf '%s\n' "$assignments" >> "$GITHUB_ENV"
-          echo "Store locales from the manifest: $(printf '%s\n' "$assignments" | sed -n 's/^STORE_LOCALE_LIST=//p')"
 
       - name: Verify bundle ID, language coverage and metadata limits
         shell: bash
