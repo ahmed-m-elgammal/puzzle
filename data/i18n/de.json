@@ -435,7 +435,7 @@
  "job.word.hint_slot": "Das leuchtende Wort versteckt sich noch. Seine Kästchen zeigen, wie viele Buchstaben es hat.",
  "job.word.hint_letter": "Der erste Buchstabe ist zu sehen, und sein Plättchen leuchtet.",
  "reject.word_miss": "Das ist kein Wort aus diesem Garten. Versuch ein anderes.",
- "hint.word_first": "Tippe die Buchstaben der Reihe nach an, um die Wörter zu schreiben, und drück dann Prüfen. Ziehen über die Buchstaben geht auch.",
+ "hint.word_first": "Tippe die Buchstaben der Reihe nach an und drück dann Prüfen. Ziehen geht auch.",
  "hint.word_plain": "Schreib jedes Wort des Gartens aus den Buchstaben. Extrawörter sind auch willkommen.",
  "job.vine_trail.title": "Rankenweg {n}",
  "job.vine_trail.btn": "Rankenweg {done}/{total}",
