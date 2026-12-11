@@ -37,7 +37,8 @@ env:
 
 jobs:
   metadata:
-    runs-on: macos-14
+    # macos-14 is retired: a job queued for it is cancelled within seconds and no step ever starts.
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
