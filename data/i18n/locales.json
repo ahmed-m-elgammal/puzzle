@@ -22,6 +22,20 @@
       "direction": "ltr",
       "font": "",
       "order": 30
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "direction": "ltr",
+      "font": "",
+      "order": 40
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "direction": "ltr",
+      "font": "",
+      "order": 50
     }
   ]
 }

@@ -35,6 +35,22 @@ static func make(txt: String, k: String = "secondary", size_v: Vector2 = Vector2
 	b.text = txt
 	return b
 
+## Shrinks the label until it fits inside the button, so a long word in another language is not cut off.
+## Call it after the button is in the tree, when the theme font is available.
+func fit_text(min_size: int = 20) -> void:
+	if _label == null:
+		return
+	var room := custom_minimum_size.x - 40.0
+	if room <= 0:
+		return
+	var f := get_theme_default_font()
+	if f == null:
+		return
+	var fs := 32
+	while fs > min_size and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 2
+	_label.add_theme_font_size_override("font_size", fs)
+
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP

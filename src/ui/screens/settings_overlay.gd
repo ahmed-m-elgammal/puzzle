@@ -127,14 +127,11 @@ func _build() -> void:
 	var ll := UI.label(Loc.t("settings.language"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
 	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lr.add_child(ll)
-	# one button per language in data/i18n/locales.json: the name comes from the manifest, and the row shares its
-	# width between however many there are, so a fourth language cannot overflow it
-	for e in Locales.entries():
-		var code: String = e.code
-		var lb := DButton.make(Locales.display_name(code), "primary" if Game.settings.locale == code else "secondary", Vector2(120, 68))
-		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lb.pressed.connect(func(): Game.set_setting("locale", code); language_changed.emit())
-		lr.add_child(lb)
+	# one row that shows the current language and opens the list. The name comes from the manifest and so does the
+	# list, so a new language is still one file and one line, however many languages there are.
+	var lang_btn := DButton.make(Locales.display_name(Game.settings.locale), "secondary", Vector2(260, 68))
+	lang_btn.pressed.connect(_choose_language)
+	lr.add_child(lang_btn)
 	b.add_child(lr)
 	var priv := UI.label(Loc.t("settings.privacy"), "small", "pencil", HORIZONTAL_ALIGNMENT_LEFT)
 	priv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -153,6 +150,31 @@ func _build() -> void:
 	_footer = rr
 	_fit_scroll.call_deferred(sc, b, rr)
 	_settle.call_deferred()
+
+## The language list, built from the manifest. Tapping one switches the game and closes settings.
+func _choose_language() -> void:
+	for c in get_children():
+		if c is CenterContainer:
+			c.queue_free()
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(cc)
+	var p := DPanel.new("card", 30)
+	cc.add_child(p)
+	var b := p.body()
+	b.custom_minimum_size = Vector2(520, 0)
+	b.add_theme_constant_override("separation", 10)
+	b.add_child(UI.label(Loc.t("settings.language"), "title"))
+	for e in Locales.entries():
+		var code: String = e.code
+		var lb := DButton.make(Locales.display_name(code), "primary" if Game.settings.locale == code else "secondary", Vector2(460, 78))
+		lb.pressed.connect(func():
+			Game.set_setting("locale", code)
+			language_changed.emit())
+		b.add_child(lb)
+	var back := DButton.make(Loc.t("ui.cancel"), "secondary", Vector2(460, 78))
+	back.pressed.connect(_build)
+	b.add_child(back)
 
 func _confirm_reset() -> void:
 	for c in get_children():

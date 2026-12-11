@@ -6839,6 +6839,38 @@
       "ORA"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "M",
+      "O",
+      "N",
+      "T"
+     ],
+     "targets": [
+      "MONT",
+      "MOT",
+      "NOM"
+     ],
+     "extras": [
+      "TON"
+     ]
+    },
+    "de": {
+     "letters": [
+      "B",
+      "R",
+      "O",
+      "T"
+     ],
+     "targets": [
+      "BROT",
+      "ORT",
+      "ROT"
+     ],
+     "extras": [
+      "TOR"
+     ]
     }
    },
    "min_moves": 3,
@@ -6901,6 +6933,38 @@
       "LOS"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "P",
+      "O",
+      "R",
+      "T"
+     ],
+     "targets": [
+      "PORT",
+      "POT",
+      "ROT"
+     ],
+     "extras": [
+      "TOP"
+     ]
+    },
+    "de": {
+     "letters": [
+      "L",
+      "A",
+      "U",
+      "T"
+     ],
+     "targets": [
+      "LAUT",
+      "ALT",
+      "TAL"
+     ],
+     "extras": [
+      "TAU"
+     ]
     }
    },
    "min_moves": 3,
@@ -6964,6 +7028,36 @@
       "LORA"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "F",
+      "A",
+      "I",
+      "M"
+     ],
+     "targets": [
+      "FAIM",
+      "AMI",
+      "MAI"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "T",
+      "R",
+      "O",
+      "G"
+     ],
+     "targets": [
+      "TROG",
+      "ORT",
+      "ROT"
+     ],
+     "extras": [
+      "TOR"
+     ]
     }
    },
    "min_moves": 3,
@@ -7028,6 +7122,44 @@
       "OSA"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "C",
+      "L",
+      "A",
+      "I",
+      "R"
+     ],
+     "targets": [
+      "CLAIR",
+      "AIL",
+      "AIR",
+      "ARC"
+     ],
+     "extras": [
+      "CRI",
+      "LAC"
+     ]
+    },
+    "de": {
+     "letters": [
+      "T",
+      "R",
+      "A",
+      "U",
+      "M"
+     ],
+     "targets": [
+      "TRAUM",
+      "RAUM",
+      "TURM",
+      "ARM"
+     ],
+     "extras": [
+      "ART",
+      "MUT"
+     ]
     }
    },
    "min_moves": 4,
@@ -7099,6 +7231,40 @@
       "TIERRA",
       "TIRA",
       "ARTE"
+     ],
+     "extras": []
+    },
+    "fr": {
+     "letters": [
+      "T",
+      "R",
+      "A",
+      "I",
+      "N"
+     ],
+     "targets": [
+      "TRAIN",
+      "AIR",
+      "ART",
+      "RAT",
+      "TIR"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "L",
+      "E",
+      "I",
+      "S",
+      "E"
+     ],
+     "targets": [
+      "LEISE",
+      "EILE",
+      "SEIL",
+      "EIS",
+      "SEE"
      ],
      "extras": []
     }
@@ -7187,6 +7353,45 @@
       "TAPA"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "M",
+      "A",
+      "I",
+      "S",
+      "O",
+      "N"
+     ],
+     "targets": [
+      "MAISON",
+      "MAIN",
+      "MOIS",
+      "SAIN",
+      "SOIN"
+     ],
+     "extras": [
+      "AMI",
+      "MAI"
+     ]
+    },
+    "de": {
+     "letters": [
+      "P",
+      "I",
+      "N",
+      "S",
+      "E",
+      "L"
+     ],
+     "targets": [
+      "PINSEL",
+      "INSEL",
+      "SPIEL",
+      "SEIL",
+      "EIS"
+     ],
+     "extras": []
     }
    },
    "min_moves": 5,
@@ -7268,6 +7473,42 @@
       "ENTE"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "T",
+      "R",
+      "O",
+      "I",
+      "S"
+     ],
+     "targets": [
+      "TROIS",
+      "SORT",
+      "ROI",
+      "ROT"
+     ],
+     "extras": [
+      "TIR"
+     ]
+    },
+    "de": {
+     "letters": [
+      "S",
+      "O",
+      "R",
+      "T",
+      "E"
+     ],
+     "targets": [
+      "SORTE",
+      "ROSE",
+      "ORT",
+      "ROT"
+     ],
+     "extras": [
+      "TOR"
+     ]
     }
    },
    "min_moves": 4,
@@ -7350,6 +7591,38 @@
       "TIRA"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "C",
+      "A",
+      "R",
+      "T",
+      "E"
+     ],
+     "targets": [
+      "CARTE",
+      "ARC",
+      "ART",
+      "RAT"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "F",
+      "A",
+      "U",
+      "S",
+      "T"
+     ],
+     "targets": [
+      "FAUST",
+      "SAFT",
+      "AST",
+      "TAU"
+     ],
+     "extras": []
     }
    },
    "min_moves": 4,
@@ -7421,6 +7694,40 @@
       "LIMA"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "F",
+      "L",
+      "E",
+      "U",
+      "R"
+     ],
+     "targets": [
+      "FLEUR",
+      "FER",
+      "FEU"
+     ],
+     "extras": [
+      "RUE"
+     ]
+    },
+    "de": {
+     "letters": [
+      "F",
+      "R",
+      "O",
+      "S",
+      "T"
+     ],
+     "targets": [
+      "FROST",
+      "ORT",
+      "ROT"
+     ],
+     "extras": [
+      "TOR"
+     ]
     }
    },
    "min_moves": 3,
@@ -7495,6 +7802,38 @@
       "VER"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "L",
+      "I",
+      "G",
+      "N",
+      "E"
+     ],
+     "targets": [
+      "LIGNE",
+      "LIEN",
+      "GEL",
+      "LIN"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "K",
+      "R",
+      "A",
+      "U",
+      "T"
+     ],
+     "targets": [
+      "KRAUT",
+      "ART",
+      "RAT",
+      "TAU"
+     ],
+     "extras": []
     }
    },
    "min_moves": 4,
@@ -7563,6 +7902,38 @@
       "SOMBRA",
       "RAMO",
       "SOM"
+     ],
+     "extras": []
+    },
+    "fr": {
+     "letters": [
+      "P",
+      "L",
+      "U",
+      "I",
+      "E"
+     ],
+     "targets": [
+      "PLUIE",
+      "EPI",
+      "PEU",
+      "PLI"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "S",
+      "T",
+      "A",
+      "L",
+      "L"
+     ],
+     "targets": [
+      "STALL",
+      "ALT",
+      "AST",
+      "TAL"
      ],
      "extras": []
     }
@@ -7644,6 +8015,43 @@
      "targets": [
       "CAMINO",
       "MANO"
+     ],
+     "extras": []
+    },
+    "fr": {
+     "letters": [
+      "P",
+      "A",
+      "N",
+      "I",
+      "E",
+      "R"
+     ],
+     "targets": [
+      "PANIER",
+      "PAIN",
+      "PARI",
+      "RAIE"
+     ],
+     "extras": [
+      "REIN",
+      "AIR"
+     ]
+    },
+    "de": {
+     "letters": [
+      "G",
+      "A",
+      "R",
+      "T",
+      "E",
+      "N"
+     ],
+     "targets": [
+      "GARTEN",
+      "ART",
+      "ENG",
+      "RAT"
      ],
      "extras": []
     }

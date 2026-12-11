@@ -2489,6 +2489,38 @@
       "VINO"
      ],
      "extras": []
+    },
+    "fr": {
+     "letters": [
+      "R",
+      "O",
+      "U",
+      "T",
+      "E"
+     ],
+     "targets": [
+      "ROUTE",
+      "TOUR",
+      "ROT",
+      "RUE"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "S",
+      "T",
+      "A",
+      "R",
+      "K"
+     ],
+     "targets": [
+      "STARK",
+      "ART",
+      "AST",
+      "RAT"
+     ],
+     "extras": []
     }
    },
    "twist": 0,
@@ -2553,6 +2585,38 @@
       "POSTE",
       "PESO",
       "TOPE"
+     ],
+     "extras": []
+    },
+    "fr": {
+     "letters": [
+      "T",
+      "A",
+      "U",
+      "P",
+      "E"
+     ],
+     "targets": [
+      "TAUPE",
+      "PEAU",
+      "EAU",
+      "PEU"
+     ],
+     "extras": []
+    },
+    "de": {
+     "letters": [
+      "S",
+      "T",
+      "R",
+      "O",
+      "M"
+     ],
+     "targets": [
+      "STROM",
+      "ORT",
+      "ROT",
+      "TOR"
      ],
      "extras": []
     }

@@ -108,11 +108,13 @@ func _build_shell() -> void:
 		var b := DButton.make(Loc.t(tab[1]), "secondary", Vector2(200, 92))
 		b.pressed.connect(func(): go(tab[0]))
 		rail.add_child(b)
+		b.fit_text.call_deferred()   # a long word in another language shrinks instead of running out of the button
 		tab_buttons[tab[0]] = b
 	rail.add_child(UI.spacer())
 	var sb := DButton.make(Loc.t("settings.title"), "secondary", Vector2(200, 84))
 	sb.pressed.connect(open_settings)
 	rail.add_child(sb)
+	sb.fit_text.call_deferred()
 	holder = Control.new()
 	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
