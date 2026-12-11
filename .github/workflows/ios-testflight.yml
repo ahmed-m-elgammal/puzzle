@@ -181,7 +181,7 @@ jobs:
           # that it is inside the app is its own init symbol in the executable. This is the check that would have
           # caught a build where the game asks for a permission it cannot use.
           bin="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
-          if ! { nm -gU "$bin" 2>/dev/null | grep -q notification_scheduler_plugin_init || strings "$bin" | grep -q notification_scheduler_plugin_init; }; then
+          if ! { nm -g "$bin" 2>/dev/null | grep -q notification_scheduler_plugin_init || strings "$bin" | grep -q notification_scheduler_plugin_init; }; then
             echo "NotificationSchedulerPlugin is not linked into the app: the nudge permission would be asked by a game that cannot schedule a notification"; exit 1
           fi
           echo "entitlement, Game Center addon and NotificationSchedulerPlugin present in the app"
