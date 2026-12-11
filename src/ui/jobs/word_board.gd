@@ -89,9 +89,15 @@ func _layout() -> void:
 	var n: int = wset.letters.size()
 	var left_w := minf(size.x * 0.44, size.y * 1.05)
 	var cx := 20.0 + left_w / 2.0
-	var cy := size.y * 0.60
+	# the ring lives between the word strip at the top and the hint line just under the board, so no letter tile
+	# can cover either of them, in any language and whatever the hint's length
+	var top_room := 104.0
+	var bottom_room := 26.0
+	var avail := maxf(size.y - top_room - bottom_room, 120.0)
 	var ring_r := minf(left_w, size.y) * 0.5 - 92.0
 	_tile_r = clampf(ring_r * 0.55, 40.0, 64.0) if n > 3 else 64.0
+	ring_r = minf(ring_r, avail * 0.5 - _tile_r)
+	var cy := top_room + avail * 0.5
 	_ring = Rect2(Vector2(cx - left_w / 2.0, 0), Vector2(left_w, size.y))
 	_tiles = []
 	for i in n:
