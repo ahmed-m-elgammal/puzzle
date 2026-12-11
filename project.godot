@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Little Lines"
+config/version="1.1.0"
 config/icon="res://assets/icon/icon_1024.png"
 boot_splash/bg_color=Color(0.965, 0.937, 0.875, 1)
 boot_splash/image="res://assets/icon/icon_1024.png"

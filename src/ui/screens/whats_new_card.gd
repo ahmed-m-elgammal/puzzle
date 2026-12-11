@@ -11,9 +11,11 @@ static func make(on_nudges: Callable, on_later: Callable, ask_nudges: bool = tru
 	var b := p.body()
 	b.custom_minimum_size = Vector2(820, 0)
 	b.add_child(UI.label(Loc.t("whats_new.title"), "title", "leaf_dark", HORIZONTAL_ALIGNMENT_LEFT))
-	var share := UI.label(Loc.t("whats_new.share"), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
-	share.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_child(share)
+	# One short line each, in the player's words: what is different, not a changelog.
+	for key in ["whats_new.collection", "whats_new.share", "whats_new.puzzles"]:
+		var line := UI.label(Loc.t(key), "body", "ink", HORIZONTAL_ALIGNMENT_LEFT)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_child(line)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	if ask_nudges:

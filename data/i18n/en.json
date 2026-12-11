@@ -663,7 +663,9 @@
  "review.rate": "Rate it",
  "review.later": "Not now",
  "whats_new.title": "What is new in 1.1",
- "whats_new.share": "The share button on the garden sends a picture of it to a friend.",
+ "whats_new.share": "Share on the garden sends a picture of it to a friend.",
  "nudge.channel_name": "Garden nudges",
- "nudge.channel_desc": "A quiet word when the garden misses you."
+ "nudge.channel_desc": "A quiet word when the garden misses you.",
+ "whats_new.collection": "The collection and the achievements are rebuilt: a shelf that fills, and a green stamp for each one you earn.",
+ "whats_new.puzzles": "A few puzzles that used to get stuck now finish."
 }
