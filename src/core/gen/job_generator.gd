@@ -583,7 +583,16 @@ static func _scales(rng: RandomNumberGenerator, d: int, tw: int) -> Dictionary:
 		return {}
 	if d >= 3 and sol.count(2) == 0:
 		return {}
-	return {"fixed": fixed, "weights": weights, "solution": sol, "min_moves": ScalesLogic.cost_of(sol)}
+	var lv := {"fixed": fixed, "weights": weights, "solution": sol, "min_moves": ScalesLogic.cost_of(sol)}
+	# The board is only the puzzle it claims to be if its stored answer is the cheapest balance, so store that
+	# balance rather than the one the dice happened to draw. A pan that balances in a tap or two is not a puzzle.
+	var cheap := ScalesLogic.cheapest(lv)
+	if int(cheap.cost) < 3:
+		return {}
+	if int(cheap.cost) != ScalesLogic.cost_of(sol):
+		lv["solution"] = cheap.state
+		lv["min_moves"] = int(cheap.cost)
+	return lv
 
 # ---------------------------------------------------------------- exact change
 const CHANGE_SETS := [
