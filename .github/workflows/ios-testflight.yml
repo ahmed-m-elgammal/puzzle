@@ -177,7 +177,14 @@ jobs:
             echo "com.apple.developer.game-center is missing from the built app"; exit 1; }
           unzip -l build/ios/LittleLines.ipa | grep -i 'GodotApplePluginsGameCenter' || {
             echo "the Game Center addon is not inside the app bundle"; exit 1; }
-          echo "entitlement and addon present in the app"
+          # The nudge plugin is a static library linked into the binary, not a file in the bundle, so the proof
+          # that it is inside the app is its own init symbol in the executable. This is the check that would have
+          # caught a build where the game asks for a permission it cannot use.
+          bin="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          if ! { nm -gU "$bin" 2>/dev/null | grep -q notification_scheduler_plugin_init || strings "$bin" | grep -q notification_scheduler_plugin_init; }; then
+            echo "NotificationSchedulerPlugin is not linked into the app: the nudge permission would be asked by a game that cannot schedule a notification"; exit 1
+          fi
+          echo "entitlement, Game Center addon and NotificationSchedulerPlugin present in the app"
 
       - uses: actions/upload-artifact@v4
         with:

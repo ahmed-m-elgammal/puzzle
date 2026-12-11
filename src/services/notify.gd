@@ -18,10 +18,10 @@ func attach(s: Dictionary) -> void:
 	state = s
 	_setup_bridge()
 	refresh_permission()
-	if bridge != null and bridge.has_method("take_pending"):
-		var a: Dictionary = bridge.call("take_pending")
-		if not a.is_empty():
-			_pending = a
+	if bridge != null and bridge.has_method("take_pending_id"):
+		var id := int(bridge.call("take_pending_id"))
+		if id > 0:
+			_pending = action_for(id)
 	if not Loc.locale_changed.is_connected(_on_locale_changed):
 		Loc.locale_changed.connect(_on_locale_changed)
 
@@ -54,7 +54,7 @@ func _setup_bridge() -> void:
 	add_child(b)
 	b.permission_granted.connect(_on_permission.bind(true))
 	b.permission_denied.connect(_on_permission.bind(false))
-	b.opened.connect(_on_opened)
+	b.opened_id.connect(_on_opened_id)
 	bridge = b
 
 ## A notification plugin ships GDScript (a .gdip addon), so it lives in a directory of its own under addons/. The mere
@@ -247,9 +247,21 @@ func _place_of_who(who: String) -> String:
 			return pid
 	return Game.world.current_place
 
-func _on_opened(action: Dictionary) -> void:
-	_pending = action
-	opened.emit(action)
+## A tap on a nudge. The plugin hands back the notification's id, not its payload, so the action is the one this
+## save stored next to that id when the nudge was scheduled: nothing travels in the notification itself.
+func _on_opened_id(id: int) -> void:
+	var a := action_for(id)
+	if a.is_empty():
+		return
+	_pending = a
+	opened.emit(a)
+
+## id -> the action scheduled with it, from the pending list in the save. {} when that nudge is gone.
+func action_for(id: int) -> Dictionary:
+	for it in state.get("pending", []):
+		if int(it.get("id", 0)) == id:
+			return it.get("action", {})
+	return {}
 
 ## A tap that launched the app. Main routes it once at boot; the payload never decides anything on its own.
 func take_pending() -> Dictionary:
