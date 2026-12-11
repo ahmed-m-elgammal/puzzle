@@ -657,5 +657,9 @@
  "keepsake.line.greenhouse_keepsake": "A corner of the roof pane that broke the winter before. It still lets the light through.",
  "keepsake.line.nook_keepsake": "One of the buttons off the nook cushion. Marmalade pulled it loose and rolled it under the bench.",
  "keepsake.line.button_jar_keepsake": "Odd buttons from seven coats, kept in a jar on the shelf because no two of them match.",
- "keepsake.line.market_bell_keepsake": "It hung over the stall and rang when the wind got under the awning. The wind is still in it."
+ "keepsake.line.market_bell_keepsake": "It hung over the stall and rang when the wind got under the awning. The wind is still in it.",
+ "review.title": "Enjoying the garden?",
+ "review.body": "A few kind words on the App Store help other gardeners find it.",
+ "review.rate": "Rate it",
+ "review.later": "Not now"
 }
