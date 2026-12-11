@@ -276,8 +276,10 @@ func go(screen: String, args: Dictionary = {}) -> void:
 	current_name = screen
 	var fullscreen := screen == "puzzle" or screen == "job"
 	rail.get_parent().get_parent().visible = not fullscreen
+	# The achievements view is part of the collection, so the rail keeps Collection lit while it is open.
+	var rail_key := "collection" if screen == "achievements" else screen
 	for k in tab_buttons:
-		tab_buttons[k].kind = "primary" if k == screen else "secondary"
+		tab_buttons[k].kind = "primary" if k == rail_key else "secondary"
 		tab_buttons[k].queue_redraw()
 	match screen:
 		"page":
@@ -298,7 +300,12 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		"collection":
 			var cs := CollectionScreen.new()
 			cs.letter_requested.connect(func(lt): await open_letter(lt); go("collection"))
+			cs.view_chosen.connect(func(id: String): go(id))
 			current = cs
+		"achievements":
+			var achs := AchievementsScreen.new()
+			achs.view_chosen.connect(func(id: String): go(id))
+			current = achs
 		"puzzle":
 			var s := PuzzleScreen.new()
 			s.setup(args.level_id)
