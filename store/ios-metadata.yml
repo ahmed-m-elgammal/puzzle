@@ -1,0 +1,141 @@
+---
+name: App Store metadata (manual only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview proposed metadata only. Keep enabled until ready to write."
+        required: true
+        type: boolean
+        default: true
+      game_fixes_ready:
+        description: "Confirm game fixes are in the intended release build. Required for any metadata write."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: macos-14
+    timeout-minutes: 20
+    env:
+      PACKAGE_ID: ${{ vars.PACKAGE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify bundle ID and metadata limits
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PACKAGE_ID" || { echo "Repository variable PACKAGE_ID is missing"; exit 1; }
+          test "$PACKAGE_ID" = "com.littleline.game" || { echo "PACKAGE_ID does not match the verified iOS preset and live listing"; exit 1; }
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("store/fastlane/metadata")
+          for locale in ("en-US", "ar-SA"):
+              folder = root / locale
+              for field in ("name", "subtitle", "keywords", "promotional_text", "description", "release_notes"):
+                  if not (folder / f"{field}.txt").is_file():
+                      raise SystemExit(f"Missing {folder / (field + '.txt')}")
+              for field, limit in (("name", 30), ("subtitle", 30), ("keywords", 100)):
+                  if len((folder / f"{field}.txt").read_text(encoding="utf-8").strip()) > limit:
+                      raise SystemExit(f"{field} exceeds {limit} characters for {locale}")
+          keywords = (root / "en-US/keywords.txt").read_text(encoding="utf-8").strip()
+          if ", " in keywords:
+              raise SystemExit("English keywords must have no spaces after commas")
+          print("Bundle ID and metadata field limits verified.")
+          PY
+
+      - name: Print exact proposed changes only
+        if: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          print("## Proposed listing fields (dry run)")
+          print("No App Store Connect request was made. Nothing was changed.\n")
+          for locale in ("en-US", "ar-SA"):
+              print(f"### {locale}")
+              for field in ("name", "subtitle", "keywords", "promotional_text", "description", "release_notes"):
+                  value = (Path("store/fastlane/metadata") / locale / f"{field}.txt").read_text(encoding="utf-8").strip()
+                  print(f"- **{field}**: {value}")
+              print()
+          print("### Effect")
+          print("- Immediate live edit: en-US promotional text only.")
+          print("- Next editable version/review/release: en-US name, subtitle, keywords, unchanged description, release notes; all supplied ar-SA fields.")
+          print("- No screenshots, binary upload, or App Review submission.")
+          print("- Write mode requires `game_fixes_ready=true`.")
+          PY
+          echo "Dry run only; no App Store Connect request was made."
+
+      - name: Stop unless fixes are confirmed
+        if: ${{ !inputs.dry_run && !inputs.game_fixes_ready }}
+        run: |
+          echo "Write blocked: confirm game_fixes_ready only after fixes are in the intended build."
+          exit 1
+
+      - name: Set up Ruby
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Fastlane
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+        run: gem install fastlane --no-document
+
+      - name: Upload metadata only
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PACKAGE_ID" || { echo "PACKAGE_ID is missing"; exit 1; }
+          test -n "$APPSTORE_API_KEY_ID" || { echo "APPSTORE_API_KEY_ID is missing"; exit 1; }
+          test -n "$APPSTORE_API_ISSUER_ID" || { echo "APPSTORE_API_ISSUER_ID is missing"; exit 1; }
+          test -n "$APPSTORE_API_PRIVATE_KEY" || { echo "APPSTORE_API_PRIVATE_KEY is missing"; exit 1; }
+          export ASC_API_KEY_JSON="$RUNNER_TEMP/appstore-connect-api-key.json"
+          trap 'rm -f "$ASC_API_KEY_JSON"' EXIT
+          python3 - <<'PY'
+          import json, os
+          payload = {
+              "key_id": os.environ["APPSTORE_API_KEY_ID"],
+              "issuer_id": os.environ["APPSTORE_API_ISSUER_ID"],
+              "key": os.environ["APPSTORE_API_PRIVATE_KEY"],
+              "in_house": False,
+          }
+          with open(os.environ["ASC_API_KEY_JSON"], "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
+          PY
+          # Only the live-editable en-US promotional text is written to the live page.
+          fastlane deliver \
+            --api_key_path "$ASC_API_KEY_JSON" \
+            --app_identifier "$PACKAGE_ID" \
+            --metadata_path store/fastlane/metadata-live \
+            --edit_live true \
+            --skip_binary_upload true \
+            --skip_screenshots true \
+            --skip_metadata false \
+            --submit_for_review false \
+            --overwrite_screenshots false
+          # The rest is staged on the existing editable App Store version.
+          fastlane deliver \
+            --api_key_path "$ASC_API_KEY_JSON" \
+            --app_identifier "$PACKAGE_ID" \
+            --metadata_path store/fastlane/metadata \
+            --edit_live false \
+            --skip_binary_upload true \
+            --skip_screenshots true \
+            --skip_metadata false \
+            --submit_for_review false \
+            --overwrite_screenshots false
+---
