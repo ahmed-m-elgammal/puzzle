@@ -355,6 +355,11 @@ func save_puzzle(level_id: String, rt: PuzzleRuntime) -> void:
 
 ## Applies a finished puzzle exactly once. Returns {first_time, stamps, new_stamps, granted}.
 func finish_puzzle(level_id: String, rt: PuzzleRuntime, stats: Dictionary = {}) -> Dictionary:
+	if not rt.completed:
+		# The only caller is the puzzle screen, on the move that completes the board, but this is the one call that
+		# records a level and pays for it: it refuses a board nobody finished rather than trusting its caller.
+		push_warning("finish_puzzle: %s was never completed" % level_id)
+		return {"first_time": false, "stamps": 0, "new_stamps": 0, "granted": []}
 	if content.levels[level_id].get("generated", false):
 		return _finish_generated(level_id, rt, stats)
 	var stamps := rt.stamps_for(rt.moves)
