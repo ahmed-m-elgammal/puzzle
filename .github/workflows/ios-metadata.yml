@@ -37,8 +37,10 @@ env:
 
 jobs:
   metadata:
-    # macos-14 is retired: a job queued for it is cancelled within seconds and no step ever starts.
-    runs-on: macos-26
+    # Nothing here needs macOS: it is python over the metadata files and fastlane over the App Store Connect API.
+    # macos-14 is retired (a job queued for it is cancelled within seconds), and macos-26 jobs sat queued for a
+    # quarter of an hour and were then cancelled with no runner ever assigned, so this runs on Linux.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
