@@ -109,13 +109,22 @@ jobs:
               for field in ("name", "subtitle", "keywords", "promotional_text", "description", "release_notes"):
                   if not (folder / f"{field}.txt").is_file():
                       raise SystemExit(f"Missing {folder / (field + '.txt')}")
+              # App Store Connect refuses a localization with no support URL, and it only says so at
+              # submission, which is how this cost a submission attempt. Every locale must carry one, and it
+              # must be a real https page.
+              support = folder / "support_url.txt"
+              if not support.is_file():
+                  raise SystemExit(f"Missing {support}: App Store Connect refuses a localization without a support URL")
+              support_url = support.read_text(encoding="utf-8").strip()
+              if not support_url.startswith("https://"):
+                  raise SystemExit(f"{support} must be an https URL, found {support_url!r}")
               counts = []
               for field, limit in (("name", 30), ("subtitle", 30), ("keywords", 100)):
                   text = (folder / f"{field}.txt").read_text(encoding="utf-8").strip()
                   if len(text) > limit:
                       raise SystemExit(f"{field} exceeds {limit} characters for {locale}")
                   counts.append(f"{field} {len(text)}/{limit} chars, {len(text.encode('utf-8'))} bytes")
-              print(f"{locale}: ok, six fields present; " + "; ".join(counts))
+              print(f"{locale}: ok, six fields present; " + "; ".join(counts) + f"; support_url {support_url}")
 
           keywords = (root / "en-US/keywords.txt").read_text(encoding="utf-8").strip()
           if ", " in keywords:
