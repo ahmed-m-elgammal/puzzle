@@ -1,236 +1,462 @@
-# Store listing notes: which phrase each language ranks for
+# Store listing notes: what each language ranks for
 
-Five App Store locales (en-US, ar-SA, es-ES, fr-FR, de-DE) and the matching Play
-listing set. Each language is written for its own store, not translated from the
-English.
+Second pass, 12 December 2026. App Store copy for five locales in
+`store/fastlane/metadata/<apple-locale>/`, Play copy in `store/play/<play-locale>/`
+(Play codes differ, so Arabic is `ar`). Play reuses the App Store description text
+so the two stores say the same thing.
 
-Where the files live:
+This pass answers three questions per language: how much room each field has, which
+words are wasted, and which phrase the evidence says we can actually win.
 
-- `store/fastlane/metadata/<apple-locale>/` — App Store fields, same six files as
-  the en-US and ar-SA set that was already on main (name, subtitle, keywords,
-  promotional_text, description, release_notes).
-- `store/play/<play-locale>/` — Play fields (title, short_description,
-  full_description). Play uses different language codes, so the Arabic folder is
-  `ar`, not `ar-SA`. The full description is the same text as the App Store
-  description, so the two stores say the same thing. It sits outside
-  `store/fastlane/metadata/` on purpose: the iOS workflow treats every folder in
-  that directory as an App Store language and would reject an `android` one.
+## How the evidence was gathered
 
-## How the phrases were picked
+- **Apple search, per storefront**, through `itunes.apple.com/search` with
+  `entity=software`, top 10 results, run on 11 and 12 December 2026. For every
+  phrase below, the ten apps Apple returns are listed with their App Store rating
+  counts. Rating counts are ratings, not installs, and Apple publishes no search
+  volumes to anyone, so nothing here is a volume claim. It is what comes back.
+- **Google Play**, the chosen phrase per language, read in a browser on 11 December.
+- **How to read a table.** A top ten with several 0-rating apps, or half of them
+  under 1,000, is a phrase we can reach with a title match. A top ten where every
+  app is past 10,000 ratings is demand we cannot win: those apps earn their rank
+  with installs, not with words.
+- Words per field are what Apple indexes. Apple indexes name, subtitle and keywords
+  as one set, so a word in two of them occupies one slot and wastes the other.
 
-Two sources, both read on 11 December 2026:
+## Room left in each field
 
-1. **Apple search results per storefront** — `itunes.apple.com/search` for each
-   candidate term in the storefront that serves that language (us, sa, eg, es, fr,
-   de), top 10 results each. This shows what actually ranks for a phrase, and how
-   crowded it is. Apple publishes no search volumes, so nothing here is a volume
-   claim: it is result evidence.
-2. **Google Play search** for the chosen phrase in each language, read in a
-   browser the same day.
+| locale | name | subtitle | keywords |
+|---|---|---|---|
+| en-US | 25 of 30 (5 free) | 25 of 30 (5 free) | 98 of 100 (2 free) |
+| ar-SA | 23 of 30 (7 free) | 19 of 30 (11 free) | 51 of 100 characters, 95 of 100 bytes |
+| es-ES | 29 of 30 (1 free) | 24 of 30 (6 free) | 96 of 100 (4 free) |
+| fr-FR | 29 of 30 (1 free) | 30 of 30 (full) | 99 of 100 (1 free) |
+| de-DE | 24 of 30 (6 free) | 23 of 30 (7 free) | 95 of 100 (5 free) |
 
-Rule applied to every language: the phrase with real demand and a reachable top
-ten goes in the name, the second phrase goes in the subtitle, and the keyword
-field holds only the words the name and subtitle do not already carry (Apple
-indexes that field as a set, so repeated words are wasted space). The description
-opens with the same phrase. English is the one exception to the ordering: its name
-was already settled in the repo, and both orders contain "cozy puzzle" as one
-unbroken phrase, so it keeps the order it has.
+Where the slack stayed empty, it stayed empty on purpose. Each case is explained
+under its language: the words that would fit were duplicates of a word we already
+index, or words nobody searches. An empty character does not hurt; a filler word
+uses a slot that a real word could have had.
 
-## English (en-US)
+## English (en-US) — ranks for "cozy puzzle"
 
-- Name: `Cozy Puzzle: Little Lines` — ranks for **cozy puzzle**
-- Subtitle: `Relaxing puzzle, no ads` — carries **relaxing puzzle** and the no-ads
-  promise
+Name: `Cozy Puzzle: Little Lines`. Subtitle: `Relaxing, no ads, offline`.
 
-Evidence. "cozy puzzle" returns a small, beatable top ten: Art of Fauna: Cozy
-Puzzles (5,942 ratings), A Little to the Left (6,130), Satiszone (49,951), then
-Yarn Connect (261), Pip's Way Home (0) and SukunTiles (0) — indie cozy puzzles,
-several with almost no ratings. "relaxing puzzle" is heavier (Slices, 320,486;
-Tile Garden, 90,782), which is why it goes in the subtitle rather than the name.
-"calm puzzle" is thin and already occupied by two zero-rating apps (Unhurried,
-Ottermouth). "offline puzzle" and "puzzle no wifi" are owned by big offline-game
-bundles (Jigsaw Puzzles for Adults HD 838,200; Offline Games 392,375), so offline
-is a keyword, not a name phrase.
+**cozy puzzle** (our phrase) — 9 results, 3 with no ratings, 5 under 1,000:
+1. A Little to the Left 6,130
+2. Satiszone: Perfect ASMR Tidy 49,955
+3. Art of Fauna: Cozy Puzzles 5,943
+4. Pip's Way Home: Cozy Puzzle 0
+5. Yarn Connect: Cozy Puzzle 261
+6. SukunTiles - Cozy Puzzle 0
+7. RiddleWick: Cozy Puzzle Games 0
+8. Satisgame 21,647
+9. Cozy Match: Find & Triple 98
 
-On Play, "cozy puzzle" returns Cozy Sort, Cozy Pack, Cozy Home Jigsaw, Cozy
-Blocks, Yarn Connect, Tile Park, Catzle, Cozy Days — a crowded but coherent genre
-shelf, so the phrase still means what we want it to mean there.
+**relaxing puzzle** — 10 results, none with 0, 3 under 1,000:
+1. Relax Jigsaw Puzzle for Adults 12,450
+2. Help Me: Tricky Puzzle Story 357
+3. Slices: Relax Puzzle Game 320,489
+4. Infinity Loop: Relaxing Puzzle 658
+5. Hex: Anxiety Relief 11,235
+6. Tile Garden: Relaxing Puzzle 90,780
+7. Zen Match 255,444
+8. Car Carrier 3,860
+9. Zen Garden 8
+10. Water Sort Puzzle 324,133
 
-**The name order is left as the repo had it.** `stores/metadata/en-US.md` and the
-fastlane `name.txt` that landed on main both say "Little Lines: Cozy Puzzle", so
-that is what this set keeps. Worth knowing before anyone dispatches: the live
-listing, published on 10 December 2026, reads "Cozy Puzzle: Little Lines"
-(iTunes lookup for bundle id com.littleline.game: version 1.0.0, no ratings yet).
-So the first metadata write is also a rename. There is no keyword cost either way,
-because both orders contain "cozy puzzle" as one unbroken phrase, which makes this
-Ali's brand call rather than an ASO one. If he prefers the live order, it is a
-one-line change in `name.txt`.
+**calm puzzle** — 10 results, 2 with 0, 4 under 1,000:
+1. Word Oasis: Calm Puzzle Game 176,797
+2. Unhurried: Calm Puzzle Games 0
+3. Hex 11,235
+4. Ottermouth: Calm Puzzle Games 0
+5. Water Sort Puzzle 324,133
+6. Satisgame 21,647
+7. SortPuz 47,740
+8. Untangle: Calm Puzzles 1
+9. Mindless Jigsaw: Calm Puzzles 12
+10. Satiszone 49,955
 
-## Arabic (ar-SA)
+**offline puzzle** — 9 results, none with 0, 3 under 1,000:
+1. Jigsaw Puzzles for Adults HD 838,200
+2. Offline Games - No Wifi 392,375
+3. Puzzledom 134,401
+4. Sudoku 318,456
+5. Brain Puzzle: Offline Games 153
+6. Offline Puzzle Games - PGQ 202
+7. Offline Puzzle Games Jigsaw 1
+8. Block! Hexa Puzzle 42,643
+9. Offline Games: No WiFi - FunOn 101,024
 
-- Name: `ألغاز هادئة: خطوط صغيرة` — ranks for **ألغاز هادئة** (calm puzzles)
-- Subtitle: `بدون إعلانات وبدون انترنت` — carries **بدون** / **انترنت**, how people
-  actually type "no internet"
+**Verdict.** "cozy puzzle" is demand with weak competition: three apps with no
+ratings and two more under 300 sit in its top ten, and the apps there are the same
+kind of game we are. "relaxing puzzle" and "offline puzzle" are demand we cannot
+win: 320,000-rating apps at the top, and offline is held by bundle apps with
+hundreds of thousands of ratings. "calm puzzle" is the middle case: a 176,000-rating
+word game leads it, but four entries under 1,000 say the tail is open.
 
-Evidence. "ألغاز هادئة" is the cleanest opening in the five languages: the Saudi
-storefront returns no Arabic-named cozy game at all, just English-named logic and
-jigsaw apps with tiny rating counts (Tangram Puzzle: Shape Logic 1, Puzzle
-Retreat: Zen Logic Game 4, Sparestep 0, Jigsaw Puzzles: No Ads 0, Photo Puzzle
-280). On Play the same query returns Flashback: الألغاز الصعبة, Nature Jigsaw,
-Brain Puzzle and Brain Puzzle 2 — again no Arabic cozy puzzle. So the phrase is
-uncontested in both stores and it is exactly what the game is.
+**What changed.** The subtitle was `Relaxing puzzle, no ads`, which spent a slot on
+"puzzle" a second time (the name already has it) and left the offline promise
+unindexed. It is now `Relaxing, no ads, offline`: same promise, one duplicate
+removed, offline added where it ranks. Keywords lost "offline" for the same reason
+and gained "zen" and "quiet", two words people use for this kind of game.
 
-The head term ألغاز is not worth chasing: it is already in the name, and the
-results are كلمات كراش, ضربة معلم and الغاز عربية. "ألغاز بدون نت" is a real
-searched phrase (Offline Games: No WiFi 18,793; الغاز عربية 6,155; on the Egyptian
-storefront ضربة معلم 36,275), which is why بدون and انترنت sit in the subtitle
-where they rank, and offline gets said in plain words rather than as a keyword.
-"لعبة استرخاء" returns pop-it toys, ASMR and English idle games — the cozy gap is
-real but that phrase describes a toy, not a puzzle.
+**What I left.** The name. It is the live listing's name and the phrase it carries
+is the one the evidence supports.
 
-Register: the Arabic is written for an Arabic store reader, in the simple warm
-register Ali set for the game — short sentences, everyday words, singular
-address ("رتّب", "خذها"), the same voice as `data/i18n/ar.json`. It is not a
-translation of the English: the hook line is rebuilt, not carried across, and the
-section headings are shorter than the English ones.
+## Arabic (ar-SA) — ranks for "ألغاز هادئة"
 
-Name choice: what main staged was a transliteration, `ليتل لاينز: ألغاز هادئة`.
-This set uses `ألغاز هادئة: خطوط صغيرة` instead, for two reasons. It leads with
-the phrase Arabic shoppers actually type, and خطوط صغيرة is the game's own Arabic
-title (`game.name_ar`), so the store name and the name the app shows are the same
-name. `stores/metadata/ar.md` on main already chose خطوط صغيرة, so the two records
-in the repo now agree. If the transliterated brand is wanted for cross-language
-recognition, that is a name-only swap.
+Name: `ألغاز هادئة: خطوط صغيرة`. Subtitle: `بدون إعلانات ولا نت`.
 
-## Spanish (es-ES)
+**ألغاز هادئة** (our phrase) — 10 results, 2 with no ratings, all 10 under 1,000:
+1. Tangram Puzzle: Shape Logic 1
+2. Puzzle Retreat: Zen Logic Game 4
+3. Jigsaw Puzzles: No Ads 0
+4. Photo Puzzle: Jigsaw & Slide 280
+5. Sudoku – A Voyage of Puzzles 6
+6. Bind: Connect the Dots Puzzle 0
+7. Lantern Garden: Games world 3
+8. Jigsaw Puzzle World Tour 23
+9. Plumber: Pipe & Water Puzzle 2
+10. Jigsaw Puzzles・Puzzle Breeze 4
 
-- Name: `Puzle relajante: Little Lines` — ranks for **puzle relajante**
-- Subtitle: `Sin anuncios, sin internet`
+**ألغاز بدون نت** — 10 results, 1 with 0, 4 under 1,000:
+1. Offline Games: No WiFi - FunOn 18,793
+2. الغاز عربية 6,155
+3. Taut: Offline Line Puzzle 5
+4. BlockPuz 7,832
+5. 1000 Offline Games 5
+6. Arabic Sudoku: Offline Puzzles 0
+7. Mini Games: 1000 Offline 58
+8. Define・Finding the Difference 9,008
+9. Cat Escape 16,498
+10. العاب ذكاء : الغاز الذكاء 6,009
 
-Evidence. "puzle relajante" returns word games and small apps (Zen Word - Puzzle
-relajante 9,649; Puzzle de Palabras Relajante 2,898; Sand Loop 440) rather than
-giant studios, so a new cozy puzzle can sit in that top ten. "puzles relajantes"
-(plural) is stronger for a big tile app (Tile Park: Puzles relajantes 572) and
-then generic jigsaws (Puzles - Juego de puzle 51,915). "puzle acogedor" is nearly
-empty — Otterwick 0, Koselig 0, "Puzles relajantes y acogedores" 0 — which means
-low competition but also no traffic; it is in the description, not the name.
-"puzle sin internet" and "puzle sin anuncios" are held by offline bundles (Juegos
-sin Internet 17,368), so those words live in the subtitle and keywords. On Play,
-"puzle relajante" returns Zen Word, Nature Jigsaw and Rompecabezas — same shape.
+**ألغاز منطق** — 10 results, 3 with 0, 7 under 1,000:
+1. That's My Seat - Logic Puzzle 2,218
+2. Brain Games: Logic Puzzles 509
+3. Easy Game - Brain Puzzle 7,390
+4. Bunnydoku 3
+5. Number Match 14,429
+6. Maze Madness 797
+7. Don't Solve This 0
+8. Arrows Puzzle 263
+9. Floe: Logic Puzzle Games 0
+10. Petsdoku 0
 
-Spanish keyword field carries `puzzle` as well as `puzle` (the name has `puzle`):
-Spanish speakers type both spellings and Apple treats them as different words.
+**لعبة استرخاء** — 10 results, 6 with 0, 8 under 1,000:
+1. Mini Relaxing Game - pop it 28,196
+2. Clean Planets: Cozy Idle 2
+3. ASMR Cleaning 0
+4. Color Magic 1
+5. Antistress ASMR 0
+6. Arrow Out 0
+7. Relaxing Antistress popit 0
+8. Happy Color 144,133
+9. Untangle Rope Puzzle 0
+10. Gentle Antistress ASMR 0
 
-The Spanish uses the game's own words — puzles, taller, Jardín Tranquilo, Libros
-Callejón del Farol, Mercado Buttonbrook — from `data/i18n/es.json`.
+**Verdict.** Arabic is the one place where the weakest shelf is also the least
+proven. "ألغاز هادئة" has no competitor worth the name: every app in its top ten is
+under 300 ratings and none is Arabic-named. That is an opening, but it is also the
+signature of a phrase nobody targets, so I am not claiming it has traffic. What the
+numbers do show is that "ألغاز بدون نت" is where the demand is (18,793 and 6,155 at
+the top, Arabic-named apps throughout), and that it is reachable at the tail: four
+of its ten are under 1,000. "ألغاز منطق" is mid-weight and owned by English-branded
+logic games; "لعبة استرخاء" is pop-it toys and ASMR, the wrong shelf entirely.
 
-## French (fr-FR)
+**What changed.** The subtitle was `بدون إعلانات وبدون انترنت`, which used "بدون"
+twice in nineteen characters and, worse, said "internet" where Arabic speakers type
+"نت". It is now `بدون إعلانات ولا نت`: one "بدون", and the word people actually type.
+"انترنت" moved to keywords so both spellings are covered. Keywords also swapped
+"رسم" (drawing, which pulls in drawing-app searchers who want a brush) for "ذكاء",
+the word behind "العاب ذكاء", the 6,009-rating app that ranks for our offline phrase.
+"ترميم" went, to stay inside the byte limit.
 
-- Name: `Casse-tête zen : Little Lines` — ranks for **casse-tête zen**
-- Subtitle: `Jeu relaxant, sans wifi` — carries **jeu relaxant** and **sans wifi**
+**What I left.** The name. It carries the phrase and it matches the name the app
+shows. Eleven characters of subtitle are unused: the words that would fit were
+either already in the name or would have cost the "بدون" that the offline query
+needs, and a clunky sentence converts worse than a short one.
 
-Evidence. "casse-tête zen" gives a moderate top ten with weak exact-phrase
-matches (3 Tiles 6,261; Maze Madness 2,665; Puzzle Retreat: Casse-tête zen 24;
-Puzzle Jigsaw 2,215), which is the shape a new app can climb. "casse-tête
-relaxant" is owned by a single big word game (CASSE-TÊTE RELAXANT 29,722), and
-"puzzle relaxant" by Tile Explorer (18,751) and Zen Word (18,999). "jeu relaxant"
-returns Satisgame (3,350) and Pixel Art (157,974), so it is a live phrase, and
-"sans wifi" is proven by Jeux sans Wifi (46,036) and Jeux Sans WiFi - Offline
-FunOn (12,472) — French users search that exact wording for offline games. On
-Play, "casse-tête zen" returns Zen Word, Words of Wonders: Zen, Jigsawscapes and
-Easybrain's Puzzles, so the phrase sits on the shelf it should.
+**The byte ceiling.** Arabic keywords are 51 characters but 95 bytes, and Apple's
+help says 100 bytes. That is why this field looks empty next to the others: it is
+not empty, it is full. The character count is not the constraint here.
 
-French keyword field also carries `puzzle` next to `casse-tête`: both are typed,
-and Apple's own category name is Casse-tête.
+## Spanish (es-ES) — ranks for "puzle relajante"
 
-French typography keeps the space before the colon in the name. That is correct
-French and App Store Connect accepts it.
+Name: `Puzle relajante: Little Lines`. Subtitle: `Sin anuncios ni internet`.
 
-## German (de-DE)
+**puzle relajante** (our phrase) — 10 results, none with 0, 5 under 1,000:
+1. Puzzle de Palabras Relajante 2,898
+2. Zen Word - Puzzle relajante 9,649
+3. Block Jam 3D 1,277
+4. Word Tiles 2,211
+5. Bloques de Madera: Mind Wood 1,132
+6. Sand Loop: Ordenar Arena 440
+7. Connect Tracks: Puzle Lógico 95
+8. Simetría: Relajante ASMR 695
+9. Jelly Busters 200
+10. Tidy Puzzle: Perfect Satisfy 41
 
-- Name: `Rätsel offline: Little Lines` — ranks for **Rätsel offline**
-- Subtitle: `Entspannen ohne Werbung` — carries **entspannen** and **ohne Werbung**
+**puzles relajantes** — 10 results, 1 with 0, 5 under 1,000:
+1. Tile Park: Puzles relajantes 572
+2. Puzles - Juego de puzle 51,915
+3. Art Puzzle 9,076
+4. Rompecabezas: Juego de Puzzle 4,159
+5. Puzzle de Palabras Relajante 2,898
+6. Word Lanes 2,266
+7. Puzles relajantes y acogedores 0
+8. Laberinto 47
+9. Connect Tracks 95
+10. Rompecabezas relajantes 1
 
-Evidence. German is the hard one: the head term Rätsel is owned by Brain Test
-(98,725), 4 Bilder 1 Wort (131,107) and Kreuzworträtsel-Meister, so a new game
-cannot rank there on its own. "Rätsel offline" and "Rätsel ohne Internet" both
-return the offline bundles plus Brain Test and Sudoku — real demand, no cozy
-puzzle holding the exact phrase, and offline is true of this game. "entspannendes
-Spiel" returns pop-it and antistress toys, and "rätsel entspannen" returns Zen
-Word - Relaxende Rätsel (9,768), so entspannen is the live word for this genre.
-The cozy words are nearly empty on the App Store — "Wohlfühlspiel" returns two
-apps with zero ratings, "gemütliches Spiel" returns Emberwood (1) and Comfy Girl
-(56) — so gemütlich is a keyword, not the name. On Play, "Rätsel entspannen"
-returns exactly one app (Zen Word - Relaxende Rätsel), which says the phrase has
-demand with almost no inventory behind it.
+**puzle sin anuncios** — 10 results, 3 with 0, 8 under 1,000:
+1. Juegos sin Internet : sin wifi 17,368
+2. Sudoku Clásico - Sin Anuncios 316
+3. Puzles: Sin Anuncios 3
+4. Aguará - Puzles sin anuncios 2
+5. Sudoku - Sin Anuncios 129
+6. Tessera 0
+7. Sudoku Offline: Sin Anuncios 0
+8. Juegos Sin Internet - FunOn 2,029
+9. Ordenar Agua 0
+10. Sudoku Zen 2
 
-German uses du throughout, matching `data/i18n/de.json` ("Tippe", "Versuch es").
+**juego de lógica** — 10 results, none with 0, 3 under 1,000:
+1. Easy Game 10,691
+2. Paper Fold 2,958
+3. Number Match 18,748
+4. Cross Logic 736
+5. Rompecabezas 4,159
+6. Impulse 31,680
+7. Playdoku 3,479
+8. Escape Time 5,672
+9. Sudoku - Juego de logica 355
+10. REBALL 25
 
-## What each keyword field is doing
+**Verdict.** "puzle relajante" is the best balance of the four: the leader has
+9,649 ratings, five of ten are under 1,000, and the shelf is word and sort puzzles
+rather than 300,000-rating giants. "puzles relajantes" is the same shelf with a
+51,915-rating jigsaw at number two, so the singular is the better slot. "puzle sin
+anuncios" looks weak but is weak for the wrong reason: three apps with no ratings
+mean nobody targets it, and the only app with real weight is an offline bundle.
+"juego de lógica" is demand, but it belongs to brain-training apps (Impulse 31,680)
+and we would be a stranger on that shelf.
 
-- en-US: nonogram, numbers, sort, word, letters, tidy, calm, sketch, doodle,
-  offline, garden, story, kids, brain, logic — the mechanics that exist in the
-  game, plus offline. `picross` was in the branch file and is dropped: it is
-  Nintendo's trademark for the same mechanic, and "nonogram" is the generic term.
-- ar-SA: نونوجرام, ترتيب, كلمات, منطق, رسم, استرخاء, أطفال, حكاية, دفتر, ترميم,
-  ألوان, لغز, تركيز.
-- es-ES: puzzle, logica, ordenar, calma, tranquilo, relajacion, nonograma, dibujo,
-  offline, adultos, cuentos, letras.
-- fr-FR: puzzle, detente, reflexion, logique, relaxation, zen, calme, nonogramme,
-  offline, histoires, lettres, tri.
-- de-DE: rätselspiel, logik, denksport, nonogramm, sortieren, gemütlich, zeichnen,
-  kinder, geschichte, ruhe.
+**What changed.** The subtitle was `Sin anuncios, sin internet`, which said "sin"
+twice. It is now `Sin anuncios ni internet`: same promise, one wasted word gone.
+Keywords dropped "relajacion", which is the same word as the "relajante" already in
+the name, and gained "puzles" (the plural is what people type as often as the
+singular) and "zen".
 
-Accents are left off where people type without them (logica, detente, reflexion,
-relajacion) and kept where the word needs them (gemütlich, rätselspiel). No
-English keyword field has a space after a comma, which the workflow rejects.
+**What I left.** The name and the six free characters in the subtitle. Adding "wifi"
+would need 32 characters, and the only other candidate was a second "sin".
 
-## Promotional text
+## French (fr-FR) — ranks for "casse-tête zen"
 
-Promotional text is not indexed for search, so it does not carry the phrase. It is
-the line that shows above the description, and the strongest thing available was
-already there: the developer's own line, "My children drew these pages. I turned
-them into puzzles, one line at a time.", which is live in English and staged in
-Arabic. The three new languages carry the same line rather than a new one, so all
-five stores say the same thing in the same voice. Nothing was invented here.
+Name: `Casse-tête zen : Little Lines`. Subtitle: `Jeu relaxant, sans pub ni wifi`.
 
-## Arabic keywords: a size risk worth knowing about
+**casse-tête zen** (our phrase) — 10 results, none with 0, 5 under 1,000:
+1. 3 Tiles 6,261
+2. Maze Madness 2,665
+3. Puzzle Retreat: Casse-tête zen 24
+4. Puzzle Jigsaw 2,215
+5. Match Junk 911
+6. Tile Garden 2,590
+7. Puzzle Blocs Bois 1,787
+8. Unknit 1
+9. Jigsaw Journey 98
+10. Nodelight: Casse-tête Zen 1
 
-The Arabic field above is 76 characters but 140 bytes in UTF-8. Apple's help page
-says keywords are "up to 100 bytes"; App Store Connect's counter has counted
-characters. The workflow in `store/ios-metadata.yml` checks characters, so this
-passes it. If App Store Connect rejects it at dispatch, the fallback that fits 100
-bytes is:
+**casse-tête relaxant** — 9 results, none with 0, none under 1,000:
+1. CASSE-TÊTE RELAXANT: Jeu de Mot 29,722
+2. Flow Legends 5,112
+3. Tile Garden 2,590
+4. Cardscapes 1,561
+5. Blockin' Color 1,560
+6. Puzzles - Jeux de puzzle 136,795
+7. Block Blitz 2,280
+8. Redirect It 2,193
+9. Mahjong Triple 1,391
 
-```
-نونوجرام,ترتيب,كلمات,منطق,رسم,استرخاء,أطفال,ترميم
-```
+**jeu relaxant** — 10 results, none with 0, 1 under 1,000:
+1. Satisgame 3,350
+2. Mini jeu relaxant - pop it 5,880
+3. Pixel Art 157,974
+4. Décoration de chambre 1,639
+5. Mots Mêlés 35,014
+6. Forest Island 959
+7. Énergie 1,001
+8. Couleur de tri de l'eau 2,351
+9. Salon de manucure 15,459
+10. Easy Game 40,675
 
-(52 characters, 96 bytes.)
+**puzzle hors ligne** — 10 results, none with 0, 2 under 1,000:
+1. Mots Mêlés 12,618
+2. Jeux Sans WiFi - Offline FunOn 12,472
+3. Puzzle Jigsaw 2,215
+4. Jigsaw Puzzle Pour Adulte 488
+5. Puzzle relaxant pour adultes 20
+6. Arrows – Puzzle Escape 28,911
+7. Water Sort Puzzle 25,754
+8. 2048 8,864
+9. Solitaire 14,180
+10. Sudoku 58,835
 
-## Things this set does not decide, and one claim to check
+**Verdict.** "casse-tête zen" is the one to keep: 6,261 at the top, five of ten
+under 1,000, and two apps (24 and 1 ratings) sitting at numbers three and ten, which
+means the exact phrase is available. "casse-tête relaxant" is demand we cannot win:
+nothing in its top ten is under 1,000 and a 136,795-rating app sits in it. "jeu
+relaxant" is a colouring and word-game shelf. "puzzle hors ligne" is offline games
+in general, not our genre.
 
-- **Privacy policy URL** is still needed for the App Store listing (it is set per
-  app, not per language) and for the Play listing. Only Ali can supply it.
-- **Support and marketing URLs** for the new localizations default to the primary
-  language's. Fine to leave, worth a look before submitting.
-- **Play listing** does not exist yet: `play.google.com/store/apps/details?id=com.littleline.game`
-  returns "Not Found". The Play set here is ready to paste, but the Play console
-  entry, content rating and data-safety form come before it can be used.
-- **"No in-app purchases"** is repeated in all five descriptions because it is
-  already in the live English listing. `data/purchases_config.template.json` exists
-  in the repo, so this is worth confirming before the text is dispatched.
-- **Five languages** is claimed in every description and in the 1.1 release notes.
-  That matches `data/i18n/locales.json` and the `CFBundleLocalizations` list added
-  in f302f46 (en, ar, es, fr, de). If the 1.1 build ships fewer, the descriptions
-  need the list trimmed first.
-- **Screenshots stay English only**, per Ali's decision. Nothing here asks for new
-  ones, and the descriptions do not promise localized screenshots.
-- **The workflow is now installed** (`.github/workflows/ios-metadata.yml`, from
-  45873b8 and a136452). It reads its languages from `data/i18n/locales.json` and
-  maps en/ar/es/fr/de to en-US/ar-SA/es-ES/fr-FR/de-DE, refuses a metadata folder
-  for a language the game does not speak, and in write mode refuses to run while
-  any spoken language has no copy. These five folders are exactly the set it
-  expects, and all five pass its name, subtitle, keywords and no-space-after-comma
-  checks. It is still manual-only, dry run by default, and pinned to version
-  1.1.0.
+**What changed.** The subtitle was `Jeu relaxant, sans wifi`, which left seven
+characters unused. It is now `Jeu relaxant, sans pub ni wifi`: the same length the
+field allows, and "pub" is a word French shoppers type. Keywords dropped "zen" and
+"relaxation" — both already in the name and subtitle — and gained "enfants",
+"jardin" and "cozy".
+
+**What I left.** The name, and the French space before the colon in it, which is
+correct French typography.
+
+## German (de-DE) — now ranks for "Logikspiel", not "Rätsel offline"
+
+Name: `Logikspiel: Little Lines`. Subtitle: `Entspannen ohne Werbung`.
+
+This is the one language where the phrase changed. The old name carried "Rätsel
+offline", and the evidence says we cannot win that:
+
+**Rätsel offline** (the old phrase) — 10 results, none with 0, **none under 1,000**:
+1. Offline Spiele - Ohne internet 13,083
+2. Brain Test: Knifflige Rätsel 98,725
+3. Arrows – Puzzle Escape 30,676
+4. 4 Bilder 1 Wort 131,107
+5. Kreuzworträtsel Pur 6,915
+6. Words of Wonders 7,945
+7. Zen Word - Relaxende Rätsel 9,768
+8. Brainilis - Offline-Denkspiele 1,797
+9. Word Spells 1,403
+10. Schach 115,395
+
+**Rätsel ohne Internet** — 10 results, none with 0, none under 1,000:
+1. Brain Test 98,725
+2. Offline Spiele 13,083
+3. Sudoku.com 241,954
+4. Wordscapes 6,258
+5. Block Blast! 209,946
+6. Jigsaw Puzzles 108,043
+7. Numpuz 6,508
+8. 3 Tiles 6,109
+9. Amaze GO! 17,940
+10. Word Spells 1,403
+
+**Logikspiel** (the new phrase) — 10 results, none with 0, 8 under 1,000:
+1. Brainova: IQ-Test 146
+2. Sudoku-Klassisches Logikspiel 4,114
+3. Paper Fold: Logikspiel 7,266
+4. Save Balls 880
+5. Alchemie 5
+6. Tricky Castle 368
+7. Crowns Logikspiel 206
+8. Cube Way Out 343
+9. Sudoku Werkstatt 410
+10. Color Oil 3
+
+**Logikrätsel** — 10 results, none with 0, 1 under 1,000:
+1. Brain Test 98,737
+2. Mathe-Rätsel 2,458
+3. Logicals 2,004
+4. Gehirnjogging 40,667
+5. That's My Seat 2,601
+6. Connect Tracks 291
+7. Logik-Spiele Detektiv 6,184
+8. Number Sums 5,990
+9. Art Puzzle 22,985
+10. 4 Bilder 1 Wort 131,110
+
+**ruhiges Rätsel** — 9 results, 2 with 0, 8 under 1,000:
+1. Queenkan 0
+2. Snake Escape 10,640
+3. Sudoku – Das Zahlenrätsel 1
+4. RiddleWick: Ruhige Rätsel 0
+5. Knick 8
+6. ReSort 1
+7. Pro Sudoku 4
+8. Geist & Ich 1
+9. Stelline 1
+
+**Rätsel zum Entspannen** — 10 results, 5 with 0, 9 under 1,000:
+1. Angry Birds Dream Blast 13,132
+2. Word Pave 0
+3. Unendlicher Minesweeper 276
+4. Slowdoku 0
+5. Squarelets 7
+6. Dogudoku 0
+7. Mahjong Solitaire für Senioren 3
+8. Arukone 0
+9. MURMELBLICK 3
+10. FulFill 0
+
+**Verdict.** "Rätsel offline" and "Rätsel ohne Internet" are both demand we cannot
+win: every app in both top tens is past 1,000 ratings, with Brain Test at 98,725,
+Sudoku.com at 241,954 and Schach at 115,395. "Logikrätsel" is the same story.
+"Logikspiel" is demand with weak competition: a 7,266-rating app at three, eight of
+ten under 1,000, and a genuine logic shelf rather than a brain-test shelf.
+"ruhiges Rätsel" and "Rätsel zum Entspannen" are the trap at the other end: nine of
+ten under 1,000, five with no ratings at all. Nobody targets them, so I do not
+believe they are searched, and I did not build the name on them.
+
+**What changed.** The name. "Rätsel offline" was a phrase we could not rank for, and
+it also put the word we could not win ("Rätsel", against Brain Test and 4 Bilder 1
+Wort) in the strongest slot. "Logikspiel" is accurate — this game is logic puzzles —
+and it is the only German phrase in the set that has both demand and room. The
+description's first line now says Logikspiel too, so the store text and the title
+agree.
+
+Keywords changed with it: "rätselspiel" (a compound of "Rätsel", and we no longer
+get "Rätsel" from the name) went, and "rätsel", "offline", "internet" and
+"zeitdruck" came in. Offline and internet matter because giving up "Rätsel offline"
+in the name costs us those words; "zeitdruck" is how German shoppers say no timers.
+"geschichte" and "ruhe" were the weakest of the old list and made room.
+
+**What I left.** The subtitle `Entspannen ohne Werbung`, and seven characters
+unused in it. German has no word that earns those seven: "offline" and "Zeitdruck"
+both need more, and shortening what is there would cost "Werbung", which is the
+stronger promise.
+
+## Cross-field duplicate audit
+
+Checked by script: no keyword in any of the five locales repeats a word from that
+locale's name or subtitle, and no field repeats a word inside itself. What that
+removed this pass:
+
+- en-US: "puzzle" from the subtitle (name has it), "offline" from keywords (moved
+  to the subtitle).
+- ar-SA: the second "بدون" from the subtitle; "ترميم" from keywords for the byte
+  ceiling; "رسم" for "ذكاء".
+- es-ES: "relajacion" (same word as "relajante" in the name), replaced by "puzles"
+  and "zen"; the second "sin" from the subtitle.
+- fr-FR: "zen" and "relaxation" from keywords, both already in the name and
+  subtitle; replaced by "enfants", "jardin", "cozy".
+- de-DE: "rätselspiel" from keywords, a compound of "Rätsel"; "rätsel" itself now
+  lives there because the name no longer carries it.
+
+## Claims
+
+Every description still says five languages, no ads, no in-app purchases and
+offline play. Nothing was added about awards, ratings, player numbers or being the
+best at anything. The five-language line matches `data/i18n/locales.json` and the
+`CFBundleLocalizations` list in f302f46; purchases were confirmed off before the
+first pass landed. No description text changed this pass except the German opening
+line, which now names Logikspiel so the description matches the title.
+
+## Open items
+
+- **Privacy policy URL** is still needed for both stores, and only Ali has it.
+- **Play listing does not exist yet**: `play.google.com/store/apps/details?id=com.littleline.game`
+  returns Not Found. The copy is ready; the console entry, content rating and
+  data-safety form come first.
+- **Screenshots stay English**, per the decision already taken. Nothing here asks
+  for new ones.
+- **The metadata workflow** is manual-only, dry run by default, pinned to 1.1.0, and
+  reads its languages from the manifest. Nothing was dispatched.
