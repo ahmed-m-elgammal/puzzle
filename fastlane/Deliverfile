@@ -1,0 +1,4 @@
+# Exists so `fastlane deliver` does not treat this directory as a first-time setup and stop to ask
+# "No deliver configuration found in the current directory. Do you want to setup deliver?", which it
+# cannot ask in CI. Every option the two runs need is passed on the command line by
+# .github/workflows/ios-metadata.yml, and those flags override anything set here.

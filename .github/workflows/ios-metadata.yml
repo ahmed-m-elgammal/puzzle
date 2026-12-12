@@ -206,6 +206,8 @@ jobs:
               json.dump(payload, f)
           os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
           PY
+          # A Deliverfile exists in the repo so deliver does not stop to ask whether to set itself up in
+          # a directory that has none; it made that prompt on the first real write and could not answer it.
           # Only the live-editable en-US promotional text is written to the live page.
           fastlane deliver \
             --api_key_path "$ASC_API_KEY_JSON" \
