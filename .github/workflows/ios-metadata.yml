@@ -41,7 +41,8 @@ jobs:
     # macos-14 is retired (a job queued for it is cancelled within seconds), and macos-26 jobs sat queued for a
     # quarter of an hour and were then cancelled with no runner ever assigned, so this runs on Linux.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # fastlane's own retry ladder can spend ~19 minutes on one lookup, so 20 was never survivable.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -179,8 +180,13 @@ jobs:
         if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
         run: gem install fastlane --no-document
 
-      - name: Upload metadata only
-        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
+      - name: Upload the listing to the 1.1.0 version
+        # This runs before the live page on purpose. The version pass is what makes an editable 1.1.0 exist,
+        # and an editable version is what puts the app info into a state deliver can find: run the live pass
+        # first and deliver sits in "Cannot find edit app info" retries until the job dies.
+        # --languages is what makes App Store Connect create a localization that does not exist yet: fastlane
+        # activates every locale in that list before it writes, so a language added to the manifest and given a
+        # folder appears in one run. --app_version pins the version deliver edits and creates it if absent.
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
@@ -192,6 +198,7 @@ jobs:
           test -n "$APPSTORE_API_KEY_ID" || { echo "APPSTORE_API_KEY_ID is missing"; exit 1; }
           test -n "$APPSTORE_API_ISSUER_ID" || { echo "APPSTORE_API_ISSUER_ID is missing"; exit 1; }
           test -n "$APPSTORE_API_PRIVATE_KEY" || { echo "APPSTORE_API_PRIVATE_KEY is missing"; exit 1; }
+          test -n "${APP_VERSION:-}" || { echo "APP_VERSION is empty; refusing to write to an unknown version"; exit 1; }
           export ASC_API_KEY_JSON="$RUNNER_TEMP/appstore-connect-api-key.json"
           trap 'rm -f "$ASC_API_KEY_JSON"' EXIT
           python3 - <<'PY'
@@ -206,42 +213,107 @@ jobs:
               json.dump(payload, f)
           os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
           PY
-          # A Deliverfile exists in the repo so deliver does not stop to ask whether to set itself up in
-          # a directory that has none; it made that prompt on the first real write and could not answer it.
-          # --force skips deliver's HTML preview, which needs an editable version to render and asks whether to
-          # continue when it cannot; in CI nobody can answer that either. It does not skip any metadata write.
-          # Only the live-editable en-US promotional text is written to the live page.
-          fastlane deliver \
-            --force \
-            --api_key_path "$ASC_API_KEY_JSON" \
-            --app_identifier "$PACKAGE_ID" \
-            --metadata_path store/fastlane/metadata-live \
-            --edit_live true \
-            --skip_binary_upload true \
-            --skip_screenshots true \
-            --skip_metadata false \
-            --submit_for_review false \
-            --overwrite_screenshots false
-          # Everything else is staged on the existing editable App Store version. --languages is what makes App
-          # Store Connect create a localization that does not exist yet: fastlane activates every locale in that
-          # list before it writes, so a language added to the manifest and given a folder appears in one run.
-          # The version is pinned so deliver cannot edit a different one: with --app_version it makes sure that
-          # version exists on App Store Connect and targets it.
-          version_flag=()
-          if [ -n "${APP_VERSION:-}" ]; then
-            version_flag=(--app_version "$APP_VERSION")
-          else
-            echo "APP_VERSION is empty; refusing to write to an unknown version"
-            exit 1
-          fi
+          # A Deliverfile exists in the repo so deliver does not stop to ask whether to set itself up in a
+          # directory that has none. --force skips deliver's HTML preview, which needs an editable version to
+          # render and asks whether to continue when it cannot; in CI nobody can answer that either.
           fastlane deliver \
             --force \
             --api_key_path "$ASC_API_KEY_JSON" \
             --app_identifier "$PACKAGE_ID" \
             --metadata_path store/fastlane/metadata \
             --languages "$STORE_LOCALE_LIST" \
-            "${version_flag[@]}" \
+            --app_version "$APP_VERSION" \
             --edit_live false \
+            --skip_binary_upload true \
+            --skip_screenshots true \
+            --skip_metadata false \
+            --submit_for_review false \
+            --overwrite_screenshots false
+
+      - name: Compare the live en-US promotional text with the file
+        # Writing identical bytes to a live page is a risk with no benefit, so the live pass only runs when the
+        # page actually differs. If the text cannot be read, the live pass is skipped and said so: an unknown
+        # live page is not a reason to write to it.
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ASC_API_KEY_JSON="$RUNNER_TEMP/appstore-connect-api-key.json"
+          trap 'rm -f "$ASC_API_KEY_JSON"' EXIT
+          python3 - <<'PY'
+          import json, os
+          payload = {
+              "key_id": os.environ["APPSTORE_API_KEY_ID"],
+              "issuer_id": os.environ["APPSTORE_API_ISSUER_ID"],
+              "key": os.environ["APPSTORE_API_PRIVATE_KEY"],
+              "in_house": False,
+          }
+          with open(os.environ["ASC_API_KEY_JSON"], "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
+          PY
+          if ruby - "$ASC_API_KEY_JSON" "$PACKAGE_ID" > "$RUNNER_TEMP/live_promo.txt" <<'RB'
+          require "spaceship"
+          key_path, bundle_id = ARGV
+          Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(key_path)
+          app = Spaceship::ConnectAPI::App.find(bundle_id)
+          raise "app #{bundle_id} not found" if app.nil?
+          info = app.fetch_live_app_info
+          raise "no live app info" if info.nil?
+          loc = info.get_app_info_localizations.find { |l| l.locale == "en-US" }
+          raise "no en-US localization on the live app info" if loc.nil?
+          print(loc.promotional_text.to_s)
+          RB
+          then
+            local_file=store/fastlane/metadata-live/en-US/promotional_text.txt
+            if diff -q <(printf '%s' "$(cat "$RUNNER_TEMP/live_promo.txt")") <(printf '%s' "$(cat "$local_file")") > /dev/null; then
+              echo "The live en-US promotional text already matches $local_file; the live pass will be skipped."
+              echo "LIVE_PASS_NEEDED=false" >> "$GITHUB_ENV"
+            else
+              echo "The live en-US promotional text differs from $local_file; the live pass will run after the version pass."
+              echo "--- live now"
+              cat "$RUNNER_TEMP/live_promo.txt"
+              echo "--- proposed"
+              cat "$local_file"
+              echo "LIVE_PASS_NEEDED=true" >> "$GITHUB_ENV"
+            fi
+          else
+            echo "::warning::Could not read the live en-US promotional text, so the live pass is skipped rather than writing to a page we cannot see."
+            echo "LIVE_PASS_NEEDED=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Update the live en-US promotional text
+        if: env.LIVE_PASS_NEEDED == 'true'
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ASC_API_KEY_JSON="$RUNNER_TEMP/appstore-connect-api-key.json"
+          trap 'rm -f "$ASC_API_KEY_JSON"' EXIT
+          python3 - <<'PY'
+          import json, os
+          payload = {
+              "key_id": os.environ["APPSTORE_API_KEY_ID"],
+              "issuer_id": os.environ["APPSTORE_API_ISSUER_ID"],
+              "key": os.environ["APPSTORE_API_PRIVATE_KEY"],
+              "in_house": False,
+          }
+          with open(os.environ["ASC_API_KEY_JSON"], "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
+          PY
+          fastlane deliver \
+            --force \
+            --api_key_path "$ASC_API_KEY_JSON" \
+            --app_identifier "$PACKAGE_ID" \
+            --metadata_path store/fastlane/metadata-live \
+            --edit_live true \
             --skip_binary_upload true \
             --skip_screenshots true \
             --skip_metadata false \
