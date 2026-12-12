@@ -264,10 +264,12 @@ jobs:
           Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(key_path)
           app = Spaceship::ConnectAPI::App.find(bundle_id)
           raise "app #{bundle_id} not found" if app.nil?
-          info = app.fetch_live_app_info
-          raise "no live app info" if info.nil?
-          loc = info.get_app_info_localizations.find { |l| l.locale == "en-US" }
-          raise "no en-US localization on the live app info" if loc.nil?
+          # The promotional text lives on the live version's localization, not on the app info (which carries
+          # name, subtitle and the privacy URL).
+          version = app.get_live_app_store_version
+          raise "no live App Store version" if version.nil?
+          loc = version.get_app_store_version_localizations.find { |l| l.locale == "en-US" }
+          raise "no en-US localization on the live version" if loc.nil?
           print(loc.promotional_text.to_s)
           RB
           then
