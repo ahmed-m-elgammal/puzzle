@@ -164,6 +164,22 @@ jobs:
           PY
           echo "Dry run only; no App Store Connect request was made."
 
+      - name: Stop unless fixes are confirmed
+        if: ${{ !inputs.dry_run && !inputs.game_fixes_ready }}
+        run: |
+          echo "Write blocked: confirm game_fixes_ready only after fixes are in the intended build."
+          exit 1
+
+      - name: Set up Ruby
+        # Not gated on write mode: the read-only report below needs ruby and the fastlane gems as well, and a
+        # dry run that cannot read the listing is a dry run that cannot tell you what submission will demand.
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Fastlane
+        run: gem install fastlane --no-document
+
       - name: Report the live URLs and what the editable version still needs
         # Read only, and it runs in dry-run mode too. The API-created localizations came up without a support
         # URL, which App Store Connect only says at submission, so the values are read from the live listing and
@@ -217,23 +233,8 @@ jobs:
           end
           RB
 
-      - name: Stop unless fixes are confirmed
-        if: ${{ !inputs.dry_run && !inputs.game_fixes_ready }}
-        run: |
-          echo "Write blocked: confirm game_fixes_ready only after fixes are in the intended build."
-          exit 1
-
-      - name: Set up Ruby
-        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Install Fastlane
-        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
-        run: gem install fastlane --no-document
-
       - name: Upload the listing to the 1.1.0 version
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
         # This runs before the live page on purpose. The version pass is what makes an editable 1.1.0 exist,
         # and an editable version is what puts the app info into a state deliver can find: run the live pass
         # first and deliver sits in "Cannot find edit app info" retries until the job dies.
@@ -287,6 +288,7 @@ jobs:
             --overwrite_screenshots false
 
       - name: Compare the live en-US promotional text with the file
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready }}
         # Writing identical bytes to a live page is a risk with no benefit, so the live pass only runs when the
         # page actually differs. If the text cannot be read, the live pass is skipped and said so: an unknown
         # live page is not a reason to write to it.
@@ -344,7 +346,7 @@ jobs:
           fi
 
       - name: Update the live en-US promotional text
-        if: env.LIVE_PASS_NEEDED == 'true'
+        if: ${{ !inputs.dry_run && inputs.game_fixes_ready && env.LIVE_PASS_NEEDED == 'true' }}
         env:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
