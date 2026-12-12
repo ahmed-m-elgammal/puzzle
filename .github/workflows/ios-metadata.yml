@@ -164,6 +164,59 @@ jobs:
           PY
           echo "Dry run only; no App Store Connect request was made."
 
+      - name: Report the live URLs and what the editable version still needs
+        # Read only, and it runs in dry-run mode too. The API-created localizations came up without a support
+        # URL, which App Store Connect only says at submission, so the values are read from the live listing and
+        # printed here before anything is written.
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ASC_API_KEY_JSON="$RUNNER_TEMP/appstore-connect-api-key.json"
+          trap 'rm -f "$ASC_API_KEY_JSON"' EXIT
+          python3 - <<'PY'
+          import json, os
+          payload = {
+              "key_id": os.environ["APPSTORE_API_KEY_ID"],
+              "issuer_id": os.environ["APPSTORE_API_ISSUER_ID"],
+              "key": os.environ["APPSTORE_API_PRIVATE_KEY"],
+              "in_house": False,
+          }
+          with open(os.environ["ASC_API_KEY_JSON"], "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          os.chmod(os.environ["ASC_API_KEY_JSON"], 0o600)
+          PY
+          ruby - "$ASC_API_KEY_JSON" "$PACKAGE_ID" <<'RB'
+          require "spaceship"
+          key_path, bundle_id = ARGV
+          Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(key_path)
+          app = Spaceship::ConnectAPI::App.find(bundle_id)
+          raise "app #{bundle_id} not found" if app.nil?
+          live = app.get_live_app_store_version
+          if live.nil?
+            puts "no live version"
+          else
+            puts "live version: #{live.version_string}"
+            live.get_app_store_version_localizations.each do |l|
+              puts "  live #{l.locale}: support_url=#{l.support_url.inspect} marketing_url=#{l.marketing_url.inspect}"
+            end
+          end
+          edit = app.get_edit_app_store_version
+          if edit.nil?
+            puts "no editable version"
+          else
+            build = edit.build
+            puts "editable version: #{edit.version_string}, state=#{edit.app_version_state}, build=#{build.nil? ? 'NONE ATTACHED' : build.version}"
+            edit.get_app_store_version_localizations.each do |l|
+              shots = l.get_app_screenshot_sets
+              puts "  editable #{l.locale}: support_url=#{l.support_url.inspect} marketing_url=#{l.marketing_url.inspect} screenshot_sets=#{shots.size}"
+            end
+          end
+          RB
+
       - name: Stop unless fixes are confirmed
         if: ${{ !inputs.dry_run && !inputs.game_fixes_ready }}
         run: |
