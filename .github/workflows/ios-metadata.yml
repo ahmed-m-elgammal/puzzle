@@ -216,6 +216,8 @@ jobs:
           # A Deliverfile exists in the repo so deliver does not stop to ask whether to set itself up in a
           # directory that has none. --force skips deliver's HTML preview, which needs an editable version to
           # render and asks whether to continue when it cannot; in CI nobody can answer that either.
+          # precheck is off: it cannot inspect in-app purchases with an API key and fails the run after the
+          # metadata has already uploaded. Nothing here submits for review, which is what precheck guards.
           fastlane deliver \
             --force \
             --api_key_path "$ASC_API_KEY_JSON" \
@@ -228,6 +230,7 @@ jobs:
             --skip_screenshots true \
             --skip_metadata false \
             --submit_for_review false \
+            --run_precheck_before_submit false \
             --overwrite_screenshots false
 
       - name: Compare the live en-US promotional text with the file
@@ -318,4 +321,5 @@ jobs:
             --skip_screenshots true \
             --skip_metadata false \
             --submit_for_review false \
+            --run_precheck_before_submit false \
             --overwrite_screenshots false
