@@ -115,6 +115,20 @@ jobs:
           echo "${GODOT_VERSION%.0}.stable" > android/.build_version
           ls android/build | head -5
 
+      # Gradle resolves the Android build template's dependencies from Maven Central on every cold run, and
+      # Maven Central rate-limits the shared runner addresses: run 48900844766 and 48935864203 both died on a
+      # 429 for com.google.errorprone:error_prone_annotations:2.3.1. A warm cache means most runs resolve
+      # nothing at all.
+      - name: Cache Gradle's dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-v1
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
+
       - name: Import project
         run: godot --headless --path . --import || true
 
@@ -122,7 +136,23 @@ jobs:
         run: |
           set -eu
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/little_lines_debug.apk
+          # A dependency download can be refused by the repository (Maven Central answers 429 to busy addresses)
+          # and that is not a defect in this project, so it gets three attempts with a growing pause before the
+          # run is called failed. A real build error fails the same way three times and still fails.
+          attempt=1
+          while true; do
+            if godot --headless --path . --export-debug "Android" build/little_lines_debug.apk; then
+              break
+            fi
+            if [ "$attempt" -ge 3 ]; then
+              echo "::error::the Android export failed on three attempts"
+              exit 1
+            fi
+            pause=$((attempt * 60))
+            echo "::warning::export attempt $attempt failed; trying again in ${pause}s"
+            sleep "$pause"
+            attempt=$((attempt + 1))
+          done
           mv build/little_lines_debug.apk "build/little-lines-debug-${GITHUB_SHA::7}.apk"
           ls -l build
 
