@@ -208,8 +208,11 @@ jobs:
           PY
           # A Deliverfile exists in the repo so deliver does not stop to ask whether to set itself up in
           # a directory that has none; it made that prompt on the first real write and could not answer it.
+          # --force skips deliver's HTML preview, which needs an editable version to render and asks whether to
+          # continue when it cannot; in CI nobody can answer that either. It does not skip any metadata write.
           # Only the live-editable en-US promotional text is written to the live page.
           fastlane deliver \
+            --force \
             --api_key_path "$ASC_API_KEY_JSON" \
             --app_identifier "$PACKAGE_ID" \
             --metadata_path store/fastlane/metadata-live \
@@ -232,6 +235,7 @@ jobs:
             exit 1
           fi
           fastlane deliver \
+            --force \
             --api_key_path "$ASC_API_KEY_JSON" \
             --app_identifier "$PACKAGE_ID" \
             --metadata_path store/fastlane/metadata \
